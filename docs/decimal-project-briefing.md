@@ -1731,7 +1731,7 @@ It should tell them:
 > **"Here is what needs your attention, why it matters, and what you can
 > do next."**
 
-And a successful Phikila mobile/offline experience should not make a
+And a successful Phikila apps/mobile/offline experience should not make a
 teacher think:
 
 > "I have no internet, so I can't work."
