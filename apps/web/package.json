@@ -1,0 +1,25 @@
+{
+  "name": "@decimal/web",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Decimal Next.js web application",
+  "main": "src/lib/fet-bridge.ts",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "convex": "^1.45.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "next": "^15.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.3.0",
+    "typescript": "^5.3.0"
+  }
+}

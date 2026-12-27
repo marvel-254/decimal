@@ -1,0 +1,16 @@
+{
+  "name": "@decimal/backend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Decimal Convex backend — single source of truth for schema and functions",
+  "main": "convex/schema.ts",
+  "scripts": {
+    "dev": "convex dev",
+    "deploy": "convex deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "convex": "^1.45.0",
+    "typescript": "^5.3.0"
+  }
+}

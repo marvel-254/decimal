@@ -1,0 +1,5 @@
+{
+  "project": "decimal-web",
+  "functions": "../../backend/convex/functions",
+  "schema": "../../backend/convex/schema.ts"
+}

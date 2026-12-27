@@ -1,5 +1,22 @@
 {
+  "name": "decimal",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Decimal — Kenyan CBE school management system (monorepo)",
+  "workspaces": [
+    "apps/web",
+    "apps/mobile",
+    "backend"
+  ],
+  "scripts": {
+    "dev:web": "turbo run dev --filter=@decimal/web",
+    "dev:mobile": "turbo run dev --filter=@decimal/mobile",
+    "backend:dev": "turbo run dev --filter=@decimal/backend",
+    "backend:deploy": "turbo run deploy --filter=@decimal/backend",
+    "typecheck": "turbo run typecheck",
+    "postinstall": "turbo run postinstall --filter=@decimal/... 2>/dev/null || true"
+  },
   "devDependencies": {
-    "supabase": "^2.116.0"
+    "turbo": "^2.3.0"
   }
 }
