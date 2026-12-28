@@ -2,15 +2,23 @@
   "name": "@decimal/backend",
   "private": true,
   "version": "0.1.0",
-  "description": "Decimal Convex backend — single source of truth for schema and functions",
-  "main": "convex/schema.ts",
+  "description": "Decimal Neon Postgres backend — schema, migrations, and shared services",
+  "type": "module",
+  "main": "db/timetable.ts",
   "scripts": {
-    "dev": "convex dev",
-    "deploy": "convex deploy",
+    "db:migrate": "tsx db/migrate.ts",
+    "db:seed": "tsx db/seed.ts",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2",
+    "dotenv": "^16.3.1",
+    "pg": "^8.23.1"
+  },
   "devDependencies": {
-    "convex": "^1.45.0",
+    "@types/node": "^20.0.0",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
     "typescript": "^5.3.0"
   }
 }

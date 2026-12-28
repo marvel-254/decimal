@@ -2,10 +2,10 @@
  * FET Bridge Module
  * 
  * Connects the FET timetabling engine data model (from fet_analysis.json)
- * to the Decimal convex schema for seamless integration.
+ * to the Decimal Postgres schema (Neon) for seamless integration.
  * 
  * This module maps FET's comprehensive constraint system and data classes
- * to convex tables, enabling:
+ * to Postgres tables, enabling:
  * - .fet XML import/export
  * - Constraint-based timetable generation
  * - Senior School pathway scheduling
@@ -219,7 +219,7 @@ export interface FetBridgeConfig {
 export type FetBridge = {
   config: FetBridgeConfig;
   
-  /** Import .fet XML data and convert to convex table records */
+  /** Import .fet XML data and convert to Postgres table records */
   importFetXml: (xml: string) => Promise<{
     activities: any[];
     teachers: any[];
@@ -252,14 +252,14 @@ export type FetBridge = {
 };
 
 /**
- * Create a new FET bridge instance connected to the Decimal convex backend
+ * Create a new FET bridge instance connected to the Decimal Postgres backend
  * 
- * @param convexId - Convex ID helper (v.id prefix)
+ * @param recordId - ID helper for the target database
  * @param config - Bridge configuration options
  * @returns Configured FetBridge instance
  */
 export function createFetBridge(
-  convexId: (id: string) => unknown,
+  recordId: (id: string) => unknown,
   config: FetBridgeConfig = {}
 ): FetBridge {
   const {
@@ -274,7 +274,7 @@ export function createFetBridge(
   } = config;
 
   // ... bridge implementation would connect to FET engine
-  // and convex database for full integration
+  // and Postgres database for full integration
   
   return {
     config: {
@@ -286,7 +286,7 @@ export function createFetBridge(
     // Placeholder implementations - would be filled in with actual FET engine integration
     importFetXml: async (xml: string) => {
       // Would parse .fet XML and return structured data
-      // Maps to convex tables: fet_activities, fet_teachers, etc.
+      // Maps to Postgres tables: fet_activities, fet_teachers, etc.
       return {
         activities: [],
         teachers: [],
@@ -310,7 +310,7 @@ export function createFetBridge(
     },
     
     exportFetXml: async () => {
-      // Would generate .fet XML from current convex data
+      // Would generate .fet XML from current Postgres data
       return '<FET></FET>';
     },
     
@@ -705,8 +705,8 @@ export function getCbeConstraintWeight(
 /**
  * Enhanced validateConstraints with CBE context and Senior School pathway priorities
  * 
- * @param activities - Array of activity objects from convex data model
- * @param constraints - Array of constraint objects from convex data model
+ * @param activities - Array of activity objects from Postgres data model
+ * @param constraints - Array of constraint objects from Postgres data model
  * @param cbeContext - Whether in CBE context (affects default weights for mastery-based scheduling)
  * @param seniorSchoolPath - 'stem' | 'arts' | 'social' | 'none' (affects priority weights)
  * @returns Enhanced validation results with CBE-adjusted weights and pathway priorities

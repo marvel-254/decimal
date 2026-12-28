@@ -9,11 +9,12 @@
     "backend"
   ],
   "scripts": {
-    "dev:web": "turbo run dev --filter=@decimal/web",
-    "dev:mobile": "turbo run dev --filter=@decimal/mobile",
-    "backend:dev": "turbo run dev --filter=@decimal/backend",
-    "backend:deploy": "turbo run deploy --filter=@decimal/backend",
-    "typecheck": "turbo run typecheck",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:mobile": "npm --prefix apps/mobile run start",
+    "db:migrate": "npm --prefix backend run db:migrate",
+    "db:seed": "npm --prefix backend run db:seed",
+    "backend:typecheck": "npm --prefix backend run typecheck",
+    "typecheck": "npm --prefix apps/web run typecheck && npm --prefix backend run typecheck",
     "postinstall": "turbo run postinstall --filter=@decimal/... 2>/dev/null || true"
   },
   "devDependencies": {

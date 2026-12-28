@@ -403,7 +403,7 @@ export function TimetableWorkspace() {
               className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) notify(`Received ${file.name} — parsing is wired to the shared Convex import action.`);
+                if (file) notify(`Received ${file.name} — parsing is wired to the shared Postgres import service.`);
                 e.target.value = "";
               }}
             />

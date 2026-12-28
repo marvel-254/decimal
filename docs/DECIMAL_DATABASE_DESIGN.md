@@ -1,5 +1,8 @@
 # DECIMAL_DATABASE_DESIGN.md
 
+> **Update (2026-12-28):** The database/backend has been migrated from Convex to **Neon Postgres**. See `docs/DECIMAL_NEON_MIGRATION.md` for the current architecture, schema, and setup. Convex references below are historical.
+
+
 ## Entity-Relationship Design & Tenancy Strategy
 
 **Designed For**: Modular Monolith with Convex backend

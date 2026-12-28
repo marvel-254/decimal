@@ -1,13 +1,22 @@
 /**
  * Next.js API route — list FET timetables for an organization.
  *
- * Delegates to the shared Convex `listTimetables` query in
- * backend/convex/functions/timetable.ts.
+ * Delegates to the shared Neon Postgres timetable service in
+ * backend/db/timetable.ts.
  */
-import { convex } from "@/lib/convex";
-import { api } from "@/convex/_generated/api";
+import {
+  isValidOrganizationId,
+  listTimetablesForOrganization,
+} from "@/lib/timetable";
 
 export const runtime = "nodejs";
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
 
 export async function GET(req: Request) {
   try {
@@ -15,24 +24,19 @@ export async function GET(req: Request) {
     const organizationId = searchParams.get("organizationId");
 
     if (!organizationId) {
-      return new Response(JSON.stringify({ error: "organizationId is required" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+      return json({ error: "organizationId is required" }, 400);
     }
 
-    const result = await convex.query(api.timetable.listTimetables, {
-      organizationId,
-    });
+    if (!isValidOrganizationId(organizationId)) {
+      return json({ error: "organizationId must be a valid UUID" }, 400);
+    }
 
-    return new Response(JSON.stringify(result), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    const result = await listTimetablesForOrganization(organizationId);
+    return json(result, 200);
   } catch (err: unknown) {
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : String(err) }),
-      { status: 500, headers: { "Content-Type": "application/json" } },
+    return json(
+      { error: err instanceof Error ? err.message : String(err) },
+      500,
     );
   }
 }

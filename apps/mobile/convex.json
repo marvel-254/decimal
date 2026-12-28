@@ -1,5 +1,0 @@
-{
-  "project": "decimal-mobile",
-  "functions": "../../backend/convex/functions",
-  "schema": "../../backend/convex/schema.ts"
-}

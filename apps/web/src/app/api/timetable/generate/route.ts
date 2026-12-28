@@ -1,13 +1,23 @@
 /**
  * Next.js API route — FET timetable generation.
  *
- * Delegates to the shared Convex `generateTimetable` action in
- * backend/convex/functions/timetable.ts so web and mobile use the same logic.
+ * Delegates to the shared Neon Postgres timetable service in
+ * backend/db/timetable.ts so web and mobile use the same logic.
  */
-import { convex } from "@/lib/convex";
-import { api } from "@/convex/_generated/api";
+import {
+  generateTimetableForOrganization,
+  isValidOrganizationId,
+  OrganizationNotFoundError,
+} from "@/lib/timetable";
 
 export const runtime = "nodejs";
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
+}
 
 export async function POST(req: Request) {
   try {
@@ -15,27 +25,34 @@ export async function POST(req: Request) {
     const { organizationId, cbeMode, seniorSchoolPath, maxSolvingTimeMs } = body;
 
     if (!organizationId) {
-      return new Response(JSON.stringify({ error: "organizationId is required" }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+      return json({ error: "organizationId is required" }, 400);
     }
 
-    const result = await convex.action(api.timetable.generateTimetable, {
+    if (!isValidOrganizationId(organizationId)) {
+      return json({ error: "organizationId must be a valid UUID" }, 400);
+    }
+
+    const result = await generateTimetableForOrganization({
       organizationId,
-      cbeMode,
-      seniorSchoolPath,
-      maxSolvingTimeMs,
+      cbeMode: typeof cbeMode === "boolean" ? cbeMode : undefined,
+      seniorSchoolPath:
+        seniorSchoolPath === "stem" ||
+        seniorSchoolPath === "arts" ||
+        seniorSchoolPath === "social"
+          ? seniorSchoolPath
+          : undefined,
+      maxSolvingTimeMs:
+        typeof maxSolvingTimeMs === "number" ? maxSolvingTimeMs : undefined,
     });
 
-    return new Response(JSON.stringify(result), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    return json(result, 200);
   } catch (err: unknown) {
-    return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : String(err) }),
-      { status: 500, headers: { "Content-Type": "application/json" } },
+    if (err instanceof OrganizationNotFoundError) {
+      return json({ error: err.message }, 404);
+    }
+    return json(
+      { error: err instanceof Error ? err.message : String(err) },
+      500,
     );
   }
 }

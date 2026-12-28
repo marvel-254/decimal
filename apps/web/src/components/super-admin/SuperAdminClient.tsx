@@ -369,7 +369,7 @@ export function SuperAdminClient() {
             <CardContent className="space-y-3">
               {[
                 { name: "Web application", uptime: "99.99%", latency: "128 ms" },
-                { name: "Convex realtime backend", uptime: "99.98%", latency: "74 ms" },
+                { name: "Neon Postgres backend", uptime: "99.98%", latency: "74 ms" },
                 { name: "M-Pesa Daraja integration", uptime: "99.95%", latency: "310 ms" },
                 { name: "SMS gateway", uptime: "99.91%", latency: "220 ms" },
                 { name: "Offline sync service", uptime: "99.97%", latency: "96 ms" },

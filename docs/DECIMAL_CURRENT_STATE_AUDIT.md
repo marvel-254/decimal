@@ -1,5 +1,8 @@
 # DECIMAL_CURRENT_STATE_AUDIT.md
 
+> **Update (2026-12-28):** The database/backend has been migrated from Convex to **Neon Postgres**. See `docs/DECIMAL_NEON_MIGRATION.md` for the current architecture, schema, and setup. Convex references below are historical.
+
+
 ## Project Overview
 **Decimal** - A Kenyan Competency-Based Education (CBE) school management system designed to replace legacy 8-4-4 systems with modern CBE tracking of continuous strand-based mastery, learner portfolios, and senior school career pathways.
 

@@ -1,7 +1,5 @@
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
-import { useQuery, useMutation, useAction } from 'convex/react';
-import { api } from '../generated/api';
 
 interface User {
   id: string;

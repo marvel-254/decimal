@@ -1,5 +1,8 @@
 # DECIMAL_TARGET_ARCHITECTURE.md
 
+> **Update (2026-12-28):** The database/backend has been migrated from Convex to **Neon Postgres**. See `docs/DECIMAL_NEON_MIGRATION.md` for the current architecture, schema, and setup. Convex references below are historical.
+
+
 ## Modular Monolith Architecture Design
 
 **Architecture Pattern**: Modular Monolith

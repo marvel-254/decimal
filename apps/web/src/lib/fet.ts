@@ -1,7 +1,7 @@
 /**
  * Decimal web-facing FET bridge re-export.
  *
- * The single source of truth lives in backend/convex/lib/fet-bridge.ts.
+ * The single source of truth lives in backend/lib/fet-bridge.ts.
  * This module re-exports types/functions for the Next.js web client so both
  * web and mobile apps consume the same bridge without duplication.
  */
@@ -23,4 +23,4 @@ export {
   getCbeConstraintWeightMultiple,
   applySeniorSchoolPathPriority,
   mapConstraintToDecimalWithCbe,
-} from "../../../../backend/convex/lib/fet-bridge";
+} from "../../../../backend/lib/fet-bridge";

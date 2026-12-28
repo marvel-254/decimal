@@ -10,7 +10,7 @@ export function GoogleSignInButton() {
 
   function handleSignIn() {
     setLoading(true);
-    // Preview build: replace with Google OAuth + Convex session lookup.
+    // Preview build: replace with Google OAuth + Neon session lookup.
     window.setTimeout(() => {
       router.push("/dashboard");
     }, 650);
