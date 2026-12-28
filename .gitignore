@@ -4,3 +4,7 @@
 
 # dependencies (installed in Docker; never commit)
 node_modules/
+
+# Next.js build artifacts
+apps/web/.next/
+*.tsbuildinfo

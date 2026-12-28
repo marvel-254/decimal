@@ -149,7 +149,42 @@ export type ConstraintType =
   | 'StudentsMinGapsBetweenBuildingChanges'
   | 'StudentsSetMinGapsBetweenBuildingChanges'
   | 'StudentsSetHomeRoom'
-  | 'StudentsSetHomeRooms';
+  | 'StudentsSetHomeRooms'
+  | 'ActivitiesNotOverlapping'
+  | 'ActivityCycleLength'
+  | 'ActivityGrouping'
+  | 'ActivityMaxHoursDaily'
+  | 'ActivityMaxHoursWeekly'
+  | 'ActivityMaxStudents'
+  | 'ActivityMinHoursBetween'
+  | 'ActivityMinStudents'
+  | 'ActivityMustBeFirst'
+  | 'ActivityMustBeLast'
+  | 'ActivityRoomShared'
+  | 'General'
+  | 'RoomMaxArea'
+  | 'RoomMaxEquipment'
+  | 'RoomMinArea'
+  | 'RoomMinEquipment'
+  | 'RoomSharedBetweenGroups'
+  | 'StudentsMaxActivitiesPerDay'
+  | 'StudentsMaxHoursWeekly'
+  | 'StudentsMinActivitiesPerWeek'
+  | 'StudentsMinHoursWeekly'
+  | 'StudentsRequiresBreaks'
+  | 'StudentsSetMaxSize'
+  | 'StudentsSetMinSize'
+  | 'StudentsSetMustBeTogether'
+  | 'StudentsSetMustNotBeTogether'
+  | 'TeacherMaxHoursWeekly'
+  | 'TeacherMinConsecutiveDays'
+  | 'TeacherMinHoursWeekly'
+  | 'TeacherRequiresConsecutiveDays'
+  | 'TeacherRoomShared'
+  | 'YearGrouping'
+  | 'YearLevel'
+  | 'YearMaxHoursDaily'
+  | 'YearMinHoursDaily';
 
 // FET Timetable Result
 export interface FetTimetableResult {
@@ -224,7 +259,7 @@ export type FetBridge = {
  * @returns Configured FetBridge instance
  */
 export function createFetBridge(
-  convexId: typeof v.id,
+  convexId: (id: string) => unknown,
   config: FetBridgeConfig = {}
 ): FetBridge {
   const {
@@ -423,12 +458,15 @@ export function mapConstraintToDecimal(
   cbePriority: 'high' | 'medium' | 'low';
   seniorSchoolPathImpact: 'stem' | 'arts' | 'social' | 'none';
 } {
-  const constraintMap: Record<ConstraintType, {
+  type ConstraintMapEntry = {
     description: string;
     defaultWeight: number;
     cbePriority: 'high' | 'medium' | 'low';
     seniorSchoolPathImpact: 'stem' | 'arts' | 'social' | 'none';
-  }> = {
+  };
+  const constraintMap: Partial<Record<ConstraintType, ConstraintMapEntry>> & {
+    default: ConstraintMapEntry;
+  } = {
     // Time constraints
     'BasicCompulsoryTime': {
       description: 'Basic compulsory time constraints',
@@ -539,6 +577,7 @@ export function mapConstraintToDecimal(
   };
 
   return constraintMap[constraintType] || constraintMap.default;
+}
 
 /**
  * Map multiple FET constraint types to Decimal's scheduling context
@@ -942,7 +981,10 @@ export function mapConstraintToDecimalWithCbe(
     cbeWeight = pathwayWeights[constraintType] || cbeWeight;
     
     // Set pathway impact based on constraint and pathway
-    const pathwayImpacts: Record<string, Record<'stem' | 'arts' | 'social' | 'none', string>> = {
+    const pathwayImpacts: Record<
+      'stem' | 'arts' | 'social',
+      Partial<Record<ConstraintType, 'stem' | 'arts' | 'social' | 'none'>>
+    > = {
       stem: {
         'RoomMinEquipment': 'stem',
         'RoomMaxEquipment': 'stem',
@@ -971,3 +1013,4 @@ export function mapConstraintToDecimalWithCbe(
     seniorSchoolPathImpact: pathImpact,
     pathwayWeight: cbeWeight,
   };
+}

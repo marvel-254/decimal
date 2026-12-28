@@ -1,0 +1,314 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  ArrowUpRight,
+  Banknote,
+  CheckCircle2,
+  Download,
+  Loader2,
+  Phone,
+  Plus,
+  Send,
+  Smartphone,
+  Wallet,
+} from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { StatCard } from "@/components/ui/StatCard";
+import { Progress } from "@/components/ui/Progress";
+import { Input, Select } from "@/components/ui/Input";
+import { transactions } from "@/data/mock";
+import { cn, formatKES } from "@/lib/utils";
+
+const filters = ["All", "Completed", "Pending", "Failed"] as const;
+
+const collectionByGrade = [
+  { grade: "Grade 7", collected: 86, billed: "KES 0.9M" },
+  { grade: "Grade 8", collected: 84, billed: "KES 1.1M" },
+  { grade: "Grade 9", collected: 79, billed: "KES 1.0M" },
+  { grade: "Grade 10", collected: 82, billed: "KES 1.2M" },
+  { grade: "Grade 11", collected: 77, billed: "KES 1.1M" },
+  { grade: "Grade 12", collected: 88, billed: "KES 0.9M" },
+];
+
+export function FinanceClient() {
+  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  const [amount, setAmount] = useState("25000");
+  const [phone, setPhone] = useState("+254 712 345 678");
+  const [description, setDescription] = useState("Term 1 tuition — Jane Wanjiku");
+  const [sending, setSending] = useState(false);
+  const [stkSent, setStkSent] = useState(false);
+  const [stkError, setStkError] = useState("");
+
+  const filtered = useMemo(
+    () => (filter === "All" ? transactions : transactions.filter((tx) => tx.status === filter)),
+    [filter],
+  );
+
+  function sendStkPush(e: React.FormEvent) {
+    e.preventDefault();
+    setStkError("");
+    const numeric = Number(amount.replace(/[^0-9]/g, ""));
+    if (!numeric || numeric < 1) {
+      setStkError("Enter a valid amount greater than zero.");
+      return;
+    }
+    if (phone.replace(/\D/g, "").length < 9) {
+      setStkError("Enter a valid M-Pesa phone number.");
+      return;
+    }
+    setSending(true);
+    setStkSent(false);
+    window.setTimeout(() => {
+      setSending(false);
+      setStkSent(true);
+    }, 900);
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Fees & Finance"
+        description="Term fee structures, M-Pesa reconciliation, payments and arrears for Green Valley Academy."
+        meta={
+          <>
+            <span>Term 1, 2026</span>
+            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span>Billed KES 6.2M</span>
+            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span>Collected KES 5.1M</span>
+          </>
+        }
+        actions={
+          <>
+            <Button variant="secondary" size="sm">
+              <Download className="h-3.5 w-3.5" aria-hidden />
+              Export statement
+            </Button>
+            <Button variant="accent" size="sm">
+              <Plus className="h-3.5 w-3.5" aria-hidden />
+              Record payment
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Collected this term"
+          value="KES 5.1M"
+          delta="+6.4%"
+          trend="up"
+          hint="82% of KES 6.2M billed"
+          icon={<Wallet className="h-4 w-4" aria-hidden />}
+        />
+        <StatCard
+          label="Outstanding balance"
+          value="KES 1.1M"
+          delta="-4.1%"
+          trend="up"
+          hint="142 learner accounts"
+          icon={<Banknote className="h-4 w-4" aria-hidden />}
+        />
+        <StatCard
+          label="M-Pesa today"
+          value="KES 285,400"
+          delta="+18%"
+          trend="up"
+          hint="11 transactions reconciled"
+          icon={<Smartphone className="h-4 w-4" aria-hidden />}
+        />
+        <StatCard
+          label="Reminders sent"
+          value="106"
+          delta="8 pending"
+          trend="down"
+          hint="Term 1 fee reminder campaign"
+          icon={<Send className="h-4 w-4" aria-hidden />}
+        />
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[1.25fr_1fr]">
+        <Card>
+          <CardHeader
+            title="Collection by grade"
+            description="Share of Term 1 fees collected per grade level."
+            action={<Badge variant="success" dot>On track</Badge>}
+          />
+          <CardContent className="space-y-4">
+            {collectionByGrade.map((row) => (
+              <div key={row.grade} className="grid grid-cols-[86px_1fr_86px] items-center gap-3">
+                <span className="text-[13px] font-semibold text-charcoal">{row.grade}</span>
+                <div className="flex items-center gap-3">
+                  <Progress
+                    value={row.collected}
+                    tone={row.collected >= 85 ? "success" : row.collected >= 80 ? "primary" : "warning"}
+                    className="flex-1"
+                    label={`${row.grade} fee collection`}
+                  />
+                  <span className="w-9 text-right text-xs font-semibold tabular-nums text-ink">{row.collected}%</span>
+                </div>
+                <span className="text-right text-xs text-muted">{row.billed}</span>
+              </div>
+            ))}
+          </CardContent>
+          <CardFooter>
+            <p className="text-xs text-muted">Grade 11 is furthest behind — 77% collected.</p>
+            <button type="button" className="text-xs font-semibold text-primary hover:text-primary-dark">
+              View arrears by grade
+            </button>
+          </CardFooter>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title="M-Pesa STK Push"
+            description="Prompt a guardian to pay directly from their phone."
+            icon={<Smartphone className="h-4 w-4" aria-hidden />}
+            action={<Badge variant="success">Daraja API</Badge>}
+          />
+          <form onSubmit={sendStkPush}>
+            <CardContent className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label="Amount (KES)"
+                  name="amount"
+                  inputMode="numeric"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="25000"
+                  required
+                />
+                <Input
+                  label="Guardian phone"
+                  name="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="+254 7XX XXX XXX"
+                  required
+                />
+              </div>
+              <Select
+                label="Account / learner"
+                name="learner"
+                options={[
+                  { label: "Jane Wanjiku · Grade 8A · Balance KES 0", value: "jane" },
+                  { label: "Brian Otieno · Grade 8A · Balance KES 18,500", value: "brian" },
+                  { label: "Kevin Mwangi · Grade 10 STEM · Balance KES 32,000", value: "kevin" },
+                  { label: "Faith Achieng · Grade 10 Arts · Balance KES 12,000", value: "faith" },
+                ]}
+                defaultValue="brian"
+              />
+              <Input
+                label="Description"
+                name="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+              {stkError && (
+                <p role="alert" className="text-xs font-medium text-red-600">{stkError}</p>
+              )}
+              {stkSent && (
+                <div role="status" className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-900">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+                  <div>
+                    <p className="font-semibold">STK push sent</p>
+                    <p className="mt-0.5 text-xs leading-5 text-emerald-800">
+                      {formatKES(Number(amount.replace(/[^0-9]/g, "")) || 0)} requested from {phone}. Waiting for the guardian to enter their M-Pesa PIN.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+            <CardFooter>
+              <p className="text-xs text-muted">Test till · Daraja sandbox</p>
+              <Button type="submit" variant="primary" size="sm" disabled={sending}>
+                {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Phone className="h-3.5 w-3.5" aria-hidden />}
+                {sending ? "Sending…" : "Send STK push"}
+              </Button>
+            </CardFooter>
+          </form>
+        </Card>
+      </div>
+
+      <Card className="overflow-hidden">
+        <CardHeader
+          title="Recent payments"
+          description="M-Pesa and bank transactions reconciled against learner accounts."
+          action={
+            <div className="flex flex-wrap gap-1 rounded-md bg-slate-100 p-0.5" role="tablist" aria-label="Filter payments">
+              {filters.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === item}
+                  onClick={() => setFilter(item)}
+                  className={cn(
+                    "rounded px-2.5 py-1 text-xs font-semibold transition-colors",
+                    filter === item ? "bg-white text-ink shadow-xs" : "text-muted hover:text-charcoal",
+                  )}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          }
+        />
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px]">
+            <thead className="border-b border-line bg-slate-50/70">
+              <tr>
+                <th scope="col" className="table-head">Learner</th>
+                <th scope="col" className="table-head">Reference</th>
+                <th scope="col" className="table-head">Method</th>
+                <th scope="col" className="table-head">Date</th>
+                <th scope="col" className="table-head text-right">Amount</th>
+                <th scope="col" className="table-head text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {filtered.map((tx) => (
+                <tr key={tx.id} className="hover:bg-slate-50/60">
+                  <td className="table-cell">
+                    <p className="font-semibold text-ink">{tx.student}</p>
+                    <p className="text-xs text-muted">{tx.grade}</p>
+                  </td>
+                  <td className="table-cell font-mono text-xs text-muted">{tx.reference}</td>
+                  <td className="table-cell">{tx.method}</td>
+                  <td className="table-cell text-xs text-muted">{tx.date}</td>
+                  <td className="table-cell text-right font-semibold tabular-nums">{formatKES(tx.amount)}</td>
+                  <td className="table-cell text-right">
+                    <Badge variant={tx.status === "Completed" ? "success" : tx.status === "Pending" ? "warning" : "danger"} dot>
+                      {tx.status}
+                    </Badge>
+                  </td>
+                </tr>
+              ))}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-12 text-center text-sm text-muted">
+                    No {filter.toLowerCase()} transactions in this period.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <CardFooter>
+          <p className="inline-flex items-center gap-1.5 text-xs text-muted">
+            <ArrowUpRight className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
+            Reconciliation auto-matches 96% of M-Pesa references.
+          </p>
+          <button type="button" className="text-xs font-semibold text-primary hover:text-primary-dark">
+            View all transactions
+          </button>
+        </CardFooter>
+      </Card>
+    </div>
+  );
+}

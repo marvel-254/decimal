@@ -23,4 +23,4 @@ export {
   getCbeConstraintWeightMultiple,
   applySeniorSchoolPathPriority,
   mapConstraintToDecimalWithCbe,
-} from "../../../backend/convex/lib/fet-bridge";
+} from "../../../../backend/convex/lib/fet-bridge";

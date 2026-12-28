@@ -1,0 +1,379 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  GraduationCap,
+  MoreHorizontal,
+  Plus,
+  Search,
+  Upload,
+  UserRound,
+  X,
+} from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { Avatar } from "@/components/ui/Avatar";
+import { Progress } from "@/components/ui/Progress";
+import { StatCard } from "@/components/ui/StatCard";
+import { Select } from "@/components/ui/Input";
+import { students, type Student } from "@/data/mock";
+import { formatKES, formatNumber } from "@/lib/utils";
+
+const gradeOptions = [
+  { label: "All grades", value: "all" },
+  { label: "Grade 7", value: "Grade 7" },
+  { label: "Grade 8", value: "Grade 8" },
+  { label: "Grade 9", value: "Grade 9" },
+  { label: "Grade 10", value: "Grade 10" },
+  { label: "Grade 11", value: "Grade 11" },
+  { label: "Grade 12", value: "Grade 12" },
+];
+
+const statusOptions = [
+  { label: "All statuses", value: "all" },
+  { label: "Active", value: "active" },
+  { label: "Inactive", value: "inactive" },
+  { label: "Alumni", value: "alumni" },
+];
+
+export function StudentsClient() {
+  const [query, setQuery] = useState("");
+  const [grade, setGrade] = useState("all");
+  const [status, setStatus] = useState("all");
+  const [selected, setSelected] = useState<Student | null>(null);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return students.filter((student) => {
+      const matchesQuery =
+        !q ||
+        `${student.firstName} ${student.lastName}`.toLowerCase().includes(q) ||
+        student.admissionNumber.toLowerCase().includes(q) ||
+        student.guardian.toLowerCase().includes(q) ||
+        student.upi.toLowerCase().includes(q);
+      const matchesGrade = grade === "all" || student.grade === grade;
+      const matchesStatus = status === "all" || student.status === status;
+      return matchesQuery && matchesGrade && matchesStatus;
+    });
+  }, [query, grade, status]);
+
+  const hasFilters = query.trim() !== "" || grade !== "all" || status !== "all";
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Students"
+        description="Learner records, NEMIS identifiers, streams and guardian links for Green Valley Academy."
+        meta={
+          <>
+            <span>{formatNumber(1176)} active learners</span>
+            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span>Term 1, 2026</span>
+          </>
+        }
+        actions={
+          <>
+            <Button variant="secondary" size="sm">
+              <Upload className="h-3.5 w-3.5" aria-hidden />
+              Import CSV
+            </Button>
+            <Button variant="accent" size="sm">
+              <Plus className="h-3.5 w-3.5" aria-hidden />
+              Add learner
+            </Button>
+          </>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Active learners" value="1,176" delta="+23" trend="up" hint="Term 1 enrolment" icon={<GraduationCap className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Boys / Girls" value="598 / 578" hint="Balanced intake this term" icon={<UserRound className="h-4 w-4" aria-hidden />} />
+        <StatCard label="UPI captured" value="98.4%" delta="+1.2%" trend="up" hint="1,157 of 1,176 records complete" icon={<UserRound className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Outstanding fees" value="KES 1.24M" delta="-4.1%" trend="down" hint="Across 142 learner accounts" icon={<UserRound className="h-4 w-4" aria-hidden />} />
+      </div>
+
+      <Card className="overflow-hidden">
+        {/* Filter bar */}
+        <div className="flex flex-col gap-3 border-b border-line p-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="grid flex-1 gap-3 sm:grid-cols-[1fr_170px_170px]">
+            <div>
+              <label htmlFor="student-search" className="sr-only">Search learners</label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                <input
+                  id="student-search"
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search name, admission no., UPI or guardian…"
+                  className="input-base pl-9"
+                />
+              </div>
+            </div>
+            <Select
+              aria-label="Filter by grade"
+              options={gradeOptions}
+              value={grade}
+              onChange={(e) => setGrade(e.target.value)}
+            />
+            <Select
+              aria-label="Filter by status"
+              options={statusOptions}
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            {hasFilters && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setQuery("");
+                  setGrade("all");
+                  setStatus("all");
+                }}
+              >
+                <X className="h-3.5 w-3.5" aria-hidden />
+                Clear filters
+              </Button>
+            )}
+            <Button variant="secondary" size="sm">
+              <Download className="h-3.5 w-3.5" aria-hidden />
+              Export
+            </Button>
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[980px]">
+            <caption className="sr-only">Learners enrolled at Green Valley Academy</caption>
+            <thead className="border-b border-line bg-slate-50/70">
+              <tr>
+                <th scope="col" className="table-head">Learner</th>
+                <th scope="col" className="table-head">Class</th>
+                <th scope="col" className="table-head">Pathway</th>
+                <th scope="col" className="table-head">Guardian</th>
+                <th scope="col" className="table-head">Attendance</th>
+                <th scope="col" className="table-head">Fee balance</th>
+                <th scope="col" className="table-head">Status</th>
+                <th scope="col" className="table-head text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {filtered.map((student) => {
+                const fullName = `${student.firstName} ${student.lastName}`;
+                return (
+                  <tr key={student.id} className="group transition-colors hover:bg-slate-50/70">
+                    <td className="table-cell">
+                      <div className="flex items-center gap-3">
+                        <Avatar name={fullName} size="sm" />
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-semibold text-ink">{fullName}</p>
+                          <p className="text-[11px] text-muted">{student.admissionNumber}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="table-cell">
+                      <span className="text-[13px] font-medium text-charcoal">{student.grade}</span>
+                      <span className="ml-1 text-xs text-muted">{student.stream}</span>
+                    </td>
+                    <td className="table-cell">
+                      {student.pathway ? (
+                        <Badge variant={student.pathway === "STEM" ? "info" : student.pathway === "Arts & Sports" ? "violet" : "success"} className="whitespace-nowrap">
+                          {student.pathway}
+                        </Badge>
+                      ) : (
+                        <span className="text-xs text-muted">CBE core</span>
+                      )}
+                    </td>
+                    <td className="table-cell">
+                      <p className="text-[13px] text-charcoal">{student.guardian}</p>
+                      <p className="text-[11px] text-muted">{student.guardianPhone}</p>
+                    </td>
+                    <td className="table-cell">
+                      <div className="flex items-center gap-2">
+                        <Progress value={student.attendance} tone={student.attendance >= 95 ? "success" : student.attendance >= 90 ? "primary" : "warning"} className="w-14" />
+                        <span className="text-xs font-semibold tabular-nums text-charcoal">{student.attendance}%</span>
+                      </div>
+                    </td>
+                    <td className="table-cell">
+                      {student.feeBalance === 0 ? (
+                        <Badge variant="success">Cleared</Badge>
+                      ) : (
+                        <span className="text-[13px] font-semibold tabular-nums text-orange-800">{formatKES(student.feeBalance)}</span>
+                      )}
+                    </td>
+                    <td className="table-cell">
+                      <Badge variant={student.status === "active" ? "success" : "neutral"} dot>
+                        {student.status === "active" ? "Active" : student.status === "inactive" ? "Inactive" : "Alumni"}
+                      </Badge>
+                    </td>
+                    <td className="table-cell text-right">
+                      <button
+                        type="button"
+                        onClick={() => setSelected(student)}
+                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-semibold text-primary transition-colors hover:border-line hover:bg-white"
+                      >
+                        View
+                        <MoreHorizontal className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="px-4 py-16 text-center">
+                    <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                      <Search className="h-5 w-5" aria-hidden />
+                    </span>
+                    <p className="mt-3 text-sm font-semibold text-ink">No learners match these filters</p>
+                    <p className="mt-1 text-sm text-muted">
+                      Try a different name, admission number or clear the filters.
+                    </p>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="mt-4"
+                      onClick={() => {
+                        setQuery("");
+                        setGrade("all");
+                        setStatus("all");
+                      }}
+                    >
+                      Clear filters
+                    </Button>
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="flex flex-col gap-2 border-t border-line px-4 py-3 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            Showing <span className="font-semibold text-charcoal">{filtered.length}</span> sample
+            records of <span className="font-semibold text-charcoal">1,176</span> learners
+          </p>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled
+              className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-white px-2.5 font-medium text-slate-400 disabled:cursor-not-allowed"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+              Previous
+            </button>
+            <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-md bg-ink px-2 font-semibold text-white">1</span>
+            <button
+              type="button"
+              className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-slate-50"
+            >
+              Next
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          </div>
+        </div>
+      </Card>
+
+      {/* Learner detail drawer */}
+      {selected && (
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`${selected.firstName} ${selected.lastName} profile`}>
+          <div className="absolute inset-0 bg-ink/50 backdrop-blur-sm" onClick={() => setSelected(null)} aria-hidden />
+          <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-xl">
+            <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
+              <div className="flex items-center gap-3">
+                <Avatar name={`${selected.firstName} ${selected.lastName}`} size="lg" />
+                <div>
+                  <h2 className="text-[17px] font-bold text-ink">
+                    {selected.firstName} {selected.lastName}
+                  </h2>
+                  <p className="text-xs text-muted">
+                    {selected.admissionNumber} · {selected.grade} {selected.stream}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-ink"
+                aria-label="Close profile"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="scrollbar-thin flex-1 space-y-5 overflow-y-auto p-5">
+              <div className="flex flex-wrap gap-2">
+                <Badge variant={selected.status === "active" ? "success" : "neutral"} dot>
+                  {selected.status === "active" ? "Active learner" : "Inactive"}
+                </Badge>
+                {selected.pathway && <Badge variant="info">{selected.pathway} pathway</Badge>}
+                {selected.lan && <Badge variant="neutral">LAN {selected.lan}</Badge>}
+              </div>
+
+              <dl className="divide-y divide-line overflow-hidden rounded-lg border border-line text-sm">
+                {[
+                  ["UPI number", selected.upi],
+                  ["KNEC LAN", selected.lan ?? "Not yet issued"],
+                  ["Gender", selected.gender === "F" ? "Female" : "Male"],
+                  ["Guardian", selected.guardian],
+                  ["Guardian phone", selected.guardianPhone],
+                ].map(([label, value]) => (
+                  <div key={label} className="grid grid-cols-[130px_1fr] gap-2 px-3.5 py-2.5">
+                    <dt className="text-muted">{label}</dt>
+                    <dd className="font-medium text-ink">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-lg border border-line bg-slate-50/60 p-3.5">
+                  <p className="text-xs text-muted">Attendance</p>
+                  <p className="mt-1 text-xl font-bold text-ink">{selected.attendance}%</p>
+                  <Progress value={selected.attendance} tone={selected.attendance >= 90 ? "success" : "warning"} className="mt-2" />
+                </div>
+                <div className="rounded-lg border border-line bg-slate-50/60 p-3.5">
+                  <p className="text-xs text-muted">Fee balance</p>
+                  <p className="mt-1 text-xl font-bold text-ink">
+                    {selected.feeBalance === 0 ? "Cleared" : formatKES(selected.feeBalance)}
+                  </p>
+                  <Button href="/finance" variant="ghost" size="sm" className="mt-1 h-7 px-0 text-xs">
+                    Open fee account
+                  </Button>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="text-sm font-semibold text-ink">Recent activity</h3>
+                <ul className="mt-2 space-y-2 text-sm">
+                  {[
+                    { date: "27 Dec", text: "Term 1 fee payment received via M-Pesa" },
+                    { date: "19 Dec", text: "Integrated Science assessment recorded — ME" },
+                    { date: "16 Dec", text: "Attendance marked present in morning register" },
+                  ].map((item) => (
+                    <li key={item.text} className="flex gap-3 rounded-lg border border-line px-3 py-2.5">
+                      <span className="shrink-0 text-xs font-semibold text-muted">{item.date}</span>
+                      <span className="text-[13px] text-charcoal">{item.text}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="flex gap-2 border-t border-line p-4">
+              <Button variant="secondary" size="sm" className="flex-1">Edit record</Button>
+              <Button variant="primary" size="sm" className="flex-1">Open full profile</Button>
+            </div>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}
