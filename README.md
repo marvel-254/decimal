@@ -54,4 +54,4 @@ curl -X POST http://localhost:3000/api/timetable/generate \
 
 The demo seed creates organization UUID `00000000-0000-4000-8000-000000000001`.
 
-See `docs/DECIMAL_NEON_MIGRATION.md` for the database switch details.
+See `docs/setup.md` (Database Setup) and `docs/database.md` for the Neon database details.
