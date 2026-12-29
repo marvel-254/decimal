@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Avatar } from "@/components/ui/Avatar";
 import { StatCard } from "@/components/ui/StatCard";
-import { admissionApplications } from "@/data/mock";
+import type { AdmissionApplication } from "@/services/admissionsService";
 import { cn } from "@/lib/utils";
 
 type Status = "Awaiting review" | "Documents pending" | "Approved" | "Declined";
@@ -39,13 +39,7 @@ type Application = {
   documents?: string[];
 };
 
-const initial: Application[] = admissionApplications.map((a) => ({
-  ...a,
-  status: a.status as Status,
-  phone: "+254 712 345 678",
-  guardian: "Parent / guardian",
-  documents: a.status === "Documents pending" ? ["Birth certificate", "Transfer letter"] : ["Birth certificate", "Transfer letter", "Report card"],
-}));
+const initial: Application[] = [];
 
 const pipeline = [
   { label: "New enquiries", count: 18, tone: "bg-slate-400" },
@@ -56,10 +50,45 @@ const pipeline = [
 ];
 
 export function AdmissionsClient() {
-  const [applications, setApplications] = useState(initial);
+  const [applications, setApplications] = useState<Application[]>(initial);
   const [filter, setFilter] = useState<"All" | Status>("All");
   const [selected, setSelected] = useState<Application | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      try {
+        const res = await fetch("/api/admissions");
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        const json = await res.json();
+        if (!cancelled && Array.isArray(json.applications)) {
+          const mapped: Application[] = json.applications.map((a: any) => ({
+            id: a.id,
+            name: a.name,
+            applyingFor: a.applyingFor,
+            from: a.from,
+            submitted: a.submitted,
+            status: (a.status === "APPROVED" ? "Approved" : a.status === "DOCUMENTS_PENDING" ? "Documents pending" : a.status === "REJECTED" ? "Declined" : "Awaiting review") as Status,
+            phone: "+254 712 345 678",
+            guardian: "Parent / guardian",
+            documents: ["Birth certificate", "Transfer letter", "Report card"],
+          }));
+          setApplications(mapped);
+        }
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load admissions");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const filtered = useMemo(
     () => (filter === "All" ? applications : applications.filter((a) => a.status === filter)),
@@ -73,6 +102,14 @@ export function AdmissionsClient() {
     setSelected((prev) => (prev && prev.id === id ? { ...prev, status } : prev));
     setToast(status === "Approved" ? "Application approved — admission letter drafted." : `Application marked as ${status.toLowerCase()}.`);
     window.setTimeout(() => setToast(null), 4000);
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-danger">{error}</p></Card>
+      </div>
+    );
   }
 
   return (

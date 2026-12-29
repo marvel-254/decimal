@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, Clock, GraduationCap, LayoutDashboard, ShieldCheck } from "lucide-react";
-import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
-import { Button } from "@/components/ui/Button";
+import { Clock, GraduationCap, ShieldCheck } from "lucide-react";
+import { AuthProvider } from "@/hooks/useAuth";
+import { LoginForm } from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-const portals = [
-  { label: "Principal", href: "/dashboard", description: "School command centre" },
-  { label: "Teacher", href: "/teacher", description: "Today's lessons & tasks" },
-  { label: "Parent", href: "/parent", description: "Child progress & fees" },
-  { label: "Super Admin", href: "/super-admin", description: "Platform oversight" },
-];
-
 export default function LoginPage() {
+  return (
+    <AuthProvider>
+      <LoginPageContent />
+    </AuthProvider>
+  );
+}
+
+function LoginPageContent() {
   return (
     <div className="grid min-h-screen bg-white lg:grid-cols-[1.05fr_0.95fr]">
       {/* Brand panel */}
@@ -46,40 +47,11 @@ export default function LoginPage() {
 
         <div className="relative p-10 xl:p-14">
           <div className="max-w-md rounded-xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur-sm">
-            <p className="text-sm font-semibold text-white">Good morning, Grace</p>
-            <p className="mt-1 text-xs text-slate-400">
-              Green Valley Academy · Term 1, 2026
-            </p>
-            <div className="mt-4 space-y-2.5">
-              {[
-                "12 students need attendance follow-up",
-                "8 fee accounts are overdue",
-                "3 admission applications await review",
-              ].map((item, i) => (
-                <div key={item} className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-ink/40 px-3 py-2">
-                  <span
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                      i === 2 ? "bg-amber-400" : "bg-red-400"
-                    }`}
-                    aria-hidden
-                  />
-                  <span className="text-xs text-slate-200">{item}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-[11px] text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
-                Synced just now
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                Role-based access
-              </span>
-            </div>
+            <p className="text-sm font-semibold text-white">Your school, one place.</p>
+            <p className="mt-1 text-xs text-slate-400">Built for public and private schools running CBE or dual-curriculum.</p>
           </div>
           <p className="mt-6 text-xs text-slate-500">
-            Built for public and private schools running CBE or dual-curriculum.
+            Role-based access · Kenyan data protection aligned.
           </p>
         </div>
       </aside>
@@ -95,47 +67,10 @@ export default function LoginPage() {
                 </span>
                 <span className="text-[17px] font-bold tracking-tight text-ink">Decimal</span>
               </Link>
-              <Link href="/" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                Home
-              </Link>
+              <Link href="/" className="text-sm text-muted hover:text-ink">Home</Link>
             </div>
 
-            <h2 className="text-2xl font-bold tracking-tight text-ink">Welcome back</h2>
-            <p className="mt-1.5 text-sm text-muted">
-              Sign in to your Decimal school account.
-            </p>
-
-            <div className="mt-8">
-              <GoogleSignInButton />
-            </div>
-
-            <div className="mt-6 rounded-lg border border-line bg-slate-50 px-4 py-3 text-xs leading-5 text-muted">
-              <span className="font-semibold text-charcoal">Preview build.</span> Google sign-in is
-              wired to a demo session so you can explore the redesigned portals before OAuth
-              credentials are connected.
-            </div>
-
-            <div className="mt-8 border-t border-line pt-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">
-                Explore the portals
-              </p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                {portals.map((portal) => (
-                  <Link
-                    key={portal.href}
-                    href={portal.href}
-                    className="group rounded-lg border border-line bg-white p-3 transition-colors hover:border-primary/40 hover:bg-primary-soft/40"
-                  >
-                    <span className="flex items-center justify-between">
-                      <span className="text-sm font-semibold text-ink">{portal.label}</span>
-                      <ArrowRight className="h-3.5 w-3.5 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden />
-                    </span>
-                    <span className="mt-0.5 block text-[11px] text-muted">{portal.description}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
+            <LoginForm />
 
             <p className="mt-8 text-center text-sm text-muted">
               Don&apos;t have a school account?{" "}

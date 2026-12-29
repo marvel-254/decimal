@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Bell,
   CheckCircle2,
@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Input, Select, Textarea } from "@/components/ui/Input";
 import { Toggle } from "@/components/ui/Toggle";
-import { announcements, type Announcement } from "@/data/mock";
+import type { Announcement } from "@/data/mock";
+import type { Announcement as ApiAnnouncement } from "@/services/communicationService";
 import { cn } from "@/lib/utils";
 
 const templates = [
@@ -55,12 +56,46 @@ const initialComposer: Composer = {
 };
 
 export function CommunicationClient() {
-  const [items, setItems] = useState<Announcement[]>(announcements);
+  const [items, setItems] = useState<Announcement[]>([]);
   const [statusFilter, setStatusFilter] = useState<"All" | Announcement["status"]>("All");
   const [composer, setComposer] = useState<Composer>(initialComposer);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      try {
+        const res = await fetch("/api/communication");
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        const json = await res.json();
+        if (!cancelled && Array.isArray(json.announcements)) {
+          const mapped: Announcement[] = json.announcements.map((a: any) => ({
+            id: a.id,
+            title: a.title,
+            excerpt: a.excerpt ?? "",
+            audience: a.audience ?? "",
+            author: a.author ?? "",
+            date: a.date ?? "",
+            status: a.status === "PUBLISHED" ? "Published" : a.status === "SCHEDULED" ? "Scheduled" : "Draft",
+            channel: a.channel ?? "In-app",
+          }));
+          setItems(mapped);
+        }
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load announcements");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const filtered = useMemo(
     () => (statusFilter === "All" ? items : items.filter((a) => a.status === statusFilter)),
@@ -108,6 +143,22 @@ export function CommunicationClient() {
       setToast(status === "Scheduled" ? "Announcement scheduled." : "Announcement published to the selected channels.");
       window.setTimeout(() => setToast(null), 4200);
     }, 650);
+  }
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-muted">Loading announcements…</p></Card>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-danger">{error}</p></Card>
+      </div>
+    );
   }
 
   return (

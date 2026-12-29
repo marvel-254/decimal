@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -21,7 +21,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Progress } from "@/components/ui/Progress";
 import { StatCard } from "@/components/ui/StatCard";
 import { Select } from "@/components/ui/Input";
-import { students, type Student } from "@/data/mock";
+import { getStudents, getStudentStats, type Student } from "@/services/studentService";
 import { formatKES, formatNumber } from "@/lib/utils";
 
 const gradeOptions = [
@@ -46,32 +46,64 @@ export function StudentsClient() {
   const [grade, setGrade] = useState("all");
   const [status, setStatus] = useState("all");
   const [selected, setSelected] = useState<Student | null>(null);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [stats, setStats] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return students.filter((student) => {
-      const matchesQuery =
-        !q ||
-        `${student.firstName} ${student.lastName}`.toLowerCase().includes(q) ||
-        student.admissionNumber.toLowerCase().includes(q) ||
-        student.guardian.toLowerCase().includes(q) ||
-        student.upi.toLowerCase().includes(q);
-      const matchesGrade = grade === "all" || student.grade === grade;
-      const matchesStatus = status === "all" || student.status === status;
-      return matchesQuery && matchesGrade && matchesStatus;
-    });
-  }, [query, grade, status]);
+  const fetchStudents = useCallback(async () => {
+    try {
+      setLoading(true);
+      const params = new URLSearchParams();
+      if (query) params.append("search", query);
+      if (grade !== "all") params.append("grade", grade);
+      if (status !== "all") params.append("status", status);
+      params.append("page", String(page));
+      params.append("limit", "20");
+
+      const [studentsData, statsData] = await Promise.all([
+        fetch(`/api/students?${params.toString()}`),
+        getStudentStats().catch(() => null),
+      ]);
+
+      if (!studentsData.ok) throw new Error("Failed to fetch students");
+      const data = await studentsData.json();
+      setStudents(data.students);
+      setTotalCount(data.totalCount);
+      if (statsData) setStats(statsData);
+    } catch (err: any) {
+      setError(err.message || "Failed to load students");
+    } finally {
+      setLoading(false);
+    }
+  }, [query, grade, status, page]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      fetchStudents();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [fetchStudents]);
 
   const hasFilters = query.trim() !== "" || grade !== "all" || status !== "all";
+
+  const handleClearFilters = () => {
+    setQuery("");
+    setGrade("all");
+    setStatus("all");
+    setPage(1);
+  };
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Students"
-        description="Learner records, NEMIS identifiers, streams and guardian links for Green Valley Academy."
+        description="Learner records, NEMIS identifiers, streams and guardian links."
         meta={
           <>
-            <span>{formatNumber(1176)} active learners</span>
+            <span>{formatNumber(stats?.totalActive || students.length || 0)} active learners</span>
             <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
             <span>Term 1, 2026</span>
           </>
@@ -82,7 +114,7 @@ export function StudentsClient() {
               <Upload className="h-3.5 w-3.5" aria-hidden />
               Import CSV
             </Button>
-            <Button variant="accent" size="sm">
+            <Button variant="accent" size="sm" href="/students/new">
               <Plus className="h-3.5 w-3.5" aria-hidden />
               Add learner
             </Button>
@@ -91,10 +123,10 @@ export function StudentsClient() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Active learners" value="1,176" delta="+23" trend="up" hint="Term 1 enrolment" icon={<GraduationCap className="h-4 w-4" aria-hidden />} />
-        <StatCard label="Boys / Girls" value="598 / 578" hint="Balanced intake this term" icon={<UserRound className="h-4 w-4" aria-hidden />} />
-        <StatCard label="UPI captured" value="98.4%" delta="+1.2%" trend="up" hint="1,157 of 1,176 records complete" icon={<UserRound className="h-4 w-4" aria-hidden />} />
-        <StatCard label="Outstanding fees" value="KES 1.24M" delta="-4.1%" trend="down" hint="Across 142 learner accounts" icon={<UserRound className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Active learners" value={formatNumber(stats?.totalActive || 0)} hint="Term 1 enrolment" icon={<GraduationCap className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Inactive" value={formatNumber(stats?.totalInactive || 0)} hint="Withdrawn or inactive" icon={<UserRound className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Avg attendance" value={`${stats?.avgAttendance || 0}%`} hint="Across all learners" icon={<UserRound className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Outstanding fees" value={formatKES(stats?.outstandingFees || 0)} hint="Across fee accounts" icon={<UserRound className="h-4 w-4" aria-hidden />} />
       </div>
 
       <Card className="overflow-hidden">
@@ -109,7 +141,7 @@ export function StudentsClient() {
                   id="student-search"
                   type="search"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => { setQuery(e.target.value); setPage(1); }}
                   placeholder="Search name, admission no., UPI or guardian…"
                   className="input-base pl-9"
                 />
@@ -119,26 +151,18 @@ export function StudentsClient() {
               aria-label="Filter by grade"
               options={gradeOptions}
               value={grade}
-              onChange={(e) => setGrade(e.target.value)}
+              onChange={(e) => { setGrade(e.target.value); setPage(1); }}
             />
             <Select
               aria-label="Filter by status"
               options={statusOptions}
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              onChange={(e) => { setStatus(e.target.value); setPage(1); }}
             />
           </div>
           <div className="flex items-center gap-2">
             {hasFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setQuery("");
-                  setGrade("all");
-                  setStatus("all");
-                }}
-              >
+              <Button variant="ghost" size="sm" onClick={handleClearFilters}>
                 <X className="h-3.5 w-3.5" aria-hidden />
                 Clear filters
               </Button>
@@ -151,131 +175,140 @@ export function StudentsClient() {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px]">
-            <caption className="sr-only">Learners enrolled at Green Valley Academy</caption>
-            <thead className="border-b border-line bg-slate-50/70">
-              <tr>
-                <th scope="col" className="table-head">Learner</th>
-                <th scope="col" className="table-head">Class</th>
-                <th scope="col" className="table-head">Pathway</th>
-                <th scope="col" className="table-head">Guardian</th>
-                <th scope="col" className="table-head">Attendance</th>
-                <th scope="col" className="table-head">Fee balance</th>
-                <th scope="col" className="table-head">Status</th>
-                <th scope="col" className="table-head text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {filtered.map((student) => {
-                const fullName = `${student.firstName} ${student.lastName}`;
-                return (
-                  <tr key={student.id} className="group transition-colors hover:bg-slate-50/70">
-                    <td className="table-cell">
-                      <div className="flex items-center gap-3">
-                        <Avatar name={fullName} size="sm" />
-                        <div className="min-w-0">
-                          <p className="truncate text-[13px] font-semibold text-ink">{fullName}</p>
-                          <p className="text-[11px] text-muted">{student.admissionNumber}</p>
+        {loading ? (
+          <div className="space-y-3 p-4">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="h-14 animate-pulse rounded-lg bg-slate-100" />
+            ))}
+          </div>
+        ) : error ? (
+          <div className="px-4 py-16 text-center">
+            <p className="text-sm text-red-600">{error}</p>
+            <Button variant="secondary" size="sm" className="mt-4" onClick={fetchStudents}>
+              Retry
+            </Button>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[980px]">
+              <caption className="sr-only">Learners enrolled at the school</caption>
+              <thead className="border-b border-line bg-slate-50/70">
+                <tr>
+                  <th scope="col" className="table-head">Learner</th>
+                  <th scope="col" className="table-head">Class</th>
+                  <th scope="col" className="table-head">Pathway</th>
+                  <th scope="col" className="table-head">Guardian</th>
+                  <th scope="col" className="table-head">Attendance</th>
+                  <th scope="col" className="table-head">Fee balance</th>
+                  <th scope="col" className="table-head">Status</th>
+                  <th scope="col" className="table-head text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {students.map((student) => {
+                  const fullName = `${student.firstName} ${student.lastName}`;
+                  return (
+                    <tr key={student.id} className="group transition-colors hover:bg-slate-50/70">
+                      <td className="table-cell">
+                        <div className="flex items-center gap-3">
+                          <Avatar name={fullName} size="sm" />
+                          <div className="min-w-0">
+                            <p className="truncate text-[13px] font-semibold text-ink">{fullName}</p>
+                            <p className="text-[11px] text-muted">{student.admissionNumber}</p>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="table-cell">
-                      <span className="text-[13px] font-medium text-charcoal">{student.grade}</span>
-                      <span className="ml-1 text-xs text-muted">{student.stream}</span>
-                    </td>
-                    <td className="table-cell">
-                      {student.pathway ? (
-                        <Badge variant={student.pathway === "STEM" ? "info" : student.pathway === "Arts & Sports" ? "violet" : "success"} className="whitespace-nowrap">
-                          {student.pathway}
+                      </td>
+                      <td className="table-cell">
+                        <span className="text-[13px] font-medium text-charcoal">{student.grade}</span>
+                        <span className="ml-1 text-xs text-muted">{student.stream}</span>
+                      </td>
+                      <td className="table-cell">
+                        {student.pathway ? (
+                          <Badge variant={student.pathway === "STEM" ? "info" : student.pathway === "Arts & Sports" ? "violet" : "success"} className="whitespace-nowrap">
+                            {student.pathway}
+                          </Badge>
+                        ) : (
+                          <span className="text-xs text-muted">CBE core</span>
+                        )}
+                      </td>
+                      <td className="table-cell">
+                        <p className="text-[13px] text-charcoal">{student.guardian}</p>
+                        <p className="text-[11px] text-muted">{student.guardianPhone}</p>
+                      </td>
+                      <td className="table-cell">
+                        <div className="flex items-center gap-2">
+                          <Progress value={student.attendance} tone={student.attendance >= 95 ? "success" : student.attendance >= 90 ? "primary" : "warning"} className="w-14" />
+                          <span className="text-xs font-semibold tabular-nums text-charcoal">{student.attendance}%</span>
+                        </div>
+                      </td>
+                      <td className="table-cell">
+                        {student.feeBalance === 0 ? (
+                          <Badge variant="success">Cleared</Badge>
+                        ) : (
+                          <span className="text-[13px] font-semibold tabular-nums text-orange-800">{formatKES(student.feeBalance)}</span>
+                        )}
+                      </td>
+                      <td className="table-cell">
+                        <Badge variant={student.status === "active" ? "success" : "neutral"} dot>
+                          {student.status === "active" ? "Active" : student.status === "inactive" ? "Inactive" : "Alumni"}
                         </Badge>
-                      ) : (
-                        <span className="text-xs text-muted">CBE core</span>
-                      )}
-                    </td>
-                    <td className="table-cell">
-                      <p className="text-[13px] text-charcoal">{student.guardian}</p>
-                      <p className="text-[11px] text-muted">{student.guardianPhone}</p>
-                    </td>
-                    <td className="table-cell">
-                      <div className="flex items-center gap-2">
-                        <Progress value={student.attendance} tone={student.attendance >= 95 ? "success" : student.attendance >= 90 ? "primary" : "warning"} className="w-14" />
-                        <span className="text-xs font-semibold tabular-nums text-charcoal">{student.attendance}%</span>
-                      </div>
-                    </td>
-                    <td className="table-cell">
-                      {student.feeBalance === 0 ? (
-                        <Badge variant="success">Cleared</Badge>
-                      ) : (
-                        <span className="text-[13px] font-semibold tabular-nums text-orange-800">{formatKES(student.feeBalance)}</span>
-                      )}
-                    </td>
-                    <td className="table-cell">
-                      <Badge variant={student.status === "active" ? "success" : "neutral"} dot>
-                        {student.status === "active" ? "Active" : student.status === "inactive" ? "Inactive" : "Alumni"}
-                      </Badge>
-                    </td>
-                    <td className="table-cell text-right">
-                      <button
-                        type="button"
-                        onClick={() => setSelected(student)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-semibold text-primary transition-colors hover:border-line hover:bg-white"
-                      >
-                        View
-                        <MoreHorizontal className="h-3.5 w-3.5" aria-hidden />
-                      </button>
+                      </td>
+                      <td className="table-cell text-right">
+                        <button
+                          type="button"
+                          onClick={() => setSelected(student)}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-semibold text-primary transition-colors hover:border-line hover:bg-white"
+                        >
+                          View
+                          <MoreHorizontal className="h-3.5 w-3.5" aria-hidden />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {students.length === 0 && !loading && (
+                  <tr>
+                    <td colSpan={8} className="px-4 py-16 text-center">
+                      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                        <Search className="h-5 w-5" aria-hidden />
+                      </span>
+                      <p className="mt-3 text-sm font-semibold text-ink">No learners match these filters</p>
+                      <p className="mt-1 text-sm text-muted">
+                        Try a different name, admission number or clear the filters.
+                      </p>
+                      <Button variant="secondary" size="sm" className="mt-4" onClick={handleClearFilters}>
+                        Clear filters
+                      </Button>
                     </td>
                   </tr>
-                );
-              })}
-              {filtered.length === 0 && (
-                <tr>
-                  <td colSpan={8} className="px-4 py-16 text-center">
-                    <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
-                      <Search className="h-5 w-5" aria-hidden />
-                    </span>
-                    <p className="mt-3 text-sm font-semibold text-ink">No learners match these filters</p>
-                    <p className="mt-1 text-sm text-muted">
-                      Try a different name, admission number or clear the filters.
-                    </p>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className="mt-4"
-                      onClick={() => {
-                        setQuery("");
-                        setGrade("all");
-                        setStatus("all");
-                      }}
-                    >
-                      Clear filters
-                    </Button>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         {/* Pagination */}
         <div className="flex flex-col gap-2 border-t border-line px-4 py-3 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Showing <span className="font-semibold text-charcoal">{filtered.length}</span> sample
-            records of <span className="font-semibold text-charcoal">1,176</span> learners
+            Showing <span className="font-semibold text-charcoal">{students.length}</span> of{" "}
+            <span className="font-semibold text-charcoal">{formatNumber(totalCount)}</span> learners
           </p>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              disabled
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-white px-2.5 font-medium text-slate-400 disabled:cursor-not-allowed"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
             >
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
               Previous
             </button>
-            <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-md bg-ink px-2 font-semibold text-white">1</span>
+            <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-md bg-ink px-2 font-semibold text-white">{page}</span>
             <button
               type="button"
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-slate-50"
+              disabled={page * 20 >= totalCount}
+              onClick={() => setPage((p) => p + 1)}
+              className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
             >
               Next
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
@@ -349,22 +382,6 @@ export function StudentsClient() {
                     Open fee account
                   </Button>
                 </div>
-              </div>
-
-              <div>
-                <h3 className="text-sm font-semibold text-ink">Recent activity</h3>
-                <ul className="mt-2 space-y-2 text-sm">
-                  {[
-                    { date: "27 Dec", text: "Term 1 fee payment received via M-Pesa" },
-                    { date: "19 Dec", text: "Integrated Science assessment recorded — ME" },
-                    { date: "16 Dec", text: "Attendance marked present in morning register" },
-                  ].map((item) => (
-                    <li key={item.text} className="flex gap-3 rounded-lg border border-line px-3 py-2.5">
-                      <span className="shrink-0 text-xs font-semibold text-muted">{item.date}</span>
-                      <span className="text-[13px] text-charcoal">{item.text}</span>
-                    </li>
-                  ))}
-                </ul>
               </div>
             </div>
             <div className="flex gap-2 border-t border-line p-4">

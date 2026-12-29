@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Briefcase,
   CalendarOff,
@@ -19,7 +19,23 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Progress } from "@/components/ui/Progress";
 import { StatCard } from "@/components/ui/StatCard";
 import { Select } from "@/components/ui/Input";
-import { staff } from "@/data/mock";
+import type { StaffMember } from "@/data/mock";
+
+// Map the /api/staff response (firstName/lastName + qualifiedSubjects)
+// onto the shape the staff UI expects (name + subjects).
+function mapStaff(raw: any): StaffMember {
+  return {
+    id: raw.id,
+    name: `${raw.firstName ?? ""} ${raw.lastName ?? ""}`.trim(),
+    role: raw.role ?? "Teacher",
+    tscNumber: raw.idNumber ?? "—",
+    subjects: raw.qualifiedSubjects ?? [],
+    lessonsPerWeek: 0,
+    targetLessons: 0,
+    status: raw.status === "inactive" ? "on leave" : "active",
+    email: raw.email ?? "",
+  };
+}
 
 const roleOptions = [
   { label: "All roles", value: "all" },
@@ -32,9 +48,50 @@ export function StaffClient() {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState("all");
 
+  const [data, setData] = useState<StaffMember[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      try {
+        const res = await fetch("/api/staff");
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        const json = (await res.json()) as { staff?: any[] };
+        if (!cancelled) setData((json.staff ?? []).map(mapStaff));
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load staff");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-muted">Loading staff…</p></Card>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-danger">{error}</p></Card>
+      </div>
+    );
+  }
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return staff.filter((member) => {
+    return data.filter((member) => {
       const matchesQuery =
         !q ||
         member.name.toLowerCase().includes(q) ||
@@ -49,7 +106,7 @@ export function StaffClient() {
     });
   }, [query, role]);
 
-  const teaching = staff.filter((m) => m.lessonsPerWeek > 0);
+  const teaching = data.filter((m) => m.lessonsPerWeek > 0);
   const totalLessons = teaching.reduce((sum, m) => sum + m.lessonsPerWeek, 0);
 
   return (
@@ -59,7 +116,7 @@ export function StaffClient() {
         description="Teaching and non-teaching staff, TSC numbers, subject allocations, workload and leave."
         meta={
           <>
-            <span>68 staff members</span>
+            <span>{data.length} staff members</span>
             <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
             <span>Term 1, 2026</span>
           </>
@@ -194,7 +251,7 @@ export function StaffClient() {
           </div>
           <CardFooter>
             <p className="text-xs text-muted">
-              Showing {filtered.length} sample records of 68 staff
+              Showing {filtered.length} of {data.length} staff members
             </p>
             <span className="text-xs text-muted">{totalLessons} lessons allocated this week</span>
           </CardFooter>

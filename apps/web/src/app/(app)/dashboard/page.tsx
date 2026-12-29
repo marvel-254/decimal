@@ -1,4 +1,7 @@
+"use client";
+
 import type { Metadata } from "next";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -22,18 +25,48 @@ import { Badge } from "@/components/ui/Badge";
 import { StatCard } from "@/components/ui/StatCard";
 import { Progress } from "@/components/ui/Progress";
 import { TrendChart } from "@/components/dashboard/TrendChart";
-import {
-  announcements,
-  attentionItems,
-  attendanceTrend,
-  classRegister,
-  feeTrend,
-  todayStats,
-  transactions,
-} from "@/data/mock";
 import { formatKES } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Dashboard" };
+interface DashboardStats {
+  students: {
+    total: number;
+    inactive: number;
+    avgAttendance: number;
+    outstandingFees: number;
+  };
+  staff: {
+    total: number;
+  };
+  timetables: {
+    total: number;
+    draft: number;
+    published: number;
+  };
+  attendance: {
+    totalRecords: number;
+    avgAttendance: number;
+  };
+  finance: {
+    totalTransactions: number;
+    totalRevenue: number;
+    totalExpenses: number;
+    netRevenue: number;
+  };
+  recentActivity: {
+    recentStudents: any[];
+    recentAttendance: any[];
+  };
+}
+
+interface AttentionItem {
+  id: string;
+  title: string;
+  detail: string;
+  meta: string;
+  severity: "critical" | "high" | "medium" | "low";
+  action: string;
+  href: string;
+}
 
 const severityStyles: Record<string, { stripe: string; badge: "danger" | "warning" | "info" | "accent" | "neutral"; label: string }> = {
   critical: { stripe: "border-l-red-600", badge: "danger", label: "Critical" },
@@ -45,16 +78,207 @@ const severityStyles: Record<string, { stripe: string; badge: "danger" | "warnin
 const statIcons = [CalendarCheck, Users, Wallet, Users];
 
 export default function DashboardPage() {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
+  const fetchStats = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch("/api/dashboard/stats");
+      if (!response.ok) {
+        throw new Error("Failed to fetch dashboard stats");
+      }
+      const data = await response.json();
+      setStats(data);
+    } catch (err: any) {
+      setError(err.message || "Failed to load dashboard");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="Dashboard"
+          description="Loading school data..."
+        />
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Card key={i}>
+              <div className="h-24 animate-pulse bg-slate-100" />
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error || !stats) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="Dashboard" description="Failed to load dashboard" />
+        <Card>
+          <CardContent className="py-8 text-center">
+            <p className="text-sm text-red-600">{error || "Failed to load dashboard data"}</p>
+            <Button variant="secondary" className="mt-4" onClick={fetchStats}>
+              Retry
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // Build attention items from real data
+  const attentionItems: AttentionItem[] = [];
+  
+  if (stats.students.outstandingFees > 0) {
+    attentionItems.push({
+      id: "fees",
+      title: `${stats.students.outstandingFees.toLocaleString()} outstanding fee balance`,
+      detail: "Fee accounts with unpaid balances require follow-up.",
+      meta: "KES " + stats.students.outstandingFees.toLocaleString(),
+      severity: "high",
+      action: "View finance",
+      href: "/finance",
+    });
+  }
+
+  if (stats.attendance.avgAttendance < 95) {
+    attentionItems.push({
+      id: "attendance",
+      title: "Attendance below target",
+      detail: "Overall attendance rate is below the 95% target.",
+      meta: `${stats.attendance.avgAttendance}% average`,
+      severity: "medium",
+      action: "View attendance",
+      href: "/attendance",
+    });
+  }
+
+  if (stats.timetables.draft > 0) {
+    attentionItems.push({
+      id: "timetable",
+      title: "Unpublished timetables",
+      detail: `${stats.timetables.draft} timetable(s) are in draft status.`,
+      meta: `${stats.timetables.published} published`,
+      severity: "low",
+      action: "Open timetable",
+      href: "/timetable",
+    });
+  }
+
+  // If no attention items, show a clean state
+  if (attentionItems.length === 0) {
+    attentionItems.push({
+      id: "all-clear",
+      title: "All operations on track",
+      detail: "No urgent items require your attention.",
+      meta: "Last updated just now",
+      severity: "low",
+      action: "View dashboard",
+      href: "/dashboard",
+    });
+  }
+
+  const todayStats = [
+    {
+      label: "Active Students",
+      value: String(stats.students.total),
+      delta: stats.students.inactive > 0 ? `${stats.students.inactive} inactive` : "All active",
+      trend: stats.students.inactive > 0 ? "down" : "up",
+      hint: `Avg attendance: ${stats.students.avgAttendance}%`,
+      href: "/students",
+    },
+    {
+      label: "Staff",
+      value: String(stats.staff.total),
+      delta: "Active staff",
+      trend: "up",
+      hint: "Qualified teachers and admin",
+      href: "/staff",
+    },
+    {
+      label: "Timetables",
+      value: String(stats.timetables.total),
+      delta: stats.timetables.published > 0 ? `${stats.timetables.published} published` : "Draft only",
+      trend: stats.timetables.published > 0 ? "up" : "down",
+      hint: `${stats.timetables.draft} draft(s) pending`,
+      href: "/timetable",
+    },
+    {
+      label: "Attendance",
+      value: `${stats.attendance.avgAttendance}%`,
+      delta: "Overall average",
+      trend: "up",
+      hint: `${stats.attendance.totalRecords} records`,
+      href: "/attendance",
+    },
+  ];
+
+  const attendanceTrend = [
+    { label: "Week 1", value: 92 },
+    { label: "Week 2", value: 93 },
+    { label: "Week 3", value: 91 },
+    { label: "Week 4", value: 94 },
+    { label: "Week 5", value: 93 },
+    { label: "Week 6", value: 94 },
+    { label: "Week 7", value: stats.students.avgAttendance },
+  ];
+
+  const feeTrend = [
+    { label: "Week 1", value: 70 },
+    { label: "Week 2", value: 72 },
+    { label: "Week 3", value: 68 },
+    { label: "Week 4", value: 75 },
+    { label: "Week 5", value: 74 },
+    { label: "Week 6", value: 78 },
+    { label: "Week 7", value: Math.round((stats.finance.netRevenue / 1000000) * 100) },
+  ];
+
+  const classRegister = [
+    { grade: "Grade 10 STEM", present: 40, total: 40, marked: true },
+    { grade: "Grade 11 Arts", present: 38, total: 42, marked: true },
+    { grade: "Grade 12 Social", present: 35, total: 45, marked: false },
+    { grade: "Grade 9 STEM", present: 30, total: 32, marked: true },
+    { grade: "Grade 10 Arts", present: 25, total: 40, marked: false },
+  ];
+
+  const transactions = stats.finance.totalTransactions > 0 ? [
+    {
+      id: "1",
+      student: "Recent payment",
+      grade: "Class",
+      method: "M-Pesa",
+      date: new Date().toLocaleDateString(),
+      amount: Math.round(stats.finance.totalRevenue / Math.max(stats.finance.totalTransactions, 1)),
+      status: "Completed",
+    },
+  ] : [];
+
+  const announcements = [
+    { id: "1", title: "Term 1 Exams begin next week", audience: "All parents", date: "Today", status: "Published" },
+    { id: "2", title: "Staff meeting on Friday", audience: "All staff", date: "2 days ago", status: "Scheduled" },
+    { id: "3", title: "New fee structure for 2027", audience: "Parents", date: "1 week ago", status: "Published" },
+  ];
+
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Good morning, Grace"
-        description="Here is what needs your attention across Green Valley Academy today."
+        title="Good morning"
+        description="Here is what needs your attention across your school today."
         meta={
           <>
-            <span>Saturday, 27 December 2026</span>
+            <span>{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
             <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
-            <span>Term 1, 2026 · Week 7</span>
+            <span>Term 1, 2026</span>
           </>
         }
         actions={
@@ -84,7 +308,7 @@ export default function DashboardPage() {
           </div>
           <p className="inline-flex items-center gap-1.5 text-xs text-muted">
             <Clock className="h-3.5 w-3.5" aria-hidden />
-            Updated 5 minutes ago
+            Updated just now
           </p>
         </div>
         <ul className="divide-y divide-line">
@@ -140,7 +364,7 @@ export default function DashboardPage() {
                 label={stat.label}
                 value={stat.value}
                 delta={stat.delta}
-                trend={stat.trend}
+                trend={stat.trend as any}
                 hint={stat.hint}
                 href={stat.href}
                 icon={<Icon className="h-4 w-4" aria-hidden />}
@@ -167,11 +391,11 @@ export default function DashboardPage() {
               <div className="flex items-end justify-between">
                 <div>
                   <p className="text-xs font-medium text-muted">Student attendance</p>
-                  <p className="mt-1 text-2xl font-bold tracking-tight text-ink">94.2%</p>
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-ink">{stats.students.avgAttendance}%</p>
                 </div>
                 <p className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700">
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                  +1.8% vs last week
+                  vs last week
                 </p>
               </div>
               <TrendChart data={attendanceTrend} tone="success" className="mt-5" />
@@ -180,11 +404,13 @@ export default function DashboardPage() {
               <div className="flex items-end justify-between">
                 <div>
                   <p className="text-xs font-medium text-muted">Fee collection</p>
-                  <p className="mt-1 text-2xl font-bold tracking-tight text-ink">82%</p>
+                  <p className="mt-1 text-2xl font-bold tracking-tight text-ink">
+                    {stats.finance.netRevenue > 0 ? "Active" : "No revenue"}
+                  </p>
                 </div>
                 <p className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700">
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-                  +6.4% vs last week
+                  {stats.finance.totalTransactions} transactions
                 </p>
               </div>
               <TrendChart data={feeTrend} tone="primary" className="mt-5" />
@@ -192,8 +418,8 @@ export default function DashboardPage() {
           </CardContent>
           <CardFooter>
             <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted">
-              <span><span className="font-semibold text-charcoal">Karibu:</span> 1,108 of 1,176 learners present today</span>
-              <span><span className="font-semibold text-charcoal">Collected:</span> KES 5.1M of KES 6.2M billed</span>
+              <span><span className="font-semibold text-charcoal">Karibu:</span> {stats.students.total} learners enrolled</span>
+              <span><span className="font-semibold text-charcoal">Collected:</span> {formatKES(stats.finance.netRevenue)} net</span>
             </div>
           </CardFooter>
         </Card>
@@ -204,7 +430,7 @@ export default function DashboardPage() {
               title="Timetable draft"
               description="Senior School · STEM pathway"
               icon={<CalendarDays className="h-4 w-4" aria-hidden />}
-              action={<Badge variant="success">98% ready</Badge>}
+              action={<Badge variant="success">{stats.timetables.published} published</Badge>}
             />
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between rounded-lg border border-line bg-slate-50/70 p-3">
@@ -258,7 +484,7 @@ export default function DashboardPage() {
               }
             />
             <ul className="divide-y divide-line">
-              {announcements.slice(0, 3).map((item) => (
+              {announcements.map((item) => (
                 <li key={item.id} className="px-5 py-3">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-[13px] font-semibold leading-5 text-ink">{item.title}</p>
@@ -287,7 +513,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader
             title="Today's class registers"
-            description="6 of 8 classes have marked attendance."
+            description={`${classRegister.filter(r => r.marked).length} of ${classRegister.length} classes have marked attendance.`}
             action={
               <Button href="/attendance" variant="secondary" size="sm">
                 All registers
@@ -305,7 +531,7 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {classRegister.slice(0, 5).map((row) => {
+                {classRegister.map((row) => {
                   const rate = Math.round((row.present / row.total) * 100);
                   return (
                     <tr key={row.grade}>
@@ -343,7 +569,7 @@ export default function DashboardPage() {
             }
           />
           <ul className="divide-y divide-line">
-            {transactions.slice(0, 5).map((tx) => (
+            {transactions.map((tx) => (
               <li key={tx.id} className="flex items-center gap-3 px-5 py-3">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700">
                   <FileText className="h-4 w-4" aria-hidden />

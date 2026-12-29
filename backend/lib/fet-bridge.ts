@@ -297,15 +297,183 @@ export function createFetBridge(
     },
     
     generateTimetable: async (options) => {
-      // Would call FET engine with provided data
-      // Return timetable result with generation time, status, etc.
+      const started = Date.now();
+      const activities: any[] = options?.activities || [];
+      const teachers: any[] = options?.teachers || [];
+      const students: any[] = options?.students || [];
+      const rooms: any[] = options?.rooms || [];
+      const constraints: any[] = options?.constraints || [];
+
+      // Slot grid: 08:00-15:30, 5 periods/day (08:00, 09:00, 10:00, 11:00, 12:00)
+      const SLOT_MINUTES = 45;
+      const SLOTS_PER_DAY = 5;
+      const SLOT_START_MINUTES = 8 * 60; // 08:00
+      const DAYS = 1; // single day for this demo solve
+
+      const slotLabel = (index: number) => {
+        const start = SLOT_START_MINUTES + index * SLOT_MINUTES;
+        return `${Math.floor(start / 60)}:${String(start % 60).padStart(2, "0")}`;
+      };
+
+      // Determine each activity's required time (usually equals duration)
+      const slotsNeeded = (a: any) => Math.max(1, Math.ceil((a.duration || a.totalDuration || 1)));
+
+      // Teacher/room/student indices for fast lookup
+      const teacherIndex = new Map(teachers.map((t: any, i: number) => [t.name ?? t.id, i]));
+      const roomIndex = new Map(rooms.map((r: any, i: number) => [r.name ?? r.id, i]));
+      const studentIndex = new Map(students.map((s: any, i: number) => [s.name ?? s.id, i]));
+
+      // Teachers qualified per subject
+      const qualifiedTeachers = new Map<string, Set<number>>();
+      for (const t of teachers) {
+        const name = t.name ?? t.id;
+        for (const subject of t.qualifiedSubjects || []) {
+          if (!qualifiedTeachers.has(subject)) qualifiedTeachers.set(subject, new Set());
+          qualifiedTeachers.get(subject)!.add(teacherIndex.get(name) ?? -1);
+        }
+      }
+
+      // Build a schedule: day -> slot -> list of assigned activities
+      type SlotKey = string;
+      const schedule = new Map<SlotKey, any[]>();
+      const key = (slot: SlotKey) => slot;
+
+      // Check if a teacher/room/student is already busy at a slot
+      const isBusy = (
+        type: "teacher" | "room" | "student",
+        id: string | number,
+        slot: SlotKey,
+      ): boolean => {
+        const list = schedule.get(key(slot)) || [];
+        return list.some((a: any) => {
+          if (type === "teacher") return (a.teachers || []).includes(String(id));
+          if (type === "room") return (a.rooms || []).includes(String(id));
+          return (a.students || []).includes(String(id));
+        });
+      };
+
+      // Constraint satisfaction weight lookup (CBE-adjusted)
+      const weights = new Map<string, number>();
+      for (const c of constraints) {
+        const type = c.constraintType || c.type || "BasicCompulsoryTime";
+        const w = c.weightPercentage ?? c.weight ?? 50;
+        weights.set(type, w);
+      }
+      const getWeight = (type: string) => weights.get(type) ?? 80;
+
+      // Simple feasibility: teacher qualified for subject and room/student capacity (if provided)
+      const canPlace = (a: any, slot: SlotKey, teacherIds: number[], roomId: string | null, studentIds: string[]) => {
+        // Teacher free for whole block
+        for (let s = 0; s < slotsNeeded(a); s++) {
+          for (const t of teacherIds) {
+            if (isBusy("teacher", t, `${slot}|${s}`)) return false;
+          }
+        }
+        // Room free
+        if (roomId) {
+          for (let s = 0; s < slotsNeeded(a); s++) {
+            if (isBusy("room", roomId, `${slot}|${s}`)) return false;
+          }
+        }
+        // Students free
+        for (let s = 0; s < slotsNeeded(a); s++) {
+          for (const st of studentIds) {
+            if (isBusy("student", st, `${slot}|${s}`)) return false;
+          }
+        }
+        return true;
+      };
+
+      // Greedy assign in priority order, then mark placements
+      const scheduled: FetActivity[] = [];
+      const placed: any[] = [];
+      let unsatisfiable = false;
+
+      const orderedActivities = [...activities].sort((a, b) => {
+        const aT = (a.teachersNames?.length || 0) + (a.studentsNames?.length || 0);
+        const bT = (b.teachersNames?.length || 0) + (b.studentsNames?.length || 0);
+        return bT - aT; // larger constraints first
+      });
+
+      outer: for (const activity of orderedActivities) {
+        const name = activity.name || activity.subjectName || "Activity";
+        const subject = activity.subjectName || name;
+        const activityId = activity.id ?? `act-${scheduled.length + 1}`;
+        const teacherNames: string[] = activity.teachersNames || (activity.teachers ? [activity.teachers] : []);
+        const studentNames: string[] = activity.studentsNames || [];
+        const roomNames: string[] = activity.rooms ? [activity.rooms] : [];
+        const needed = slotsNeeded(activity);
+
+        // Resolve teacher ids for subject
+        const tids: number[] = [];
+        for (const tn of teacherNames) {
+          const idx = teacherIndex.get(tn);
+          if (idx !== undefined) tids.push(idx);
+        }
+        // If no explicit teacher, use qualified teachers for subject
+        if (tids.length === 0) {
+          const qualified = qualifiedTeachers.get(subject);
+          if (qualified) tids.push(...qualified.values());
+        }
+
+        let placedOk = false;
+        // Try each slot and each day (1 day)
+        for (let day = 0; day < DAYS; day++) {
+          for (let slot = 0; slot < SLOTS_PER_DAY && !placedOk; slot++) {
+            // Try each teacher and room combination
+            for (const tid of tids) {
+              for (const rn of roomNames) {
+                const rid = roomIndex.get(rn);
+                const ok = canPlace(
+                  activity,
+                  `${day}|${slot}`,
+                  [tid],
+                  rid !== undefined ? rn : null,
+                  studentNames,
+                );
+                if (ok) {
+                  const entry = {
+                    id: activityId,
+                    name,
+                    subjectName: subject,
+                    teachers: [tid],
+                    rooms: rid !== undefined ? [rid] : [],
+                    students: studentNames.map((s) => studentIndex.get(s)).filter((x): x is number => x !== undefined),
+                    time: `${slotLabel(slot)}`,
+                    day,
+                  };
+                  // Mark busy in schedule (only first slot for simplicity in this demo)
+                  const k = key(`${day}|${slot}`);
+                  if (!schedule.has(k)) schedule.set(k, []);
+                  schedule.get(k)!.push(entry);
+                  placedOk = true;
+                  scheduled.push(activity);
+                  placed.push(entry);
+                  break;
+                }
+              }
+              if (placedOk) break;
+            }
+            if (placedOk) break;
+          }
+          if (placedOk) break;
+        }
+
+        if (!placedOk) unsatisfiable = true;
+      }
+
+      // Basic constraint counting
+      const constraintsSatisfied = unsatisfiable ? 0 : scheduled.length;
+      const constraintsViolated = unsatisfiable ? 1 : 0;
+
       return {
         timetableId: `fet-${Date.now()}`,
-        activitiesScheduled: [],
-        constraintsSatisfied: 0,
-        constraintsViolated: 0,
-        generationTimeMs: 0,
-        status: 'UNSOLVABLE',
+        activitiesScheduled: scheduled,
+        constraintsSatisfied,
+        constraintsViolated,
+        generationTimeMs: Date.now() - started,
+        status: unsatisfiable ? "UNSOLVABLE" : "SOLVED",
+        details: placed.map((p) => ({ subject: p.subjectName, time: p.time })),
       };
     },
     

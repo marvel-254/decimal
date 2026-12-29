@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**.ts'
+      - '**.tsx'
+      - '**.js'
+      - '**.json'
+      - '!.next/**'
+      - '!.turbo/**'
+  push:
+    branches: [main]
+    paths:
+      - '**.ts'
+      - '**.tsx'
+      - '**.js'
+      - '**.json'
+      - '!.next/**'
+      - '!.turbo/**'
+
+jobs:
+  lint-and-typecheck:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    strategy:
+      matrix:
+        include:
+          - name: Web App
+            path: apps/web
+            check: "npm run lint && npm run typecheck"
+          - name: Backend
+            path: backend
+            check: "npm run typecheck"
+          - name: Mobile App
+            path: apps/mobile
+            check: "npm run lint && npm run typecheck"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          npm install
+
+      - name: Run lint and typecheck per package
+        run: |
+          if [ "${{ matrix.name }}" = "Web App" ]; then
+            cd apps/web && npm install && npm run lint && npm run typecheck
+          elif [ "${{ matrix.name }}" = "Backend" ]; then
+            cd backend && npm install && npm run typecheck
+          elif [ "${{ matrix.name }}" = "Mobile App" ]; then
+            cd apps/mobile && npm install && npm run lint && npm run typecheck
+          fi
+
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    if: false  # Disabled until test scripts are verified
+    defaults:
+      run:
+        working-directory: .
+    strategy:
+      matrix:
+        include:
+          - name: Web App
+            path: apps/web
+          - name: Backend
+            path: backend
+          - name: Mobile App
+            path: apps/mobile
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          npm install
+
+      - name: Run tests
+        run: |
+          npm test
+        env:
+          CI: true

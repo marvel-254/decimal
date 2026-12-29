@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
+import { AuthProvider } from "@/hooks/useAuth";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
 export const metadata: Metadata = { title: "Register your school" };
 
 export default function RegisterPage() {
+  return (
+    <AuthProvider>
+      <RegisterPageContent />
+    </AuthProvider>
+  );
+}
+
+function RegisterPageContent() {
   return (
     <div className="min-h-screen bg-surface">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">

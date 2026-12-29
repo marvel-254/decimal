@@ -1,6 +1,7 @@
 import pg from "pg";
 import { getDirectDatabaseUrl } from "./client";
 import { loadBackendEnv } from "./env";
+import { hashPassword } from "../../apps/web/src/lib/password";
 
 loadBackendEnv();
 
@@ -13,6 +14,9 @@ const DEMO_STUDENTS_SET_ID = "00000000-0000-4000-8000-000000000301";
 const DEMO_ROOM_ID = "00000000-0000-4000-8000-000000000401";
 const DEMO_ACTIVITY_ID = "00000000-0000-4000-8000-000000000501";
 const DEMO_CONSTRAINT_ID = "00000000-0000-4000-8000-000000000601";
+const DEMO_USER_ID = "00000000-0000-4000-8000-000000000701";
+const DEMO_STUDENT_ID = "00000000-0000-4000-8000-000000000801";
+const DEMO_PASSWORD = "password";
 
 async function seed(): Promise<void> {
   const client = new Client({ connectionString: getDirectDatabaseUrl() });
@@ -31,6 +35,59 @@ async function seed(): Promise<void> {
              updated_at = now()`,
       [DEMO_ORG_ID, "St. Mary's High School (Demo)", "st-marys-demo"],
     );
+
+    // Demo principal user (email: principal@stmarys.demo / password: password)
+    const demoPasswordHash = hashPassword(DEMO_PASSWORD);
+    await client.query(
+      `INSERT INTO users (id, name, email, password_hash, status)
+       VALUES ($1, 'Grace Mwangi', 'principal@stmarys.demo', $2, 'active')
+       ON CONFLICT (id) DO UPDATE
+         SET name = EXCLUDED.name,
+             email = EXCLUDED.email,
+             password_hash = EXCLUDED.password_hash,
+             status = EXCLUDED.status,
+             updated_at = now()`,
+      [DEMO_USER_ID, demoPasswordHash],
+    );
+
+    await client.query(
+      `INSERT INTO memberships (organization_id, user_id, role, status)
+       VALUES ($1, $2, 'principal', 'active')
+       ON CONFLICT (organization_id, user_id) DO UPDATE
+         SET role = EXCLUDED.role, status = EXCLUDED.status, updated_at = now()`,
+      [DEMO_ORG_ID, DEMO_USER_ID],
+    );
+
+    // Demo staff record linked to the principal user
+    await client.query(
+      `INSERT INTO staff (
+         id, organization_id, user_id, first_name, last_name, role, status,
+         email, phone, gender, hire_date, id_number, next_of_kin, next_of_kin_phone
+       ) VALUES ($1, $2, $3, 'Grace', 'Mwangi', 'principal', 'active',
+                 'principal@stmarys.demo', '+254700000001', 'F', '2026-01-15', 'TSC0000001', 'John Mwangi', '+254700000002')
+       ON CONFLICT (id) DO UPDATE
+         SET first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
+             role = EXCLUDED.role, status = EXCLUDED.status, updated_at = now()`,
+      ["00000000-0000-4000-8000-000000000702", DEMO_ORG_ID, DEMO_USER_ID],
+    );
+
+    // Demo student
+    await client.query(
+      `INSERT INTO students (
+         id, organization_id, admission_number, first_name, last_name, grade, stream, status,
+         gender, guardian_name, guardian_phone, fee_balance, attendance_percent, pathway, upi, lan
+       ) VALUES ($1, $2, 'ADM-0001', 'Brian', 'Otieno', 'Grade 10', 'STEM', 'active',
+                 'M', 'Mary Wanjiku', '+254700000003', 15000, 94.5, 'STEM', '1234567890', 'LAN-0001')
+       ON CONFLICT (id) DO UPDATE
+         SET first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
+             grade = EXCLUDED.grade, stream = EXCLUDED.stream,
+             guardian_name = EXCLUDED.guardian_name, guardian_phone = EXCLUDED.guardian_phone,
+             fee_balance = EXCLUDED.fee_balance, attendance_percent = EXCLUDED.attendance_percent,
+             updated_at = now()`,
+      [DEMO_STUDENT_ID, DEMO_ORG_ID],
+    );
+
+    // Demo FET teacher and subjects remain as seeded above.
 
     await client.query(
       `INSERT INTO fet_subjects (id, organization_id, name, comments)
@@ -132,6 +189,126 @@ async function seed(): Promise<void> {
           default_constraint_weights: { BasicCompulsoryTime: 80 },
           senior_school_paths: { stem: 1.0, arts: 1.0, socialSciences: 1.0 },
         }),
+      ],
+    );
+
+    // ---- Attendance ----
+    const demoAttendanceResult = await client.query(
+      `INSERT INTO attendance_records
+         (organization_id, student_id, class_name, date, status, mark_type, attendance_percentage)
+         VALUES
+           ($1, $2, 'Grade 8A', CURRENT_DATE, 'PRESENT', 'MORNING', 100),
+           ($1, $2, 'Grade 8A', CURRENT_DATE, 'ABSENT', 'MORNING', 0),
+           ($1, $2, 'Grade 9A', CURRENT_DATE, 'LATE', 'MORNING', 80)
+       ON CONFLICT DO NOTHING
+       RETURNING id`,
+      [DEMO_ORG_ID, DEMO_STUDENT_ID],
+    );
+
+    // ---- Learning areas ----
+    await client.query(
+      `INSERT INTO learning_areas (id, organization_id, name, grade, strand)
+       VALUES ($1, $2, 'Mathematics', 'Grade 10', 'Numbers & Algebra'),
+       ($3, $2, 'English', 'Grade 10', 'Reading & Comprehension')
+       ON CONFLICT DO NOTHING`,
+      [
+        "00000000-0000-4000-8000-000000000901",
+        DEMO_ORG_ID,
+        "00000000-0000-4000-8000-000000000902",
+      ],
+    );
+
+    // ---- Assessments ----
+    await client.query(
+      `INSERT INTO assessments
+         (id, organization_id, learning_area_id, student_id, title, grade, subject, strand, max_score, score, mastery)
+       VALUES
+         ($1, $2, '00000000-0000-4000-8000-000000000901', $3,
+          'Algebra strand task', 'Grade 10', 'Mathematics', 'Numbers & Algebra', 100, 78, 78),
+       ON CONFLICT DO NOTHING`,
+      [
+        "00000000-0000-4000-8000-000000000903",
+        DEMO_ORG_ID,
+        DEMO_STUDENT_ID,
+      ],
+    );
+
+    // ---- Announcements ----
+    await client.query(
+      `INSERT INTO announcements
+         (id, organization_id, title, excerpt, audience, author, channel, status, date)
+       VALUES
+         ($1, $2, 'Term 1 closing day and report collection',
+          'Reports will be available on the parent portal from 2:00 PM.',
+          'All parents & guardians', 'Grace Mwangi', 'SMS · App', 'PUBLISHED', CURRENT_DATE),
+         ($3, $2, 'Senior School pathway orientation',
+          'Join us to learn about STEM, Arts & Sports, and Social Sciences pathways.',
+          'Grade 9 parents', 'Grace Mwangi', 'SMS · WhatsApp', 'SCHEDULED', CURRENT_DATE + 2)
+       ON CONFLICT DO NOTHING`,
+      [
+        "00000000-0000-4000-8000-000000000904",
+        DEMO_ORG_ID,
+        "00000000-0000-4000-8000-000000000905",
+      ],
+    );
+
+    // ---- Admission applications ----
+    await client.query(
+      `INSERT INTO admission_applications
+         (id, organization_id, applicant_name, applying_for, from_school, status, guardian_phone)
+       VALUES
+         ($1, $2, 'Naomi Wangari', 'Grade 7', 'Riverside Primary', 'AWAITING_REVIEW', '+254712000111'),
+         ($3, $2, 'Ibrahim Yusuf', 'Grade 10 · STEM', "St. Peter's Academy", 'DOCUMENTS_PENDING', '+254712000112')
+       ON CONFLICT DO NOTHING`,
+      [
+        "00000000-0000-4000-8000-000000000906",
+        DEMO_ORG_ID,
+        "00000000-0000-4000-8000-000000000907",
+      ],
+    );
+
+    // ---- Classes ----
+    await client.query(
+      `INSERT INTO classes (id, organization_id, name, grade)
+       VALUES
+         ($1, $2, 'Grade 8A', 'Grade 8'),
+         ($3, $2, 'Grade 10 STEM', 'Grade 10')
+       ON CONFLICT DO NOTHING`,
+      [
+        "00000000-0000-4000-8000-000000000908",
+        DEMO_ORG_ID,
+        "00000000-0000-4000-8000-000000000909",
+      ],
+    );
+
+    // ---- Departments ----
+    await client.query(
+      `INSERT INTO departments (id, organization_id, name)
+       VALUES
+         ($1, $2, 'Sciences & Mathematics'),
+         ($3, $2, 'Languages')
+       ON CONFLICT DO NOTHING`,
+      [
+        "00000000-0000-4000-8000-000000000910",
+        DEMO_ORG_ID,
+        "00000000-0000-4000-8000-000000000911",
+      ],
+    );
+
+    // ---- Payment transactions (seed 2) ----
+    await client.query(
+      `INSERT INTO payment_transactions
+         (id, organization_id, transaction_id, amount, status, description, student_id, method, reference)
+       VALUES
+         ($1, $2, 'DEMO-TX-0002', 18500, 'COMPLETED', 'Term 1 fee', $3, 'M-Pesa STK', 'DEMO-TX-0002'),
+         ($4, $2, 'DEMO-TX-0003', 32000, 'PENDING', 'Term 1 fee', $5, 'Bank', 'DEMO-TX-0003')
+       ON CONFLICT (transaction_id) DO NOTHING`,
+      [
+        "00000000-0000-4000-8000-000000000912",
+        DEMO_ORG_ID,
+        DEMO_STUDENT_ID,
+        "00000000-0000-4000-8000-000000000913",
+        DEMO_STUDENT_ID,
       ],
     );
 

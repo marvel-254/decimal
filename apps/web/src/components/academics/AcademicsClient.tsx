@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Award,
   BookOpen,
@@ -19,7 +19,9 @@ import { Badge } from "@/components/ui/Badge";
 import { Progress } from "@/components/ui/Progress";
 import { StatCard } from "@/components/ui/StatCard";
 import { Select } from "@/components/ui/Input";
-import { learningAreas } from "@/data/mock";
+import type { LearningArea } from "@/services/academicsService";
+
+type AreaRow = LearningArea & { mastery?: number; assessments?: number };
 import { cn } from "@/lib/utils";
 
 const grades = ["Grade 7", "Grade 8", "Grade 9", "Grade 10", "Grade 11", "Grade 12"];
@@ -39,11 +41,64 @@ const assessments = [
 
 export function AcademicsClient() {
   const [grade, setGrade] = useState("Grade 8");
+  const [areas, setAreas] = useState<AreaRow[]>([]);
+  const [assessmentList, setAssessmentList] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const areas = useMemo(() => {
-    const matching = learningAreas.filter((a) => a.grade === grade);
-    return matching.length ? matching : learningAreas.slice(0, 4);
-  }, [grade]);
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      try {
+        const res = await fetch("/api/academics");
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        const json = await res.json();
+        if (cancelled) return;
+        if (Array.isArray(json.learningAreas)) setAreas(json.learningAreas);
+        if (Array.isArray(json.assessments)) setAssessmentList(json.assessments);
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load academics data");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const areasForGrade = useMemo(() => {
+    const matching = areas.filter((a) => a.grade === grade);
+    const base = matching.length ? matching : areas.slice(0, 4);
+    return base.map((area) => {
+      const related = assessmentList.filter(
+        (a: any) => a.subject === area.name && a.grade === area.grade,
+      );
+      const mastery =
+        related.length > 0
+          ? Math.round(related.reduce((s: number, a: any) => s + Number(a.mastery ?? a.score ?? 0), 0) / related.length)
+          : 0;
+      return { ...area, mastery, assessments: related.length };
+    });
+  }, [areas, grade, assessmentList]);
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-muted">Loading academics…</p></Card>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-danger">{error}</p></Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -72,9 +127,9 @@ export function AcademicsClient() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Learning areas" value="9" hint="Mapped to KICD curriculum designs" icon={<BookOpen className="h-4 w-4" aria-hidden />} />
-        <StatCard label="Assessments this term" value="24" delta="6 due" trend="down" hint="Across Junior School" icon={<ClipboardList className="h-4 w-4" aria-hidden />} />
-        <StatCard label="Mastery average" value="76%" delta="+3.2%" trend="up" hint="Weighted across strands" icon={<Award className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Learning areas" value={String(areas.length)} hint="Mapped to KICD curriculum designs" icon={<BookOpen className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Assessments this term" value={String(assessmentList.length)} delta="Live" trend="down" hint="Across Junior School" icon={<ClipboardList className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Mastery average" value={`${Math.round(areasForGrade.reduce((s, a) => s + a.mastery, 0) / Math.max(areasForGrade.length, 1))}%`} delta="Live" trend="up" hint="Weighted across strands" icon={<Award className="h-4 w-4" aria-hidden />} />
         <StatCard label="Report cards ready" value="18 / 28" hint="10 streams closing this week" icon={<FileText className="h-4 w-4" aria-hidden />} />
       </div>
 
@@ -107,7 +162,7 @@ export function AcademicsClient() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
-                {areas.map((area) => (
+                {areasForGrade.map((area) => (
                   <tr key={area.name} className="hover:bg-slate-50/60">
                     <td className="table-cell">
                       <p className="font-semibold text-ink">{area.name}</p>
@@ -203,35 +258,38 @@ export function AcademicsClient() {
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {assessments.map((item) => (
+              {assessmentList.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-4 py-12 text-center text-sm text-muted">
+                    No assessment records yet.
+                  </td>
+                </tr>
+              )}
+              {assessmentList.map((item: any) => (
                 <tr key={item.title} className="hover:bg-slate-50/60">
                   <td className="table-cell">
                     <p className="text-[13px] font-semibold text-ink">{item.title}</p>
-                    <p className="text-[11px] text-muted">{item.area}</p>
+                    <p className="text-[11px] text-muted">{item.subject} · {item.grade}</p>
                   </td>
-                  <td className="table-cell text-[13px] text-charcoal">{item.type}</td>
-                  <td className="table-cell text-xs text-muted">{item.due}</td>
+                  <td className="table-cell text-[13px] text-charcoal">{item.strand || "—"}</td>
+                  <td className="table-cell text-xs text-muted">{item.assessment_date || "—"}</td>
                   <td className="table-cell">
                     <div className="flex items-center gap-2">
-                      <Progress value={Math.round((item.submitted / item.total) * 100)} tone={item.status === "Marked" ? "success" : "primary"} className="w-16" label={`${item.title} submissions`} />
-                      <span className="text-xs tabular-nums text-charcoal">{item.submitted} / {item.total}</span>
+                      <Progress value={Math.round(Number(item.mastery ?? item.score ?? 0))} tone={Number(item.mastery ?? item.score ?? 0) >= 80 ? "success" : Number(item.mastery ?? item.score ?? 0) >= 70 ? "primary" : "warning"} className="w-16" label={`${item.title} mastery`} />
+                      <span className="text-xs tabular-nums text-charcoal">{item.mastery ?? item.score ?? 0} / {item.max_score ?? 100}</span>
                     </div>
                   </td>
                   <td className="table-cell">
-                    <Badge variant={item.status === "Marked" ? "success" : item.status === "In progress" ? "info" : "neutral"} dot>
-                      {item.status}
+                    <Badge variant={Number(item.mastery ?? item.score ?? 0) >= 80 ? "success" : Number(item.mastery ?? item.score ?? 0) >= 70 ? "info" : "warning"} dot>
+                      {Number(item.mastery ?? item.score ?? 0) >= 80 ? "Exceeding" : Number(item.mastery ?? item.score ?? 0) >= 70 ? "Meeting" : "Approaching"}
                     </Badge>
                   </td>
                   <td className="table-cell text-right">
                     <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark">
-                      {item.status === "Marked" ? (
-                        <>
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-                          View results
-                        </>
-                      ) : (
-                        "Open gradebook"
-                      )}
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                        View results
+                      </>
                     </button>
                   </td>
                 </tr>

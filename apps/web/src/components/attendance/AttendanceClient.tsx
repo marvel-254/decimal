@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CalendarCheck,
@@ -21,14 +21,12 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Progress } from "@/components/ui/Progress";
 import { StatCard } from "@/components/ui/StatCard";
 import { Toggle } from "@/components/ui/Toggle";
-import { classRegister, students } from "@/data/mock";
+import type { Student } from "@/data/mock";
 import { cn } from "@/lib/utils";
 
 type RegisterState = "present" | "absent" | "late";
 
-const initialMarks: Record<string, RegisterState> = Object.fromEntries(
-  students.slice(0, 8).map((s, i) => [s.id, i === 1 || i === 5 ? "absent" : i === 6 ? "late" : "present"]),
-);
+const initialMarks: Record<string, RegisterState> = {};
 
 const followUp = [
   { name: "Victor Omondi", grade: "Grade 11 Arts", days: 5, rate: 62, reason: "No guardian reason recorded", phone: "+254 712 000 110" },
@@ -38,31 +36,79 @@ const followUp = [
 ];
 
 export function AttendanceClient() {
-  const [marks, setMarks] = useState(initialMarks);
+  const [marks, setMarks] = useState<Record<string, RegisterState>>(initialMarks);
   const [showUnmarkedOnly, setShowUnmarkedOnly] = useState(false);
   const [notified, setNotified] = useState<string[]>([]);
   const [saved, setSaved] = useState(true);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [classRows, setClassRows] = useState<Array<{ class_name: string; present: number; total: number; marked: boolean }>>([]);
+  const [stats, setStats] = useState<{ present: number; absent: number; late: number; total: number; rate: number } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      try {
+        const res = await fetch("/api/attendance");
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        const json = await res.json();
+        if (cancelled) return;
+        if (json.stats) setStats(json.stats);
+        if (json.register) setClassRows(json.register);
+        const studentsRes = await fetch("/api/students");
+        if (studentsRes.ok) {
+          const sj = await studentsRes.json();
+          if (!cancelled) setStudents(sj.students ?? []);
+        }
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load attendance");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const registers = useMemo(
     () =>
-      classRegister.map((row) => {
-        if (row.grade === "Grade 9A") {
-          const marked = Object.values(marks).filter((m) => m !== "absent").length;
-          return { ...row, present: marked, marked: showUnmarkedOnly ? false : row.marked };
-        }
-        return row;
-      }),
-    [showUnmarkedOnly, marks],
+      classRows.map((row) => ({
+        grade: row.class_name,
+        present: row.present,
+        total: row.total,
+        marked: row.marked,
+      })),
+    [classRows],
   );
 
   const visibleRegisters = showUnmarkedOnly ? registers.filter((r) => !r.marked) : registers;
-  const presentCount = Object.values(marks).filter((m) => m === "present").length;
-  const lateCount = Object.values(marks).filter((m) => m === "late").length;
-  const absentCount = Object.values(marks).filter((m) => m === "absent").length;
+  const presentCount = stats?.present ?? 0;
+  const lateCount = stats?.late ?? 0;
+  const absentCount = stats?.absent ?? 0;
 
   function setMark(id: string, value: RegisterState) {
     setMarks((prev) => ({ ...prev, [id]: value }));
     setSaved(false);
+  }
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-muted">Loading attendance…</p></Card>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-danger">{error}</p></Card>
+      </div>
+    );
   }
 
   return (
@@ -92,10 +138,10 @@ export function AttendanceClient() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Present today" value="1,108" delta="94.2%" trend="up" hint="1,176 enrolled learners" icon={<UserCheck className="h-4 w-4" aria-hidden />} />
-        <StatCard label="Absent" value="52" delta="1.4% lower" trend="up" hint="16 with guardian reasons" icon={<UserX className="h-4 w-4" aria-hidden />} />
-        <StatCard label="Late arrivals" value="16" hint="Mostly morning assembly" icon={<Clock className="h-4 w-4" aria-hidden />} />
-        <StatCard label="Follow-up cases" value="12" hint="3+ absences this week" icon={<AlertTriangle className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Present today" value={presentCount.toLocaleString()} delta={`${stats?.rate ?? 0}%`} trend="up" hint={`${stats?.total ?? 0} marked today`} icon={<UserCheck className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Absent" value={absentCount.toLocaleString()} delta="Live" trend="up" hint="Requires guardian follow-up" icon={<UserX className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Late arrivals" value={lateCount.toLocaleString()} hint="Live register" icon={<Clock className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Follow-up cases" value={absentCount.toLocaleString()} hint="Absent learners" icon={<AlertTriangle className="h-4 w-4" aria-hidden />} />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">

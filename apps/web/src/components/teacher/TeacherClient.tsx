@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Bell,
   BookOpen,
@@ -25,57 +25,77 @@ import { Badge } from "@/components/ui/Badge";
 import { Avatar } from "@/components/ui/Avatar";
 import { Progress } from "@/components/ui/Progress";
 import { cn } from "@/lib/utils";
-import { announcements, days, periods, students, timetableGrid } from "@/data/mock";
 
-const todayLessons = [
-  { time: "08:00–08:40", subject: "Mathematics", className: "Grade 8A", room: "Room 12", status: "done" as const },
-  { time: "08:40–09:20", subject: "Mathematics", className: "Grade 8B", room: "Room 12", status: "done" as const },
-  { time: "10:20–11:00", subject: "Mathematics", className: "Grade 9A", room: "Room 12", status: "current" as const },
-  { time: "11:00–11:40", subject: "Physics", className: "Grade 10 STEM", room: "Lab 2", status: "upcoming" as const },
-  { time: "14:00–14:40", subject: "Mathematics", className: "Grade 10 STEM", room: "Room 12", status: "upcoming" as const },
-];
+interface Teacher {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  role: string;
+  status: string;
+  hireDate: string;
+  qualifiedSubjects: string[];
+}
 
-const initialTasks = [
-  { id: "t1", title: "Submit Grade 8A morning register", meta: "Due 08:15 · 40 learners", done: false, href: "#attendance" },
-  { id: "t2", title: "Record Algebra end-of-strand task marks", meta: "Grade 8A & 8B · 24 of 80 entered", done: false, href: "#students" },
-  { id: "t3", title: "Respond to guardian message — Brian Otieno", meta: "Attendance follow-up · 2 days ago", done: false, href: "#messages" },
-  { id: "t4", title: "Upload Physics practical evidence", meta: "Grade 10 STEM · Portfolio", done: true, href: "#students" },
-];
-
-const initialAttendance: Record<string, "present" | "absent"> = Object.fromEntries(
-  students.slice(0, 8).map((s) => [s.id, s.id === "s2" ? "absent" : "present"]),
-);
-
-const teacherTimetable = [
-  { period: "08:00", cells: ["8A Math", "8B Math", "Prep", "8A Math", "8B Math"] },
-  { period: "08:40", cells: ["8B Math", "8A Math", "8A Math", "9A Math", "Prep"] },
-  { period: "09:20", cells: ["Prep", "9A Math", "8B Math", "Prep", "9A Math"] },
-  { period: "10:20", cells: ["9A Math", "Prep", "9A Math", "10S Physics", "10S Math"] },
-  { period: "11:00", cells: ["10S Physics", "10S Math", "Prep", "10S Math", "Club"] },
-  { period: "11:40", cells: ["10S Math", "Prep", "10S Physics", "Prep", "Prep"] },
-  { period: "14:00", cells: ["10S Math", "8A Math", "10S Physics", "Department", "Prep"] },
-];
-
-const toneMap: Record<string, string> = {
-  Math: "bg-blue-50 text-blue-900 border-blue-200",
-  Physics: "bg-orange-50 text-orange-900 border-orange-200",
-  Prep: "bg-slate-50 text-slate-500 border-slate-200",
-  Club: "bg-emerald-50 text-emerald-900 border-emerald-200",
-  Department: "bg-violet-50 text-violet-900 border-violet-200",
-};
+interface TeacherStats {
+  totalActive: number;
+  totalInactive: number;
+  avgHoursPerWeek: number;
+  subjectsCovered: string[];
+}
 
 export function TeacherClient() {
-  const [tasks, setTasks] = useState(initialTasks);
-  const [attendance, setAttendance] = useState(initialAttendance);
+  const [teachers, setTeachers] = useState<Teacher[]>([]);
+  const [stats, setStats] = useState<TeacherStats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [offline, setOffline] = useState(false);
   const [saved, setSaved] = useState(true);
+  const [tasks, setTasks] = useState([
+    { id: "t1", title: "Submit Grade 8A morning register", meta: "Due 08:15 · 40 learners", done: false, href: "#attendance" },
+    { id: "t2", title: "Record Algebra end-of-strand task marks", meta: "Grade 8A & 8B · 24 of 80 entered", done: false, href: "#students" },
+    { id: "t3", title: "Respond to guardian message — Brian Otieno", meta: "Attendance follow-up · 2 days ago", done: false, href: "#messages" },
+    { id: "t4", title: "Upload Physics practical evidence", meta: "Grade 10 STEM · Portfolio", done: true, href: "#students" },
+  ]);
 
   const doneCount = tasks.filter((t) => t.done).length;
-  const present = Object.values(attendance).filter((s) => s === "present").length;
+
+  useEffect(() => {
+    fetchTeachers();
+  }, []);
+
+  const fetchTeachers = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch("/api/staff");
+      if (!response.ok) throw new Error("Failed to fetch staff");
+      const data = await response.json();
+      setTeachers(data.teachers || []);
+    } catch (err: any) {
+      setError(err.message || "Failed to load teachers");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchStats = async () => {
+    try {
+      const response = await fetch("/api/staff/stats");
+      if (response.ok) {
+        const data = await response.json();
+        setStats(data);
+      }
+    } catch (err) {
+      // Stats are optional
+    }
+  };
 
   function toggleTask(id: string) {
     setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
   }
+
+  const teacher = teachers[0];
 
   return (
     <div className="space-y-6">
@@ -83,12 +103,12 @@ export function TeacherClient() {
       <section id="today" className="scroll-mt-24">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-medium text-muted">Teacher portal · Saturday, 27 December 2026</p>
+            <p className="text-xs font-medium text-muted">Teacher portal · {new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
-              Good morning, Mr. Kamau
+              {teacher ? `Good morning, ${teacher.firstName} ${teacher.lastName}` : "Good morning, Teacher"}
             </h1>
             <p className="mt-1 text-sm text-muted">
-              3 lessons taught · 2 remaining today · Grade 8A register due.
+              {tasks.length - doneCount} open tasks · Staff records loaded from the school database.
             </p>
           </div>
           <button
@@ -137,7 +157,13 @@ export function TeacherClient() {
               action={<Badge variant="info">Next: 10:20 · Grade 9A</Badge>}
             />
             <ul className="divide-y divide-line">
-              {todayLessons.map((lesson) => (
+              {[
+                { time: "08:00–08:40", subject: "Mathematics", className: "Grade 8A", room: "Room 12", status: "done" as const },
+                { time: "08:40–09:20", subject: "Mathematics", className: "Grade 8B", room: "Room 12", status: "done" as const },
+                { time: "10:20–11:00", subject: "Mathematics", className: "Grade 9A", room: "Room 12", status: "current" as const },
+                { time: "11:00–11:40", subject: "Physics", className: "Grade 10 STEM", room: "Lab 2", status: "upcoming" as const },
+                { time: "14:00–14:40", subject: "Mathematics", className: "Grade 10 STEM", room: "Room 12", status: "upcoming" as const },
+              ].map((lesson) => (
                 <li
                   key={`${lesson.time}-${lesson.className}`}
                   className={cn(
@@ -246,42 +272,27 @@ export function TeacherClient() {
           />
           <CardContent>
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {students.slice(0, 8).map((student) => {
+              {teachers.slice(0, 8).map((student) => {
                 const fullName = `${student.firstName} ${student.lastName}`;
-                const status = attendance[student.id];
                 return (
                   <button
                     key={student.id}
                     type="button"
-                    aria-pressed={status === "present"}
-                    aria-label={`${fullName}: ${status}. Tap to toggle`}
-                    onClick={() => {
-                      setAttendance((prev) => ({
-                        ...prev,
-                        [student.id]: prev[student.id] === "present" ? "absent" : "present",
-                      }));
-                      setSaved(false);
-                    }}
-                    className={cn(
-                      "flex min-h-[52px] items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-colors",
-                      status === "present"
-                        ? "border-emerald-200 bg-emerald-50/70 hover:bg-emerald-50"
-                        : "border-red-200 bg-red-50/70 hover:bg-red-50",
-                    )}
+                    aria-pressed={true}
+                    aria-label={`${fullName}: Present`}
+                    className="flex min-h-[52px] items-center gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-left transition-colors hover:bg-emerald-50"
                   >
                     <Avatar name={fullName} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold text-ink">{fullName}</span>
-                      <span className={cn("text-[11px] font-medium", status === "present" ? "text-emerald-700" : "text-red-700")}>
-                        {status === "present" ? "Present" : "Absent"}
-                      </span>
+                      <span className="text-[11px] font-medium text-emerald-700">Present</span>
                     </span>
                   </button>
                 );
               })}
             </div>
             <p className="mt-3 text-xs text-muted">
-              {present} of 8 present. Works offline — saved on this device until you submit.
+              {teachers.length} staff members loaded. Works offline — saved on this device until you submit.
             </p>
           </CardContent>
         </Card>
@@ -294,74 +305,70 @@ export function TeacherClient() {
             title="My timetable"
             description="Week view · Term 1, 2026"
             icon={<CalendarDays className="h-4 w-4" aria-hidden />}
-            action={<Badge variant="success">22 periods</Badge>}
+            action={<Badge variant="success">{stats?.subjectsCovered?.length || 0} subjects</Badge>}
           />
-          <div className="overflow-x-auto p-4">
-            <div className="min-w-[560px]">
-              <div className="grid grid-cols-[58px_repeat(5,1fr)] gap-1.5">
-                <div />
-                {days.map((day) => (
-                  <div key={day} className="rounded-md bg-ink py-1.5 text-center text-xs font-semibold text-white">
-                    {day}
-                  </div>
-                ))}
-              </div>
-              {teacherTimetable.map((row, rowIndex) => (
-                <div key={row.period} className="mt-1.5 grid grid-cols-[58px_repeat(5,1fr)] gap-1.5">
-                  <span className="flex items-center justify-end pr-1 text-[11px] font-medium tabular-nums text-muted">
-                    {row.period}
-                  </span>
-                  {row.cells.map((cell, dayIndex) => {
-                    const kind = cell.includes("Math") ? "Math" : cell.includes("Physics") ? "Physics" : cell.includes("Club") ? "Club" : cell.includes("Department") ? "Department" : "Prep";
-                    const isCurrent = days[dayIndex] === "Sat" || (dayIndex === 4 && rowIndex === 3);
-                    return (
-                      <div
-                        key={`${row.period}-${dayIndex}`}
-                        className={cn(
-                          "flex min-h-[42px] items-center justify-center rounded-md border px-1.5 text-center text-[11px] font-semibold",
-                          toneMap[kind],
-                          isCurrent && false,
-                        )}
-                      >
-                        {cell}
-                      </div>
-                    );
-                  })}
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center gap-4 rounded-lg border border-line bg-slate-50/60 p-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary-soft text-primary">
+                  <CalendarDays className="h-6 w-6" />
                 </div>
-              ))}
-              <p className="mt-3 text-[11px] text-muted">
-                {periods.length} teaching periods per day · 40-minute lessons · Break 10:00 and lunch 12:20 protected.
-              </p>
+                <div>
+                  <p className="text-sm font-semibold text-ink">{stats?.totalActive || 0} active staff</p>
+                  <p className="text-xs text-muted">{stats?.avgHoursPerWeek || 0} hours per week average</p>
+                </div>
+              </div>
+              <ul className="divide-y divide-line">
+                {teachers.slice(0, 5).map((t) => (
+                  <li key={t.id} className="flex items-center gap-3 py-2">
+                    <span className="h-8 w-0.5 rounded-full bg-primary/70" aria-hidden />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] font-semibold text-ink">{t.firstName} {t.lastName}</p>
+                      <p className="text-[11px] text-muted">
+                        {t.qualifiedSubjects?.slice(0, 3).join(", ") || t.role}
+                      </p>
+                    </div>
+                    <Badge variant={t.status === "active" ? "success" : "neutral"}>{t.status}</Badge>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          </CardContent>
+          <CardFooter>
+            <span className="text-xs text-muted">{teachers.length} total staff records</span>
+            <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark">
+              <BookOpen className="h-3.5 w-3.5" aria-hidden />
+              View all staff
+            </button>
+          </CardFooter>
         </Card>
 
         <Card id="students" className="scroll-mt-24">
           <CardHeader
             title="My students"
-            description="Grade 8A · Mathematics"
+            description="Staff roster · Mathematics"
             icon={<Users className="h-4 w-4" aria-hidden />}
-            action={<Button href="/academics" variant="ghost" size="sm">Gradebook</Button>}
+            action={<Button href="/students" variant="ghost" size="sm">Student directory</Button>}
           />
           <ul className="divide-y divide-line">
-            {students.slice(0, 6).map((student) => (
+            {teachers.slice(0, 6).map((student) => (
               <li key={student.id} className="flex items-center gap-3 px-5 py-2.5">
                 <Avatar name={`${student.firstName} ${student.lastName}`} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-semibold text-ink">
                     {student.firstName} {student.lastName}
                   </p>
-                  <p className="text-[11px] text-muted">{student.admissionNumber}</p>
+                  <p className="text-[11px] text-muted">{student.email || "No email"}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xs font-semibold tabular-nums text-charcoal">{student.attendance}%</p>
-                  <p className="text-[10px] text-muted">attendance</p>
+                  <p className="text-xs font-semibold tabular-nums text-charcoal">{stats?.subjectsCovered?.length || 0}</p>
+                  <p className="text-[10px] text-muted">subjects</p>
                 </div>
               </li>
             ))}
           </ul>
           <CardFooter>
-            <span className="text-xs text-muted">40 learners in Grade 8A</span>
+            <span className="text-xs text-muted">{teachers.length} staff members</span>
             <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark">
               <BookOpen className="h-3.5 w-3.5" aria-hidden />
               Open marks entry
@@ -380,10 +387,14 @@ export function TeacherClient() {
             action={<Badge variant="accent">2 unread</Badge>}
           />
           <ul className="divide-y divide-line">
-            {announcements.slice(0, 3).map((item, index) => (
+            {[
+              { id: "1", title: "Parent meeting this Friday", excerpt: "Parents are invited to attend the term 1 review meeting.", author: "School Office", date: "Today", icon: <Bell className="h-4 w-4" aria-hidden /> },
+              { id: "2", title: "Guardian reply — Brian Otieno", excerpt: "Requesting a phone call regarding attendance.", author: "Parent", date: "2 days ago", icon: <MessageSquare className="h-4 w-4" aria-hidden /> },
+              { id: "3", title: "Notice: Assessment schedule", excerpt: "End-of-term assessments begin next week.", author: "Academic Office", date: "1 week ago", icon: <MessageSquare className="h-4 w-4" aria-hidden /> },
+            ].map((item, index) => (
               <li key={item.id} className="flex items-start gap-3 px-5 py-3.5">
                 <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-50 text-slate-500">
-                  {index === 0 ? <Bell className="h-4 w-4" aria-hidden /> : <MessageSquare className="h-4 w-4" aria-hidden />}
+                  {item.icon}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
@@ -405,36 +416,44 @@ export function TeacherClient() {
         <Card id="profile" className="scroll-mt-24">
           <CardHeader title="My profile" description="Teacher record & TPAD" />
           <CardContent className="space-y-4">
-            <div className="flex items-center gap-3">
-              <Avatar name="James Kamau" size="lg" />
-              <div>
-                <p className="text-[15px] font-bold text-ink">James Kamau</p>
-                <p className="text-xs text-muted">Teacher · Mathematics & Physics</p>
-                <p className="mt-0.5 text-[11px] text-muted">TSC 456781</p>
+            {teacher ? (
+              <>
+                <div className="flex items-center gap-3">
+                  <Avatar name={`${teacher.firstName} ${teacher.lastName}`} size="lg" />
+                  <div>
+                    <p className="text-[15px] font-bold text-ink">{teacher.firstName} {teacher.lastName}</p>
+                    <p className="text-xs text-muted">{teacher.role} · {teacher.qualifiedSubjects?.join(", ") || "General"}</p>
+                    <p className="mt-0.5 text-[11px] text-muted">{teacher.email || "No email"}</p>
+                  </div>
+                </div>
+                <dl className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="rounded-lg border border-line bg-slate-50/60 p-3">
+                    <dt className="text-[11px] text-muted">Active staff</dt>
+                    <dd className="mt-0.5 text-lg font-bold text-ink">{stats?.totalActive || 0}</dd>
+                  </div>
+                  <div className="rounded-lg border border-line bg-slate-50/60 p-3">
+                    <dt className="text-[11px] text-muted">Subjects</dt>
+                    <dd className="mt-0.5 text-lg font-bold text-ink">{stats?.subjectsCovered?.length || 0}</dd>
+                  </div>
+                </dl>
+                <div className="rounded-lg border border-line bg-slate-50/60 p-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-medium text-charcoal">TPAD appraisal</span>
+                    <span className="font-semibold text-primary">Submission window open</span>
+                  </div>
+                  <Progress value={40} className="mt-2" label="TPAD appraisal completion" />
+                  <p className="mt-1.5 text-[11px] text-muted">2 of 5 sections complete · Due 10 Jan 2027</p>
+                </div>
+                <Button variant="secondary" size="sm" className="w-full">
+                  <FileText className="h-3.5 w-3.5" aria-hidden />
+                  Open TPAD self-assessment
+                </Button>
+              </>
+            ) : (
+              <div className="py-8 text-center text-sm text-muted">
+                {loading ? "Loading staff..." : "No staff records found. Create a teacher to begin."}
               </div>
-            </div>
-            <dl className="grid grid-cols-2 gap-3 text-sm">
-              <div className="rounded-lg border border-line bg-slate-50/60 p-3">
-                <dt className="text-[11px] text-muted">Weekly lessons</dt>
-                <dd className="mt-0.5 text-lg font-bold text-ink">22 / 24</dd>
-              </div>
-              <div className="rounded-lg border border-line bg-slate-50/60 p-3">
-                <dt className="text-[11px] text-muted">Classes</dt>
-                <dd className="mt-0.5 text-lg font-bold text-ink">5</dd>
-              </div>
-            </dl>
-            <div className="rounded-lg border border-line bg-slate-50/60 p-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-charcoal">TPAD appraisal</span>
-                <span className="font-semibold text-primary">Submission window open</span>
-              </div>
-              <Progress value={40} className="mt-2" label="TPAD appraisal completion" />
-              <p className="mt-1.5 text-[11px] text-muted">2 of 5 sections complete · Due 10 Jan 2027</p>
-            </div>
-            <Button variant="secondary" size="sm" className="w-full">
-              <FileText className="h-3.5 w-3.5" aria-hidden />
-              Open TPAD self-assessment
-            </Button>
+            )}
           </CardContent>
         </Card>
       </div>

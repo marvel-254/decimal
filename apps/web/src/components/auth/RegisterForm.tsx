@@ -29,6 +29,7 @@ const initialForm = {
   principalName: "",
   principalPhone: "",
   principalEmail: "",
+  principalPassword: "",
   notes: "",
 };
 
@@ -57,6 +58,8 @@ export function RegisterForm() {
       if (!form.principalPhone.trim()) next.principalPhone = "Enter a phone number.";
       if (!form.principalEmail.trim()) next.principalEmail = "Enter the principal's email.";
       else if (!/^\S+@\S+\.\S+$/.test(form.principalEmail)) next.principalEmail = "Enter a valid email address.";
+      if (!form.principalPassword || form.principalPassword.length < 8)
+        next.principalPassword = "Password must be at least 8 characters.";
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -70,10 +73,37 @@ export function RegisterForm() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
-    window.setTimeout(() => {
-      setSubmitting(false);
-      setSubmitted(true);
-    }, 700);
+    setErrors({});
+
+    const slug = form.schoolName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+
+    fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        schoolName: form.schoolName,
+        schoolSlug: slug,
+        principalName: form.principalName,
+        email: form.principalEmail,
+        password: form.principalPassword || "password",
+        county: form.county,
+        phone: form.principalPhone,
+      }),
+    })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Registration failed");
+        setSubmitted(true);
+        setSubmitting(false);
+        window.location.href = "/dashboard";
+      })
+      .catch((err) => {
+        setErrors({ general: err.message || "Registration failed" });
+        setSubmitting(false);
+      });
   }
 
   if (submitted) {
@@ -127,6 +157,11 @@ export function RegisterForm() {
 
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-start">
+      {errors.general && (
+        <div className="col-span-full flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {errors.general}
+        </div>
+      )}
       <aside className="lg:sticky lg:top-8">
         <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
           <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -278,6 +313,17 @@ export function RegisterForm() {
                 required
               />
             </div>
+            <Input
+              label="Principal password"
+              name="principalPassword"
+              type="password"
+              placeholder="At least 8 characters"
+              value={form.principalPassword}
+              onChange={(e) => set("principalPassword", e.target.value)}
+              error={errors.principalPassword}
+              required
+              hint="Used to sign in to the principal portal."
+            />
             <Input
               label="Anything we should know? (optional)"
               name="notes"

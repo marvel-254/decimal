@@ -28,6 +28,7 @@ import {
   Wifi,
   X,
 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 
 type NavItem = { label: string; href: string; icon: LucideIcon; badge?: string };
@@ -216,11 +217,21 @@ function SidebarContent({
   portalBase,
   pathname,
   onNavigate,
+  userName,
+  userRole,
+  userInitials,
+  organizationName,
+  onLogout,
 }: {
   portal: PortalConfig;
   portalBase: string;
   pathname: string;
   onNavigate?: () => void;
+  userName: string;
+  userRole: string;
+  userInitials: string;
+  organizationName: string;
+  onLogout: () => void;
 }) {
   return (
     <div className="flex h-full flex-col bg-ink text-white">
@@ -254,14 +265,14 @@ function SidebarContent({
           type="button"
           className="flex w-full items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left transition-colors hover:bg-white/[0.08]"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-bold text-white">
-            GV
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[13px] font-semibold text-white">Green Valley Academy</span>
-            <span className="block text-[11px] text-slate-400">Term 1, 2026 · Nairobi</span>
-          </span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-bold text-white">
+              {(organizationName || "GV").slice(0, 2).toUpperCase()}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13px] font-semibold text-white">{organizationName || "Green Valley Academy"}</span>
+              <span className="block text-[11px] text-slate-400">Term 1, 2026 · Nairobi</span>
+            </span>
+            <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
         </button>
         {portal.key !== "principal" && (
           <p className="mt-2 inline-flex items-center gap-1.5 px-1 text-[11px] font-medium text-slate-400">
@@ -335,20 +346,21 @@ function SidebarContent({
         </div>
         <div className="flex items-center gap-2.5 rounded-lg px-1 py-1">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white ring-1 ring-white/15">
-            {portal.userInitials}
+            {userInitials}
           </span>
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-[13px] font-semibold text-white">{portal.userName}</p>
-            <p className="truncate text-[11px] text-slate-400">{portal.userRole}</p>
+            <p className="truncate text-[13px] font-semibold text-white">{userName}</p>
+            <p className="truncate text-[11px] text-slate-400">{userRole}</p>
           </div>
-          <Link
-            href="/"
+          <button
+            type="button"
+            onClick={onLogout}
             aria-label="Sign out"
             title="Sign out"
             className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
           >
             <LogOut className="h-4 w-4" aria-hidden />
-          </Link>
+          </button>
         </div>
       </div>
     </div>
@@ -358,9 +370,14 @@ function SidebarContent({
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/dashboard";
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { user, logout } = useAuth();
   const { key, config } = getPortal(pathname);
   const portalBase =
     key === "teacher" ? "/teacher" : key === "parent" ? "/parent" : key === "super" ? "/super-admin" : "";
+
+  const userName = user?.name || config.userName;
+  const userRole = user?.role === "principal" ? "Principal" : user?.role || config.userRole;
+  const userInitials = userName.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -383,7 +400,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-surface">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] lg:block">
-        <SidebarContent portal={config} portalBase={portalBase} pathname={pathname} />
+        <SidebarContent
+          portal={config}
+          portalBase={portalBase}
+          pathname={pathname}
+          userName={userName}
+          userRole={userRole}
+          userInitials={userInitials}
+          organizationName={user?.organizationName || "Green Valley Academy"}
+          onLogout={logout}
+        />
       </aside>
 
       {/* Mobile drawer */}
@@ -395,12 +421,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-hidden
           />
           <div className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw] shadow-xl">
-            <SidebarContent
-              portal={config}
-              portalBase={portalBase}
-              pathname={pathname}
-              onNavigate={() => setDrawerOpen(false)}
-            />
+          <SidebarContent
+            portal={config}
+            portalBase={portalBase}
+            pathname={pathname}
+            onNavigate={() => setDrawerOpen(false)}
+            userName={userName}
+            userRole={userRole}
+            userInitials={userInitials}
+            organizationName={user?.organizationName || "Green Valley Academy"}
+            onLogout={logout}
+          />
           </div>
         </div>
       )}
@@ -453,16 +484,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-accent ring-2 ring-white" aria-hidden />
           </button>
 
-          <button
-            type="button"
-            className="hidden items-center gap-2.5 rounded-md py-1 pl-1 pr-2 transition-colors hover:bg-slate-100 sm:flex"
-            aria-label="Account menu"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-white">
-              {config.userInitials}
-            </span>
-            <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden />
-          </button>
+        <div className="hidden items-center gap-2.5 rounded-md py-1 pl-1 pr-2 transition-colors hover:bg-slate-100 sm:flex"
+          aria-label="Account menu"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-white">
+            {userInitials}
+          </span>
+          <ChevronDown className="h-4 w-4 text-slate-400" aria-hidden />
+        </div>
         </header>
 
         <main className="mx-auto w-full max-w-[1440px] px-4 pb-24 pt-6 sm:px-6 lg:px-8 lg:pb-10 lg:pt-8">

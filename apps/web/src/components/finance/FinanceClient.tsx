@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Banknote,
@@ -20,7 +20,7 @@ import { Badge } from "@/components/ui/Badge";
 import { StatCard } from "@/components/ui/StatCard";
 import { Progress } from "@/components/ui/Progress";
 import { Input, Select } from "@/components/ui/Input";
-import { transactions } from "@/data/mock";
+import type { Transaction } from "@/services/financeService";
 import { cn, formatKES } from "@/lib/utils";
 
 const filters = ["All", "Completed", "Pending", "Failed"] as const;
@@ -36,6 +36,34 @@ const collectionByGrade = [
 
 export function FinanceClient() {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  const [data, setData] = useState<Transaction[]>([]);
+  const [stats, setStats] = useState<{ collected: number; pending: number; total: number; rate: number } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      try {
+        const res = await fetch("/api/finance");
+        if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+        const json = await res.json();
+        if (cancelled) return;
+        if (Array.isArray(json.transactions)) setData(json.transactions);
+        if (json.stats) setStats(json.stats);
+      } catch (err) {
+        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load finance data");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const [amount, setAmount] = useState("25000");
   const [phone, setPhone] = useState("+254 712 345 678");
   const [description, setDescription] = useState("Term 1 tuition — Jane Wanjiku");
@@ -44,8 +72,8 @@ export function FinanceClient() {
   const [stkError, setStkError] = useState("");
 
   const filtered = useMemo(
-    () => (filter === "All" ? transactions : transactions.filter((tx) => tx.status === filter)),
-    [filter],
+    () => (filter === "All" ? data : data.filter((tx) => tx.status === filter)),
+    [filter, data],
   );
 
   function sendStkPush(e: React.FormEvent) {
@@ -66,6 +94,22 @@ export function FinanceClient() {
       setSending(false);
       setStkSent(true);
     }, 900);
+  }
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-muted">Loading finance data…</p></Card>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-danger">{error}</p></Card>
+      </div>
+    );
   }
 
   return (
@@ -99,18 +143,18 @@ export function FinanceClient() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Collected this term"
-          value="KES 5.1M"
-          delta="+6.4%"
+          value={`KES ${(stats?.collected ?? 0).toLocaleString()}`}
+          delta={`${stats?.rate ?? 0}% collected`}
           trend="up"
-          hint="82% of KES 6.2M billed"
+          hint={`KES ${(stats?.total ?? 0).toLocaleString()} billed`}
           icon={<Wallet className="h-4 w-4" aria-hidden />}
         />
         <StatCard
           label="Outstanding balance"
-          value="KES 1.1M"
-          delta="-4.1%"
+          value={`KES ${((stats?.total ?? 0) - (stats?.collected ?? 0)).toLocaleString()}`}
+          delta="Live"
           trend="up"
-          hint="142 learner accounts"
+          hint={`${stats?.pending ?? 0} pending / failed transactions`}
           icon={<Banknote className="h-4 w-4" aria-hidden />}
         />
         <StatCard
