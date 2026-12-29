@@ -1,7 +1,7 @@
 # API Document
 
 ## Overview
-This document outlines the RESTful API design and endpoints for the Decimal project.
+This document outlines the HTTP API of the Decimal web app. All endpoints are Next.js App Router route handlers under `apps/web/src/app/api/` and are **unversioned** (no `/api/v1/` prefix). Authentication is a session cookie (`decimal_session`) managed by `POST /api/auth/login`; all routes validate the session and enforce tenancy by `organization_id`.
 
 ## Base URL
 ```
@@ -13,169 +13,119 @@ http://localhost:3000/api
 ```
 
 ## Authentication
-All API endpoints require authentication unless marked as public.
+- Login is **email/password** (`POST /api/auth/login`) and **register** (`POST /api/auth/register`).
+- On success the server sets an `httpOnly` cookie named `decimal_session` containing a base64url-encoded session payload (`userId`, `email`, `role`, `organizationId`, `organizationName`, `exp`).
+- The session is a plain signed payload in the cookie (no JWT library); expiry defaults to 7 days (30 with remember-me) and is validated on each request.
+- A route guard is also applied to pages by `apps/web/src/middleware.ts` (checks the cookie and role-based path access).
 
-### OAuth 2.0
-- `GET /api/auth/google` - Initiate Google login
-- `GET /api/auth/google/callback` - OAuth callback handler
-- `POST /api/auth/login` - Email/password login
-- `POST /api/auth/logout` - Revoke session
+## Auth Endpoints
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/auth/login` | Login with email/password, sets session cookie | Public |
+| POST | `/api/auth/register` | Create org + principal account, sets session cookie | Public |
+| GET | `/api/auth/me` | Returns the current user from the session cookie | Required |
+| DELETE | `/api/auth/login` | Logout by clearing the session cookie | Required |
 
-### JWT Bearer Token
-```
-Authorization: Bearer <jwt_token>
-```
-
-### Public Endpoints (no auth required)
-- `GET /api/health` - Health check
-- `GET /api/` - API root/documentation
-- `GET /api/status` - System status
-
-## API Versioning
-```
-v1 (current version)
-/api/v1/...
-```
-
-## Endpoints Reference
-
+## Current Endpoints
 ### Students
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| GET | `/api/v1/students` | List all students | ✅ |
-| GET | `/api/v1/students/:id` | Get student by ID | ✅ |
-| POST | `/api/v1/students` | Create new student | ✅ |
-| PUT | `/api/v1/students/:id` | Update student | ✅ |
-| DELETE | `/api/v1/students/:id` | Delete student | ✅ |
+| GET | `/api/students` | List students (filters: `search`, `grade`, `status`, `pathway`, `page`, `limit`) | Required |
+| POST | `/api/students` | Create a student | Required |
+| GET | `/api/students/:id` | Get a student by ID | Required |
+| PATCH | `/api/students/:id` | Update a student | Required |
+| DELETE | `/api/students/:id` | Delete a student | Required |
+| GET | `/api/students/stats` | Student statistics | Required |
 
-### Classes/Grades
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/api/v1/classes` | List all classes | ✅ |
-| GET | `/api/v1/classes/:id` | Get class details | ✅ |
-| POST | `/api/v1/classes` | Create new class | ✅ |
-| PUT | `/api/v1/classes/:id` | Update class | ✅ |
-
-### Assessments
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/api/v1/assessments` | List assessments | ✅ |
-| POST | `/api/v1/assessments` | Create assessment | ✅ |
-| GET | `/api/v1/assessments/:id` | Get assessment | ✅ |
-| PUT | `/api/v1/assessments/:id` | Update assessment | ✅ |
-| DELETE | `/api/v1/assessments/:id` | Delete assessment | ✅ |
+### Staff
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/staff` | List staff |
+| POST | `/api/staff` | Create a staff member |
+| GET | `/api/staff/:id` | Get a staff member |
+| PATCH | `/api/staff/:id` | Update a staff member |
+| DELETE | `/api/staff/:id` | Delete a staff member |
+| GET | `/api/staff/stats` | Staff statistics |
 
 ### Attendance
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/api/v1/attendance` | List attendance records | ✅ |
-| POST | `/api/v1/attendance` | Record attendance | ✅ |
-| GET | `/api/v1/attendance/student/:id` | Get student attendance | ✅ |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/attendance` | List attendance records + stats + class register (filter: `date`, `mark_type`) |
+| POST | `/api/attendance` | Save an attendance batch |
+
+### Academics
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/academics` | Get academics data |
+
+### Admissions
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/admissions` | Get admissions data |
+
+### Communication
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/communication` | Get communication/announcements data |
 
 ### Finance
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/api/v1/fees` | List fees | ✅ |
-| POST | `/api/v1/fees` | Create fee record | ✅ |
-| GET | `/api/v1/fees/student/:id` | Get student fees | ✅ |
-| POST | `/api/v1/payments` | Process M-Pesa payment | ✅ |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/finance` | Get finance data |
 
-### Parents
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/api/v1/parents` | List parents | ✅ |
-| GET | `/api/v1/parents/:id` | Get parent details | ✅ |
-| GET | `/api/v1/parents/:id/students` | Get parent's children | ✅ |
+### Dashboard
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/dashboard/stats` | Dashboard statistics |
 
-### Reports
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| GET | `/api/v1/reports/cbe` | CBE report card | ✅ |
-| GET | `/api/v1/reports/attendance` | Attendance report | ✅ |
-| GET | `/api/v1/reports/finance` | Financial report | ✅ |
+### Timetabling (FET bridge)
+| Method | Endpoint | Description | Notes |
+|--------|----------|-------------|-------|
+| POST | `/api/timetable/generate` | Generate a timetable | Accepts `organizationId`, `cbeMode`, `seniorSchoolPath`; returns 400 on missing/invalid UUID org, 404 for unknown org |
+| GET | `/api/timetable/list` | List generated timetables for an organization | `organizationId` query param |
 
 ## Error Handling
 
 ### Standard Error Response
 ```json
 {
-  "error": "Error type",
-  "message": "Human-readable message",
-  "code": "ERROR_CODE",
-  "path": "endpoint.path",
-  "timestamp": "2026-12-29T08:19:50+03:00"
+  "error": "Human-readable message",
+  "status": 400
 }
 ```
 
-### Common Error Codes
+### Common Status Codes
 - `400` - Bad request (validation error)
-- `401` - Unauthorized (invalid/missing token)
-- `403` - Forbidden (insufficient permissions)
-- `404` - Not found
-- `422` - Validation error
-- `429` - Too many requests (rate limit)
+- `401` - Unauthorized (missing/invalid session)
+- `403` - Forbidden (inactive membership or forbidden route)
+- `404` - Not found (e.g., unknown organization on timetable generation)
+- `409` - Conflict (e.g., school slug already taken on register)
 - `500` - Internal server error
-- `503` - Service unavailable
-
-### Rate Limiting
-- 100 requests per minute per IP
-- 1000 requests per hour per authenticated user
-- Headers included: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`
 
 ## Response Formats
 
-### Success Response
+### Single Object
 ```json
 {
-  "data": { ... },
-  "meta": {
-    "page": 1,
-    "limit": 20,
-    "total": 100
-  },
-  "timestamp": "2026-12-29T08:19:50+03:00"
+  "data": { ... }
 }
 ```
 
-### Collection Response
+### Collection
 ```json
 {
   "data": [ ... ],
-  "meta": {
-    "page": 1,
-    "limit": 20,
-    "total": 100,
-    "totalPages": 5
-  },
-  "timestamp": "2026-12-29T08:19:50+03:00"
+  "total": 100,
+  "page": 1,
+  "limit": 20
 }
 ```
 
-## Webhook Endpoints
+> Exact shape varies per endpoint; inspect the route handler for the precise response.
 
-### M-Pesa Payment Webhook
-```
-POST /api/webhooks/mpesa
-```
-- Content-Type: application/json
-- Verification: Signature header validation
-- Events: payment_success, payment_failed, STK_push_callback
-
-### FET Timetabling Webhook
-```
-POST /api/webhooks/fet
-```
-- Triggered by bridge module
-- Payload: timetable generation status, constraint satisfaction
-
-### Attendance Webhook
-```
-POST /api/webhooks/attendance
-```
-- Triggered by attendance marking
-- Payload: student ID, class, status, timestamp
+## Webhooks
+No third-party webhooks (e.g., M-Pesa) are currently implemented. M-Pesa payment integration is not wired up. See `features.md` for planned integrations.
 
 ## API Documentation
-- **Swagger/OpenAPI**: `/api/docs`
-- **Postman Collection**: Available upon request
-- **Interactive**: `/api/debug` (development mode only)
+- No OpenAPI/Swagger spec or Postman collection is generated automatically.
+- Endpoint behaviour is documented by the route handlers in `apps/web/src/app/api/**/route.ts`.

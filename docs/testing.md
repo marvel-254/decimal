@@ -1,37 +1,56 @@
 # Testing Document
 
 ## Overview
-This document outlines the testing strategy, frameworks, and procedures for the Decimal project.
+This document outlines the testing strategy and practices for the Decimal project.
 
-## Testing Frameworks
+## Testing Status
+
+As of this writing there is **no test framework or test suite configured** in the repository. There are no Jest/Vitest config files, no test scripts in `package.json`, no Cypress/E2E setup, and no test database configuration. The examples below describe the intended approach; they are not yet wired up.
+
+## Intended Frameworks
 
 ### Unit Testing
-- **Jest** - JavaScript/TypeScript unit tests
-- **SuperTest** - HTTP endpoint testing
-- **Zod** - Schema validation tests
+- **Jest** (or Vitest) — JavaScript/TypeScript unit tests
+- **React Testing Library** — component tests for the Next.js app and Expo app
 
 ### Integration Testing
-- **Neon DB Helpers** - Backend API testing
-- **React Testing Library** - Component testing
-- **Cypress** - End-to-end testing
+- **Neon test database** — separate `DATABASE_URL` for integration tests (see below)
+- **Supertest / fetch** — HTTP endpoint tests against route handlers
 
-### Test Configuration
+### End-to-End
+- **Playwright** or **Cypress** — browser E2E tests for the web app
+
+## Test Configuration (To Add)
+
 ```env
 # Test Environment
 NODE_ENV=test
-DATABASE_URL_TEST=postgresql://neondb_owner:your_password@ep-[region]-pooler.[postgres].neon.tech/neondb?sslmode=direct
-STRIPE_API_KEY_TEST=
-
-# Coverage Thresholds
-TEST_COVERAGE_MINIMUM=80
-INTEGRATION_COVERAGE_MINIMUM=70
+DATABASE_URL_TEST=postgresql://<user>:<password>@<endpoint>-pooler.<region>.aws.neon.tech/<database>?sslmode=require
 ```
 
-## Testing Suites
+Use a dedicated Neon branch/database for tests so production data is never touched. Apply migrations and seed before running integration tests.
 
-### Unit Tests with Neon DB
+## Test Commands (To Add)
+
+Suggested additions to `apps/web/package.json` and `backend/package.json`:
+
+```bash
+# Run all unit tests
+npm run test
+
+# Run tests with coverage
+npm run test:coverage
+
+# Run integration tests against the test database
+npm run test:integration
+```
+
+(No such scripts exist yet — these would be new.)
+
+## Example Unit Test (Neon connection)
+
 ```javascript
-// Example unit test with Neon DB import
+// Example only — not yet configured
 import { describe, test, expect } from '@jest/globals';
 import { sql } from '@neondatabase/serverless';
 
@@ -43,38 +62,30 @@ describe('database queries', () => {
 });
 ```
 
-### Integration Tests
+## Example API Integration Test
+
 ```javascript
-// Example integration test
+// Example only — not yet configured
 import { describe, test, expect } from '@jest/globals';
 
 describe('API Endpoints', () => {
   test('GET /api/health returns 200', async () => {
-    const response = await fetch('/api/health');
+    const response = await fetch('http://localhost:3000/api/health');
     expect(response.status).toBe(200);
   });
 });
 ```
 
-## Test Commands
-```bash
-# Run all tests
-npm test
-
-# Run unit tests only
-npm run test:unit
-
-# Run integration tests
-npm run test:integration
-
-# Run e2e tests
-npm run test:e2e
-
-# Generate coverage report
-npm run test:coverage
-```
+> Note: There is currently no `/api/health` route; this example is illustrative.
 
 ## Code Quality
-- **ESLint** - Code linting
-- **Prettier** - Code formatting
-- **TypeScript** - Type checking
+- **TypeScript** — `tsc --noEmit` via `npm run typecheck` (web + backend)
+- **ESLint** — `next lint` in `apps/web`
+- **Prettier** — configured (if applied in this workspace)
+
+## Manual QA / Smoke Tests
+The timetable API smoke tests described in `database.md` (missing org → 400, invalid UUID → 400, demo org → 200 + row persisted, unknown UUID → 404, list returns generated record) are a good manual/regression checklist.
+
+## Notes
+- No coverage thresholds are enforced yet.
+- Consider adding CI (GitHub Actions) to run `npm run typecheck` and tests on every PR.

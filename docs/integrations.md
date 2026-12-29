@@ -1,69 +1,60 @@
 # Integrations Document
 
 ## Overview
-This document covers all integrations for the Decimal project, including third-party services, APIs, and internal system connections.
+This document covers the integrations for the Decimal project, including third-party services, APIs, and internal system connections.
 
-## Third-Party Integrations
+## Current Integrations (Implemented)
 
-### OAuth Providers
-- Google OAuth 2.0
-- GitHub OAuth
-- Apple Sign In
+### Database
+- **Neon Postgres** (Lakebase Postgres) — primary database. See `database.md`.
 
-### API Integrations
-- Stripe Payments
-- SendGrid Email
-- Twilio SMS
+### Authentication
+- Email/password login (`bcryptjs` password hashing) and self-registration (see `auth and security.md`).
+- There is **no** Google OAuth, GitHub OAuth, Apple Sign In, or Supabase Auth implementation yet. The Google sign-in UI button is a placeholder.
 
-### Cloud Services
-- AWS S3 Storage
-- Neon Database
-- Cloudflare CDN
+### Timetabling
+- **FET engine bridge** — `backend/lib/fet-bridge.ts`, re-exported from `apps/web/src/lib/fet.ts`, used by `POST /api/timetable/generate`. (The actual FET binary integration is still a placeholder that returns `UNSOLVABLE` with zero scheduled activities.)
 
-## Internal System Integrations
+## Planned / Not Yet Implemented
 
-### Skill Orchestration
-- Automatic skill loading and unloading
-- Dependency resolution between skills
-- Graceful degradation when skills fail
-
-### Data Flow
-- Event-driven architecture
-- Real-time data synchronization
-- Cache invalidation strategies
+The following are listed in `features.md` as features but are **not** currently wired up:
+- **Payments**: M-Pesa Daraja API, Stripe — not integrated (`/api/finance` is a read-only stub; no webhooks exist).
+- **Communication**: Twilio SMS, SendGrid email, WhatsApp — not integrated.
+- **Storage**: AWS S3 — not used (no storage uploads wired).
+- **CDN**: Cloudflare — not configured.
 
 ## Configuration
 
-### Environment Variables
+### Environment Variables (see `.env.example`)
 ```env
-# API Keys
-STRIPE_SECRET_KEY=
-GOOGLE_CLIENT_ID=
-GITHUB_CLIENT_SECRET=
-
-# Database URLs
-DATABASE_URL=
-NEON_CONNECTION_STRING=
-
-# Feature Flags
-ENABLE_MCP_INTEGRATION=true
-ENABLE_AUTH_PROVIDERS=true
+DATABASE_URL=postgresql://<user>:<password>@<endpoint>-pooler.<region>.aws.neon.tech/<database>?sslmode=require
+DATABASE_URL_UNPOOLED=postgresql://<user>:<password>@<endpoint>.<region>.aws.neon.tech/<database>?sslmode=require
+SESSION_SECRET=replace-with-a-long-random-secret
 ```
+
+No `STRIPE_SECRET_KEY`, `SENDGRID_*`, `TWILIO_*`, or AWS credentials are defined or used in the codebase. See `setup.md` for where these files live.
+
+## Internal System Integrations
+
+### Agent Skill Orchestration
+- Skills are defined under `.agents/skills/`. Currently only the `handoff` skill is present (see `agents.md` and `skills-lock.json`).
+
+### Data Flow
+- API route handlers read/write Neon Postgres via `@neondatabase/serverless` (`neon()`), either from the web app (`apps/web/src/lib/db.ts`) or backend (`backend/db/db.ts`).
+- `apps/web/src/lib/fet.ts` re-exports the FET bridge.
 
 ## Usage Examples
 
-### Connecting to Stripe
-```javascript
-import Stripe from 'stripe';
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: '2024-09-30',
-});
+### Connecting to the Database (backend)
+```typescript
+import { getSql } from "@/db/db";
+
+const sql = getSql();
+const rows = await sql`SELECT id, name FROM organizations LIMIT 10`;
 ```
 
-### GitHub OAuth Flow
-```javascript
-// Redirect to GitHub authorization
-const authorizeUrl = githubClient.generateAuthUrl({
-  scope: ['repo', 'user:email'],
-});
+### Using the FET bridge (web)
+```typescript
+import { generateTimetable } from "@/lib/fet";
+// POST /api/timetable/generate wires up the bridge and persists results in fet_timetables
 ```

@@ -6,7 +6,7 @@ This document outlines the core features of the Decimal project, a Kenyan Compet
 ## Core Features (10 Modules)
 
 ### 1. Student Information & NEMIS Compliance
-- Learner profiles with statutory identifiers (UPI, LAN)
+- Learner profiles with statutory identifiers (UPI, LAN) — schema present (`students`); full NEMIS export not implemented
 - Lifecycle management (admission to graduation)
 - NEMIS compliance reporting
 - Dual-curriculum support (8-4-4 and CBE)
@@ -27,7 +27,7 @@ This document outlines the core features of the Decimal project, a Kenyan Compet
 ### 4. Teaching, Lesson Planning & Timetabling
 - Schemes of work creation
 - Daily lesson plans
-- Constraint-based timetabling (FET integration)
+- Constraint-based timetabling (FET integration) — `/api/timetable/generate` exists; the FET engine bridge is still a placeholder
 - Senior School pathway scheduling
 - Resource allocation optimization
 
@@ -40,7 +40,7 @@ This document outlines the core features of the Decimal project, a Kenyan Compet
 
 ### 6. Finance & M-Pesa Fee Management
 - Flexible fee structures
-- M-Pesa Daraja API integration
+- M-Pesa Daraja API integration — NOT implemented (`/api/finance` is a read-only stub)
 - Payment tracking and reconciliation
 - School accounting reports
 - M-Pesa STK push notifications
@@ -76,11 +76,12 @@ This document outlines the core features of the Decimal project, a Kenyan Compet
 ## Technical Features
 
 ### Authentication & Security
-- Google OAuth 2.0 integration
-- JWT-based session management
-- Role-based access control (RBAC)
-- Security headers (CSP, HSTS, etc.)
-- Data encryption at rest and in transit
+- Email/password login with `bcryptjs` hashing and a `decimal_session` cookie ✅
+- JWT-based session management — not used (cookie payload is an unsigned base64url JSON blob)
+- Role-based access control (RBAC) — page middleware ✅, API route authorization minimal
+- Security headers — not configured (see `auth and security.md`)
+- Data encryption at rest — Neon-managed; in transit via TLS
+- Google OAuth 2.0 — placeholder only, not implemented
 
 ### Database & Performance
 - Neon Postgres as primary database

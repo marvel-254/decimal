@@ -237,28 +237,31 @@ Decimal is a modern CBE school management system designed to replace legacy syst
 
 ### 8. Acceptance Criteria
 
-#### 8.1 MVP Acceptance
-1. ✅ Student profiles can be created with UPI/LAN identifiers
-2. ✅ Google OAuth login works for all user roles
-3. ✅ Assessment records can be created with rubric grading
-4. ✅ NEMIS compliance report can be generated
-5. ✅ M-Pesa payment integration in sandbox mode
-6. ✅ RBAC prevents unauthorized access
-7. ✅ System responds within 200ms for core operations
-8. ✅ Data encryption at rest is enabled
+#### 8.1 MVP Acceptance (product targets — not all verified implemented)
 
-#### 8.2 Phase 2 Acceptance
-1. ✅ React Native mobile application launched
-2. ✅ Parent portal with real-time updates
-3. ✅ SMS notifications functional
-4. ✅ HR and payroll module operational
-5. ✅ Advanced reporting dashboards
+> Note: These are acceptance targets for the MVP. Several depend on work still in progress or not yet started (e.g. Google OAuth is a placeholder, M-Pesa is not wired up, app-level encryption at rest is not implemented). Treat ✅/⬜ as the desired end state; current implementation status is in `features.md` and `auth and security.md`.
 
-#### 8.3 Phase 3 Acceptance
-1. ✅ AI-powered mastery predictions
-2. ✅ Integration with external LMS systems
-3. ✅ Advanced analytics and forecasting
-4. ✅ Multi-school administration dashboard
+1. ⬜ Student profiles can be created with UPI/LAN identifiers (schema present; UI status to verify)
+2. ⬜ Google OAuth login works for all user roles (currently a placeholder button)
+3. ⬜ Assessment records can be created with rubric grading
+4. ⬜ NEMIS compliance report can be generated
+5. ⬜ M-Pesa payment integration in sandbox mode
+6. ◐ RBAC prevents unauthorized access (page middleware ✅, API authorization minimal)
+7. ⬜ System responds within 200ms for core operations
+8. ⬜ Data encryption at rest is enabled (Neon-managed)
+
+#### 8.2 Phase 2 Acceptance (future)
+1. ⬜ React Native mobile application launched
+2. ⬜ Parent portal with real-time updates
+3. ⬜ SMS notifications functional
+4. ⬜ HR and payroll module operational
+5. ⬜ Advanced reporting dashboards
+
+#### 8.3 Phase 3 Acceptance (future)
+1. ⬜ AI-powered mastery predictions
+2. ⬜ Integration with external LMS systems
+3. ⬜ Advanced analytics and forecasting
+4. ⬜ Multi-school administration dashboard
 
 ### 9. Revision History
 

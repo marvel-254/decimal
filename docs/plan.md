@@ -5,14 +5,15 @@ This document outlines the implementation roadmap and project plan for the Decim
 
 ## Project Phases
 
-### Phase 1: Foundation (Complete)
+### Phase 1: Foundation (Mostly complete)
 - Project scaffolding and setup ✅
-- Database schema design (Neon Postgres) ✅
-- Core authentication system (Google OAuth) ✅
+- Database schema design (Neon Postgres) ✅ (see `database.md`)
+- Core authentication (email/password with cookie sessions) ✅ (Google OAuth is NOT implemented — see `auth and security.md`)
 - Basic CRUD operations ✅
-- Security hardening ✅
+- Security hardening — partial (see `auth and security.md`: no security headers, sessions unsigned, no RLS)
+- Electron/legacy planning
 
-### Phase 2: Core CBE Modules (In Progress)
+### Phase 2: Core CBE Modules (Partial - schema and read endpoints exist, business logic largely TODO)
 - Student information module ✅ (partially)
 - CBE assessment and portfolio engine
 - Curriculum and pathway setup

@@ -1,21 +1,19 @@
 # Setup Document
 
 ## Overview
-This document covers the setup requirements, installation, and configuration for the Decimal project.
+This document covers the setup requirements, installation, and configuration for the Decimal project, a Kenyan CBE school management system monorepo (Next.js web app, Expo mobile app, and a shared Neon Postgres backend).
 
 ## Prerequisites
 
 ### System Requirements
-- **Node.js**: v18 or higher
-- **npm**: v9 or higher
+- **Node.js**: v20 or higher (repo uses Node 20+ features)
+- **npm**: v9 or higher (npm workspaces)
 - **Git**: Latest version
-- **PostgreSQL**: 14 or higher (Neon Cloud recommended)
+- **PostgreSQL**: 14 or higher (Neon Cloud recommended, Lakebase Postgres)
 - **Modern Browser**: Chrome, Firefox, Safari, or Edge
 
-### Development Tools
-- **VS Code** - Recommended editor with extensions
-- **Git** - Version control
-- **Docker** - Optional for containerized development
+### Accounts
+- **Neon** account/project (for the database). See `database.md` for details.
 
 ## Installation
 
@@ -27,79 +25,82 @@ cd Decimal
 
 ### Install Dependencies
 ```bash
-# Install root dependencies
-npm install
-
-# Install web app dependencies
-cd apps/web
+# Install all workspace dependencies (web, mobile, backend)
 npm install
 ```
 
 ### Environment Configuration
 ```bash
-# Copy example environment files
-cp .env.example .env.local
+# Link to your Neon project and pull env files
+neon link --project-id <neon-project-id>   # or: neon link (interactive)
+neon env pull --file .env.local
+neon env pull --file apps/web/.env.local --env DATABASE_URL
+neon env pull --file backend/.env.local --env DATABASE_URL,DATABASE_URL_UNPOOLED
+```
 
-# Edit .env.local with your configuration
-# See .env.example for required variables
+Required environment variables (see `.env.example` at repo root):
+
+| Variable | Used by | Description |
+| --- | --- | --- |
+| `DATABASE_URL` | Web API + backend scripts | Pooled Neon connection string |
+| `DATABASE_URL_UNPOOLED` | Migrations / seed scripts | Direct (non-pooled) connection string |
+| `SESSION_SECRET` | Web auth | Secret used to sign the session cookie |
+
+```bash
+# Or copy the example file and fill in real values manually
+cp .env.example .env.local
 ```
 
 ### Database Setup (Neon)
 ```bash
-# Neon Database connection string
-DATABASE_URL=postgresql://neondb_owner:your_password@ep-[region]-pooler.[postgres].neon.tech/neondb?sslmode=direct
-
-# Apply database schema
-npx neon db push
-
-# Verify connection
-npx neon db status
+cd backend
+npm install
+npm run db:migrate   # apply SQL migrations from backend/db/migrations
+npm run db:seed      # demo org + sample FET data + sample timetable
 ```
+
+The seed creates demo organization `00000000-0000-4000-8000-000000000001` (slug `st-marys-demo`) with a demo principal (`principal@stmarys.demo` / `password`).
 
 ### Development Server
 ```bash
-# Start development environment
-npm run dev
-
-# Access the application
-# Web: http://localhost:3000
-# API: http://localhost:3000/api
+# From repo root
+npm run dev:web         # start the Next.js app on http://localhost:3000
+npm run dev:mobile      # start the Expo mobile app
 ```
+
+- Web: http://localhost:3000
+- API: http://localhost:3000/api
 
 ## Configuration Files
 
 ### Root Configuration
-- `package.json` - Root dependencies and scripts
-- `skills-lock.json` - Agent skills configuration
-- `.env.local` - Local environment variables
-- `.env.example` - Example environment variables
+- `package.json` — npm workspaces and root scripts
+- `skills-lock.json` — Agent skills configuration
+- `.env.local` — Local environment variables
+- `.env.example` — Example environment variables
 
 ### Web Application Configuration
-- `apps/web/package.json` - Web app dependencies
-- `apps/web/next.config.js` - Next.js configuration
-- `apps/web/.env.local` - Web-specific environment variables
+- `apps/web/package.json` — Web app dependencies and scripts
+- `apps/web/next.config.mjs` — Next.js configuration
+- `apps/web/.env.local` — Web-specific environment variables
+- `apps/web/src/middleware.ts` — Auth/RBAC middleware
 
-### Database Configuration
-- NeonDB connection string in `.env.local`
-- Prisma schema (if using): `prisma/schema.prisma`
-- SQL migrations in `drizzle/` or `prisma/migrations/`
+### Backend Configuration
+- `backend/package.json` — Backend scripts and dependencies
+- `backend/.env.local` — Backend env (DATABASE_URL, DATABASE_URL_UNPOOLED)
+- `backend/db/migrations/` — SQL migrations (001, 002, 003)
+- `backend/db/seed.ts` — Demo seed data
 
 ## Available Scripts
 
 ```json
 {
-  "dev": "next dev",
-  "build": "next build",
-  "start": "next start",
-  "test": "jest",
-  "test:unit": "jest --testPathPattern=unit",
-  "test:integration": "jest --testPathPattern=integration",
-  "test:e2e": "cypress run",
-  "lint": "eslint .",
-  "lint:fix": "eslint . --fix",
-  "format": "prettier --write .",
-  "db:push": "npx neon db push",
-  "db:status": "npx neon db status"
+  "dev:web": "npm --prefix apps/web run dev",
+  "dev:mobile": "npm --prefix apps/mobile run start",
+  "db:migrate": "npm --prefix backend run db:migrate",
+  "db:seed": "npm --prefix backend run db:seed",
+  "typecheck": "npm --prefix apps/web run typecheck && npm --prefix backend run typecheck",
+  "backend:typecheck": "npm --prefix backend run typecheck"
 }
 ```
 
@@ -107,8 +108,9 @@ npm run dev
 
 ### Production Build
 ```bash
-npm run build
-npm run start
+npm run typecheck
+npm --prefix apps/web run build
+npm --prefix apps/web run start
 ```
 
 ### Vercel Deployment
@@ -119,21 +121,14 @@ npm i -g vercel
 # Deploy
 vercel
 vercel --prod
+
+# Set DATABASE_URL and SESSION_SECRET in the Vercel project env
 ```
 
-### Docker Deployment
+### Neon Database in Production
 ```bash
-# Build Docker image
-docker build -t decimal .
-
-# Run container
-docker run -p 3000:3000 decimal
-```
-
-### Neon Database Setup
-```bash
-# Create Neon project at neon.tech
-# Update DATABASE_URL in .env.local
-# Run migrations
-npx neon db push
+# Create a Neon project at neon.tech
+# Set DATABASE_URL (pooled) and DATABASE_URL_UNPOOLED (direct) in your host's env
+# Run migrations from CI or a runner
+npm run db:migrate
 ```
