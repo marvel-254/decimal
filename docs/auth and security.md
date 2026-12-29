@@ -17,6 +17,11 @@ Passwords are hashed with `bcryptjs` (`verifyPassword`/`hashPassword` in `apps/w
 - Sessions are signed with `SESSION_SECRET` (HMAC-SHA256) and verified with `crypto.timingSafeEqual`. A tampered payload or forged token is rejected. See `apps/web/src/lib/session.ts` (`createSessionToken`/`verifySessionToken`).
 - Logout (`POST /api/auth/logout` or `DELETE /api/auth/login`) clears the cookie.
 
+### Rate Limiting
+- Brute-force and credential-stuffing attempts on the auth endpoints are throttled by `apps/web/src/lib/rateLimit.ts`: a sliding-window limiter (10 requests / 5 minutes per client IP + endpoint) that returns `429 Too Many Requests` with a `Retry-After` header once the limit is exceeded.
+- Applies to `POST /api/auth/login` and `POST /api/auth/register`.
+- State is **in-memory, per-process**. On multi-instance or serverless deployments this should be backed by a shared store (e.g. Upstash Redis) to be fully effective; see `FR-005` in `docs/PRD.md`.
+
 ### Flow
 1. User submits email/password on login/register.
 2. Server validates input and looks up the user and an active membership in an organization.

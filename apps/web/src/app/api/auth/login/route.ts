@@ -6,6 +6,7 @@ import { neon } from "@neondatabase/serverless";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyPassword } from "@/lib/password";
 import { createSessionToken, verifySessionToken } from "@/lib/session";
+import { rateLimit } from "@/lib/rateLimit";
 
 const databaseUrl = process.env.DATABASE_URL;
 const db = neon(databaseUrl!);
@@ -13,6 +14,10 @@ const db = neon(databaseUrl!);
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
+  // Rate limit brute-force / credential-stuffing attempts by IP + endpoint.
+  const limited = rateLimit(req);
+  if (limited) return limited;
+
   try {
     const body = await req.json();
     const { email, password, rememberMe } = body;
