@@ -18,10 +18,11 @@ const DEMO_USER_ID = "00000000-0000-4000-8000-000000000701";
 const DEMO_STUDENT_ID = "00000000-0000-4000-8000-000000000801";
 const DEMO_PASSWORD = "password";
 
-async function seed(): Promise<void> {
-  const client = new Client({ connectionString: getDirectDatabaseUrl() });
-  await client.connect();
-
+/**
+ * Seed the demo organization, principal, staff, student, timetable/constraint
+ * data and module sample rows. Safe to call multiple times (uses upserts).
+ */
+export async function runSeed(client: import("pg").Client): Promise<void> {
   try {
     await client.query("BEGIN");
 
@@ -317,12 +318,25 @@ async function seed(): Promise<void> {
   } catch (error) {
     await client.query("ROLLBACK");
     throw error;
+  }
+}
+
+async function seed(): Promise<void> {
+  const client = new Client({ connectionString: getDirectDatabaseUrl() });
+  await client.connect();
+
+  try {
+    await runSeed(client);
   } finally {
     await client.end();
   }
 }
 
-seed().catch((error) => {
-  console.error("Seed failed:", error);
-  process.exitCode = 1;
-});
+// Only auto-run when executed as a CLI script (tsx db/seed.ts).
+const isCli = process.argv[1]?.endsWith("seed.ts");
+if (isCli) {
+  seed().catch((error) => {
+    console.error("Seed failed:", error);
+    process.exitCode = 1;
+  });
+}
