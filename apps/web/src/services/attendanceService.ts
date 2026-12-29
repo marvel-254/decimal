@@ -6,6 +6,7 @@ export type AttendanceStatus = "PRESENT" | "ABSENT" | "LATE" | "EXCUSED";
 
 export interface AttendanceRecord {
   id: string;
+  studentId: string;
   admissionNumber: string;
   studentName: string;
   grade: string;
@@ -44,8 +45,9 @@ export async function getAttendance(
 ): Promise<{ records: AttendanceRecord[] }> {
   const rows = await query<AttendanceRecord>`
     SELECT a.id,
-           s.admission_number AS admissionNumber,
-           COALESCE(s.first_name || ' ' || s.last_name, '') AS studentName,
+           a.student_id AS "studentId",
+           s.admission_number AS "admissionNumber",
+           COALESCE(s.first_name || ' ' || s.last_name, '') AS "studentName",
            s.grade,
            a.class_name,
            a.date::text AS date,

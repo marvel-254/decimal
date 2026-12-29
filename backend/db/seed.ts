@@ -194,16 +194,48 @@ export async function runSeed(client: import("pg").Client): Promise<void> {
     );
 
     // ---- Attendance ----
-    const demoAttendanceResult = await client.query(
+    // `attendance_records` has a unique constraint on
+    // (organization_id, student_id, date, mark_type), so each demo learner must
+    // get a distinct date/mark type. These demo rows exercise the register,
+    // the per-class rollup and the follow-up queries.
+    const demoAttendanceRows = [
+      ['PRESENT', 'MORNING', 100],
+      ['ABSENT', 'MORNING', 0],
+      ['LATE', 'MORNING', 80],
+      ['PRESENT', 'LESSON', 100],
+      ['EXCUSED', 'EVENING', 100],
+    ];
+    for (const [status, markType, percentage] of demoAttendanceRows) {
+      await client.query(
+        `INSERT INTO attendance_records
+           (organization_id, student_id, class_name, date, status, mark_type, attendance_percentage)
+         VALUES ($1, $2, $3, CURRENT_DATE, $4, $5, $6)
+         ON CONFLICT (organization_id, student_id, date, mark_type) DO UPDATE
+           SET status = EXCLUDED.status, attendance_percentage = EXCLUDED.attendance_percentage`,
+        [DEMO_ORG_ID, DEMO_STUDENT_ID, 'Grade 10 STEM', status, markType, percentage],
+      );
+    }
+    // A second learner so the class rollup and follow-up list are non-trivial.
+    await client.query(
+      `INSERT INTO students (
+         id, organization_id, admission_number, first_name, last_name, grade, stream, status,
+         gender, guardian_name, guardian_phone, fee_balance, attendance_percent, pathway, upi, lan
+       ) VALUES ($1, $2, 'ADM-0002', 'Amara', 'Kibet', 'Grade 10', 'STEM', 'active',
+                 'F', 'Peter Kosgei', '+254700000004', 15000, 91.0, 'STEM', '9876543210', 'LAN-0002')
+       ON CONFLICT (id) DO UPDATE
+         SET first_name = EXCLUDED.first_name, last_name = EXCLUDED.last_name,
+             grade = EXCLUDED.grade, stream = EXCLUDED.stream,
+             guardian_name = EXCLUDED.guardian_name, guardian_phone = EXCLUDED.guardian_phone,
+             fee_balance = EXCLUDED.fee_balance, attendance_percent = EXCLUDED.attendance_percent,
+             updated_at = now()`,
+      ["00000000-0000-4000-8000-000000000802", DEMO_ORG_ID],
+    );
+    await client.query(
       `INSERT INTO attendance_records
          (organization_id, student_id, class_name, date, status, mark_type, attendance_percentage)
-         VALUES
-           ($1, $2, 'Grade 8A', CURRENT_DATE, 'PRESENT', 'MORNING', 100),
-           ($1, $2, 'Grade 8A', CURRENT_DATE, 'ABSENT', 'MORNING', 0),
-           ($1, $2, 'Grade 9A', CURRENT_DATE, 'LATE', 'MORNING', 80)
-       ON CONFLICT DO NOTHING
-       RETURNING id`,
-      [DEMO_ORG_ID, DEMO_STUDENT_ID],
+       VALUES ($1, $2, 'Grade 10 STEM', CURRENT_DATE, 'ABSENT', 'MORNING', 0)
+       ON CONFLICT DO NOTHING`,
+      [DEMO_ORG_ID, "00000000-0000-4000-8000-000000000802"],
     );
 
     // ---- Learning areas ----
@@ -225,7 +257,7 @@ export async function runSeed(client: import("pg").Client): Promise<void> {
          (id, organization_id, learning_area_id, student_id, title, grade, subject, strand, max_score, score, mastery)
        VALUES
          ($1, $2, '00000000-0000-4000-8000-000000000901', $3,
-          'Algebra strand task', 'Grade 10', 'Mathematics', 'Numbers & Algebra', 100, 78, 78),
+          'Algebra strand task', 'Grade 10', 'Mathematics', 'Numbers & Algebra', 100, 78, 78)
        ON CONFLICT DO NOTHING`,
       [
         "00000000-0000-4000-8000-000000000903",
@@ -259,7 +291,7 @@ export async function runSeed(client: import("pg").Client): Promise<void> {
          (id, organization_id, applicant_name, applying_for, from_school, status, guardian_phone)
        VALUES
          ($1, $2, 'Naomi Wangari', 'Grade 7', 'Riverside Primary', 'AWAITING_REVIEW', '+254712000111'),
-         ($3, $2, 'Ibrahim Yusuf', 'Grade 10 · STEM', "St. Peter's Academy", 'DOCUMENTS_PENDING', '+254712000112')
+         ($3, $2, 'Ibrahim Yusuf', 'Grade 10 · STEM', 'St. Peter''s Academy', 'DOCUMENTS_PENDING', '+254712000112')
        ON CONFLICT DO NOTHING`,
       [
         "00000000-0000-4000-8000-000000000906",
@@ -312,6 +344,45 @@ export async function runSeed(client: import("pg").Client): Promise<void> {
         DEMO_STUDENT_ID,
       ],
     );
+
+    // ---- Fee structures & invoices (migration 005) ----
+    const hasFeeStructures = await client.query(
+      `SELECT 1 FROM information_schema.tables WHERE table_name = 'fee_structures'`,
+    );
+    if (hasFeeStructures.rowCount && hasFeeStructures.rowCount > 0) {
+      await client.query(
+        `INSERT INTO fee_structures (id, organization_id, name, grade, term, amount)
+         VALUES
+           ($1, $2, 'Tuition (Day)', 'Grade 10', 'Term 1', 18500),
+           ($3, $2, 'Tuition (Boarding)', 'Grade 10', 'Term 1', 32000)
+         ON CONFLICT (organization_id, grade, term, name) DO NOTHING`,
+        [
+          "00000000-0000-4000-8000-000000000921",
+          DEMO_ORG_ID,
+          "00000000-0000-4000-8000-000000000922",
+        ],
+      );
+
+      const hasInvoices = await client.query(
+        `SELECT 1 FROM information_schema.tables WHERE table_name = 'invoices'`,
+      );
+      if (hasInvoices.rowCount && hasInvoices.rowCount > 0) {
+        await client.query(
+          `INSERT INTO invoices
+             (id, organization_id, student_id, student_name, fee_structure_id, grade, term, amount, status, reference)
+           VALUES
+             ($1, $2, $3, 'Brian Otieno', '00000000-0000-4000-8000-000000000921', 'Grade 10', 'Term 1', 18500, 'COMPLETED', 'DEMO-INV-0001'),
+             ($4, $2, $3, 'Brian Otieno', '00000000-0000-4000-8000-000000000922', 'Grade 10', 'Term 1', 32000, 'PENDING', 'DEMO-INV-0002')
+           ON CONFLICT (reference) DO NOTHING`,
+          [
+            "00000000-0000-4000-8000-000000000923",
+            DEMO_ORG_ID,
+            DEMO_STUDENT_ID,
+            "00000000-0000-4000-8000-000000000924",
+          ],
+        );
+      }
+    }
 
     await client.query("COMMIT");
     console.log(`Seeded demo organization ${DEMO_ORG_ID} (slug: st-marys-demo).`);

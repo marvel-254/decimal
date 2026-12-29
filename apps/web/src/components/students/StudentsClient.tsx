@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -21,8 +22,9 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Progress } from "@/components/ui/Progress";
 import { StatCard } from "@/components/ui/StatCard";
 import { Select } from "@/components/ui/Input";
-import { getStudents, getStudentStats, type Student } from "@/services/studentService";
+import { getStudentStats, type Student } from "@/services/studentService";
 import { formatKES, formatNumber } from "@/lib/utils";
+import { downloadCsv, importCsvStudents } from "@/lib/csv";
 
 const gradeOptions = [
   { label: "All grades", value: "all" },
@@ -52,6 +54,8 @@ export function StudentsClient() {
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+
+  const [importResult, setImportResult] = useState<{ imported: number; failed: number; message?: string } | null>(null);
 
   const fetchStudents = useCallback(async () => {
     try {
@@ -96,6 +100,65 @@ export function StudentsClient() {
     setPage(1);
   };
 
+  function exportCsv() {
+    const headers = [
+      "Admission No",
+      "First Name",
+      "Last Name",
+      "Grade",
+      "Stream",
+      "Gender",
+      "Status",
+      "Pathway",
+      "UPI",
+      "LAN",
+      "Guardian",
+      "Guardian Phone",
+      "Attendance %",
+      "Fee Balance",
+    ];
+    const rows = students.map((s) => [
+      s.admissionNumber,
+      s.firstName,
+      s.lastName,
+      s.grade,
+      s.stream ?? "",
+      s.gender === "F" ? "Female" : "Male",
+      s.status,
+      s.pathway ?? "",
+      s.upi ?? "",
+      s.lan ?? "",
+      s.guardian ?? "",
+      s.guardianPhone ?? "",
+      s.attendance,
+      s.feeBalance,
+    ]);
+    const csv = [headers, ...rows]
+      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, "\"\"")}"`).join(","))
+      .join("\n");
+    downloadCsv(csv, `learners-${new Date().toISOString().slice(0, 10)}.csv`);
+  }
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  function handleImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const text = String(reader.result ?? "");
+      try {
+        const imported = await importCsvStudents(text);
+        setImportResult({ imported, failed: 0 });
+        await fetchStudents();
+      } catch (err) {
+        setImportResult({ imported: 0, failed: 1, message: err instanceof Error ? err.message : "Import failed" });
+      }
+    };
+    reader.readAsText(file);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -110,10 +173,18 @@ export function StudentsClient() {
         }
         actions={
           <>
-            <Button variant="secondary" size="sm">
+            <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
               <Upload className="h-3.5 w-3.5" aria-hidden />
               Import CSV
             </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              aria-label="Import learners from CSV"
+              onChange={handleImportFile}
+            />
             <Button variant="accent" size="sm" href="/students/new">
               <Plus className="h-3.5 w-3.5" aria-hidden />
               Add learner
@@ -121,6 +192,27 @@ export function StudentsClient() {
           </>
         }
       />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {importResult && (
+          <div className="col-span-full flex items-center gap-2 rounded-lg border border-line bg-slate-50 px-4 py-3 text-sm">
+            <Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+            <span className="text-charcoal">
+              {importResult.imported} learner{importResult.imported === 1 ? "" : "s"} imported
+              {importResult.failed > 0 && `, ${importResult.failed} failed`}.
+            </span>
+            <span className="text-muted">{importResult.message ?? ""}</span>
+            <button
+              type="button"
+              onClick={() => setImportResult(null)}
+              className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
+              aria-label="Dismiss import result"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Active learners" value={formatNumber(stats?.totalActive || 0)} hint="Term 1 enrolment" icon={<GraduationCap className="h-4 w-4" aria-hidden />} />
@@ -167,7 +259,7 @@ export function StudentsClient() {
                 Clear filters
               </Button>
             )}
-            <Button variant="secondary" size="sm">
+            <Button variant="secondary" size="sm" onClick={exportCsv}>
               <Download className="h-3.5 w-3.5" aria-hidden />
               Export
             </Button>
@@ -385,8 +477,12 @@ export function StudentsClient() {
               </div>
             </div>
             <div className="flex gap-2 border-t border-line p-4">
-              <Button variant="secondary" size="sm" className="flex-1">Edit record</Button>
-              <Button variant="primary" size="sm" className="flex-1">Open full profile</Button>
+              <Button variant="secondary" size="sm" className="flex-1" href={`/students/${selected.id}/edit`}>
+                Edit record
+              </Button>
+              <Button variant="primary" size="sm" className="flex-1" href={`/students/${selected.id}/edit`}>
+                Manage learner
+              </Button>
             </div>
           </aside>
         </div>

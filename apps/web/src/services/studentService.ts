@@ -37,6 +37,24 @@ export interface StudentFilters {
   limit?: number;
 }
 
+/** Input shape accepted by the student API POST/PATCH routes. */
+export interface StudentInput {
+  admissionNumber: string;
+  firstName: string;
+  lastName: string;
+  grade: string;
+  stream?: string | null;
+  status?: "active" | "inactive" | "alumni";
+  gender?: "F" | "M" | null;
+  guardian?: string | null;
+  guardianPhone?: string | null;
+  feeBalance?: number;
+  pathway?: "STEM" | "Arts & Sports" | "Social Sciences" | null;
+  attendancePercent?: number;
+  upi?: string | null;
+  lan?: string | null;
+}
+
 const API_BASE = "/api";
 
 /**
@@ -77,13 +95,19 @@ export async function getStudent(id: string): Promise<Student> {
 /**
  * Create a new student
  */
-export async function createStudent(data: Partial<Student>): Promise<Student> {
+export async function createStudent(data: StudentInput): Promise<Student> {
+  const payload: Record<string, unknown> = { ...data };
+  // API route expects guardianName; service type uses guardian.
+  if (payload.guardian !== undefined) {
+    payload.guardianName = payload.guardian;
+    delete payload.guardian;
+  }
   const response = await fetch(`${API_BASE}/students`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
@@ -97,13 +121,19 @@ export async function createStudent(data: Partial<Student>): Promise<Student> {
 /**
  * Update a student
  */
-export async function updateStudent(id: string, data: Partial<Student>): Promise<Student> {
+export async function updateStudent(id: string, data: Partial<StudentInput>): Promise<Student> {
+  const payload: Record<string, unknown> = { ...data };
+  // API route expects guardianName; service type uses guardian.
+  if (payload.guardian !== undefined) {
+    payload.guardianName = payload.guardian;
+    delete payload.guardian;
+  }
   const response = await fetch(`${API_BASE}/students/${id}`, {
     method: "PATCH",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
