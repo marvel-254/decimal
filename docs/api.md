@@ -26,6 +26,13 @@ http://localhost:3000/api
 | GET | `/api/auth/me` | Returns the current user from the session cookie | Required |
 | DELETE | `/api/auth/login` | Logout by clearing the session cookie | Required |
 
+## Database Bootstrap (admin-only)
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/db/setup` | Applies migrations and seeds demo data; requires `x-setup-token: SETUP_SECRET` and `SETUP_ENABLED=true` | Secret (not a session cookie) |
+
+This route is fail-closed: it returns `404` unless `SETUP_ENABLED=true`, `401` when the token is missing/incorrect (constant-time compare), and only accepts `POST` (GET returns `405`). It is meant for a one-time post-deploy bootstrap; remove `SETUP_ENABLED` afterwards. See `setup.md`.
+
 ## Current Endpoints
 ### Students
 | Method | Endpoint | Description | Auth |

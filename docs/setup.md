@@ -45,6 +45,8 @@ Required environment variables (see `.env.example` at repo root):
 | `DATABASE_URL` | Web API + backend scripts | Pooled Neon connection string |
 | `DATABASE_URL_UNPOOLED` | Migrations / seed scripts | Direct (non-pooled) connection string |
 | `SESSION_SECRET` | Web auth | Secret used to sign the session cookie |
+| `SETUP_SECRET` | DB bootstrap route | Token for `POST /api/db/setup` (`x-setup-token` header) |
+| `SETUP_ENABLED` | DB bootstrap route | `true` to enable the setup route (off by default) |
 
 ```bash
 # Or copy the example file and fill in real values manually
@@ -58,6 +60,8 @@ npm install
 npm run db:migrate   # apply SQL migrations from backend/db/migrations
 npm run db:seed      # demo org + sample FET data + sample timetable
 ```
+
+Alternatively the deployed app exposes a guarded bootstrap route: `POST /api/db/setup` with the `x-setup-token` header equal to `SETUP_SECRET`, enabled only when `SETUP_ENABLED=true`. It applies migrations and the demo seed, and is idempotent (safe to run repeatedly).
 
 The seed creates demo organization `00000000-0000-4000-8000-000000000001` (slug `st-marys-demo`) with a demo principal (`principal@stmarys.demo` / `password`).
 
@@ -114,21 +118,31 @@ npm --prefix apps/web run start
 ```
 
 ### Vercel Deployment
+
+Deployment is automated via GitHub Actions (`.github/workflows/deploy.yml`): pull requests get a Vercel preview (with a PR comment linking the URL) and pushes to `main` get a production deployment. This replaces the manual CLI steps below.
+
+Required repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. The Vercel root directory is `apps/web` (set in the root `vercel.json`).
+
+The web app also needs these environment variables set in the Vercel project dashboard (production and preview environments):
+
+- `DATABASE_URL` (pooled Neon connection string)
+- `DATABASE_URL_UNPOOLED` (direct Neon connection string, used by migrations)
+- `SESSION_SECRET` (session cookie signing secret)
+- `SETUP_SECRET` + `SETUP_ENABLED=true` only for the one-time bootstrap (remove `SETUP_ENABLED` after the database is initialized)
+
+To deploy manually with the Vercel CLI:
 ```bash
-# Install Vercel CLI
 npm i -g vercel
-
-# Deploy
-vercel
-vercel --prod
-
-# Set DATABASE_URL and SESSION_SECRET in the Vercel project env
+vercel              # preview
+vercel --prod       # production
 ```
 
 ### Neon Database in Production
 ```bash
 # Create a Neon project at neon.tech
 # Set DATABASE_URL (pooled) and DATABASE_URL_UNPOOLED (direct) in your host's env
-# Run migrations from CI or a runner
+# Run migrations from CI (db-migrate job on main) or a runner
 npm run db:migrate
 ```
+
+CI runs `db:migrate`/`db:seed` against a dedicated preview Neon branch on pushes to `main` using the `NEON_DB_URL_POOLED`/`NEON_DB_URL_UNPOOLED` secrets. Point CI at a branch database (not production) and apply migrations in a controlled order (see backend `runMigrations`, which is idempotent and tracks applied files in `_decimal_migrations`).
