@@ -60,14 +60,16 @@ export async function GET(req: NextRequest) {
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
     // Get total count
-    const countResult = await db`
-      SELECT COUNT(*) as count FROM students s ${db.unsafe(whereClause)}
-    `;
+    const countResult = await db.query(
+      `SELECT COUNT(*)::int as count FROM students s ${whereClause}`,
+      values,
+    );
     const total = countResult[0]?.count || 0;
 
-    // Get students
-    const students = await db`
-      SELECT 
+    // Get students (bind limit/offset as $N after the WHERE values)
+    const listParams = [...values, limit, offset];
+    const students = await db.query(
+      `SELECT 
         s.id,
         s.admission_number as "admissionNumber",
         s.first_name as "firstName",
@@ -87,8 +89,10 @@ export async function GET(req: NextRequest) {
       FROM students s
       ${whereClause}
       ORDER BY s.admission_number
-      LIMIT ${limit} OFFSET ${offset}
-    `;
+      LIMIT $${values.length + 1} OFFSET $${values.length + 2}
+    `,
+      listParams,
+    );
 
     return NextResponse.json({
       students: students.map((s: any) => ({

@@ -55,14 +55,15 @@ export async function GET(req: NextRequest) {
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
     // Get total count
-    const countResult = await db`
-      SELECT COUNT(*) as count FROM staff s ${db.unsafe(whereClause)}
-    `;
+    const countResult = await db.query(
+      `SELECT COUNT(*)::int as count FROM staff s ${whereClause}`,
+      values,
+    );
     const total = countResult[0]?.count || 0;
 
-    // Get staff members
-    const staff = await db`
-      SELECT 
+    // Get staff members (bind limit/offset after the WHERE values)
+    const staff = await db.query(
+      `SELECT 
         s.id,
         s.first_name as "firstName",
         s.last_name as "lastName",
@@ -80,8 +81,10 @@ export async function GET(req: NextRequest) {
       FROM staff s
       ${whereClause}
       ORDER BY s.last_name, s.first_name
-      LIMIT ${limit} OFFSET ${offset}
-    `;
+      LIMIT $${values.length + 1} OFFSET $${values.length + 2}
+    `,
+      [...values, limit, offset],
+    );
 
     // Get qualified subjects for each staff member
     const staffIds = staff.map((s: any) => s.id);
