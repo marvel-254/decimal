@@ -36,8 +36,10 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
           vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-          # apps/web is the Vercel root (see vercel.json at repo root).
-          working-directory: apps/web
+          # Build from repo root so the whole monorepo (including the shared
+          # @decimal/backend workspace) is uploaded; vercel.json points the
+          # build at apps/web.
+          working-directory: .
           # Production on main, preview otherwise.
           vercel-args: ${{ github.event_name == 'push' && '--prod' || '' }}
           github-comment: ${{ github.event_name == 'pull_request' }}
