@@ -20,7 +20,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tailwind-merge": "^2.6.0",
-    "@decimal/backend": "*"
+    "@decimal/backend": "file:../../backend"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
