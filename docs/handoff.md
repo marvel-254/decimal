@@ -17,7 +17,7 @@ Date: 2026-12-29 · Lane: `verify-handoff` (E2E test live system → fix bugs �
 | API E2E (write paths) | ✅ | Student create (201) + delete (200) verified. |
 | App pages | ✅ | dashboard, students, staff, attendance, academics, finance, timetable, reports, settings, admissions, communication, parent, teacher — all 200. |
 | Bugs found & fixed | ✅ | See "Bugs fixed this pass". |
-| Final deploy after these fixes | ⬜ | Not done by this lane; awaiting/owned by coordinator. |
+| Final deploy after these fixes | ⬜ | Not done by this lane; coordinator is handling the move to the NEW Neon project. Note: commit `fb4839f` (backend exports map for `@decimal/backend` subpaths) was pushed by another lane and is required for the Vercel build — verify it is in the deploy.
 
 ## Bugs found & fixed this pass
 
@@ -74,7 +74,7 @@ All fixes are committed in `f17f365` (unpushed to origin/main).
 
 ## Deploy checklist (next session / coordinator)
 
-- [ ] Push `f17f365` (and any other lane commits currently ahead of origin/main).
+- [ ] Confirm `fb4839f` (backend `exports` map for `@decimal/backend/db/migrate` etc.) is in the build — it was added by another lane after my first commit and is needed for `/api/db/setup` to resolve.
 - [ ] Ensure `SETUP_SECRET`/`SETUP_ENABLED` are NOT set in production Vercel env
       (route `/api/db/setup` is fail-closed; leave `SETUP_ENABLED` unset).
 - [ ] Final deploy to the **new** Neon project; verify `DATABASE_URL`/
