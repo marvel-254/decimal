@@ -5,13 +5,12 @@
 import { neon } from "@neondatabase/serverless";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyPassword } from "@/lib/password";
+import { createSessionToken, verifySessionToken } from "@/lib/session";
 
 const databaseUrl = process.env.DATABASE_URL;
 const db = neon(databaseUrl!);
 
 export const runtime = "nodejs";
-
-const SESSION_SECRET = process.env.SESSION_SECRET || "decimal-secret-key-change-in-production";
 
 export async function POST(req: NextRequest) {
   try {
@@ -68,7 +67,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Create session token
+    // Create signed session token
     const sessionPayload = {
       userId: user.id,
       email: user.email,
@@ -77,7 +76,7 @@ export async function POST(req: NextRequest) {
       organizationName: user.organization_name,
       exp: Date.now() + (rememberMe ? 30 * 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000),
     };
-    const sessionToken = Buffer.from(JSON.stringify(sessionPayload)).toString('base64url');
+    const sessionToken = createSessionToken(sessionPayload);
 
     // Create response with cookie
     const response = NextResponse.json({
@@ -114,31 +113,21 @@ export async function POST(req: NextRequest) {
  */
 export async function GET(req: NextRequest) {
   try {
-    const sessionCookie = req.cookies.get("decimal_session");
-    
-    if (!sessionCookie?.value) {
+    const sessionParams = verifySessionToken(req.cookies.get("decimal_session")?.value || "");
+
+    if (!sessionParams) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
 
-    try {
-      const sessionPayload = JSON.parse(Buffer.from(sessionCookie.value, 'base64url').toString());
-      
-      if (Date.now() > sessionPayload.exp) {
-        return NextResponse.json({ error: "Session expired" }, { status: 401 });
-      }
-
-      return NextResponse.json({
-        user: {
-          id: sessionPayload.userId,
-          email: sessionPayload.email,
-          role: sessionPayload.role,
-          organizationId: sessionPayload.organizationId,
-          organizationName: sessionPayload.organizationName,
-        },
-      });
-    } catch {
-      return NextResponse.json({ error: "Invalid session" }, { status: 401 });
-    }
+    return NextResponse.json({
+      user: {
+        id: sessionParams.userId,
+        email: sessionParams.email,
+        role: sessionParams.role,
+        organizationId: sessionParams.organizationId,
+        organizationName: sessionParams.organizationName,
+      },
+    });
   } catch (error) {
     console.error("Session check error:", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

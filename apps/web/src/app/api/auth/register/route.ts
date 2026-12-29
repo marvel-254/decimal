@@ -5,6 +5,7 @@
 import { neon } from "@neondatabase/serverless";
 import { NextRequest, NextResponse } from "next/server";
 import { hashPassword } from "@/lib/password";
+import { createSessionToken } from "@/lib/session";
 
 const databaseUrl = process.env.DATABASE_URL;
 const db = neon(databaseUrl!);
@@ -109,15 +110,16 @@ export async function POST(req: NextRequest) {
       )
     `;
 
-    // Create session
+    // Create signed session
     const sessionPayload = {
       userId: user.id,
       email: user.email,
       role: 'principal',
       organizationId: organization.id,
+      organizationName: organization.name,
       exp: Date.now() + 7 * 24 * 60 * 60 * 1000, // 7 days
     };
-    const sessionToken = Buffer.from(JSON.stringify(sessionPayload)).toString('base64url');
+    const sessionToken = createSessionToken(sessionPayload);
 
     const response = NextResponse.json({
       organization: {

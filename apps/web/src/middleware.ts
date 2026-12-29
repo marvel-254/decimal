@@ -3,6 +3,7 @@
  * Protects routes and injects user context
  */
 import { NextRequest, NextResponse } from "next/server";
+import { verifySessionToken } from "@/lib/session";
 
 // Routes that don't require authentication
 const publicRoutes = [
@@ -48,21 +49,12 @@ export async function middleware(req: NextRequest) {
   }
 
   try {
-    // Parse session
-    const sessionPayload = JSON.parse(
-      Buffer.from(sessionCookie.value, "base64url").toString()
-    ) as {
-      userId: string;
-      email: string;
-      role: string;
-      organizationId: string;
-      exp: number;
-    };
+    // Parse and verify (HMAC + expiry) the session cookie
+    const sessionPayload = verifySessionToken(sessionCookie.value);
 
-    // Check expiration
-    if (Date.now() > sessionPayload.exp) {
+    if (!sessionPayload) {
       if (isApiRoute) {
-        return NextResponse.json({ error: "Session expired" }, { status: 401 });
+        return NextResponse.json({ error: "Session expired or invalid" }, { status: 401 });
       }
       const url = new URL("/login", req.url);
       url.searchParams.set("next", pathname);

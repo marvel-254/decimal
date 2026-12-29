@@ -13,16 +13,16 @@ Passwords are hashed with `bcryptjs` (`verifyPassword`/`hashPassword` in `apps/w
 
 ### Session
 - On successful login, the server sets an `httpOnly` cookie named `decimal_session`.
-- The cookie value is a base64url-encoded JSON payload: `userId`, `email`, `role`, `organizationId`, `organizationName`, `exp` (expiry, 7 days, or 30 days with remember-me).
-- Sessions are **not** signed with a JWT library; the payload is validated by decoding and checking `exp`. `SESSION_SECRET` is defined in `.env.example` but the current cookie payload is not HMAC-signed — treat session signing as a security follow-up.
-- Logout (`DELETE /api/auth/login`) clears the cookie.
+- The cookie value is an **HMAC-SHA256 signed** token: `<base64url(payload)>.<base64url(hmac)>`, where the payload carries `userId`, `email`, `role`, `organizationId`, `organizationName`, and `exp` (expiry, 7 days, or 30 days with remember-me).
+- Sessions are signed with `SESSION_SECRET` (HMAC-SHA256) and verified with `crypto.timingSafeEqual`. A tampered payload or forged token is rejected. See `apps/web/src/lib/session.ts` (`createSessionToken`/`verifySessionToken`).
+- Logout (`POST /api/auth/logout` or `DELETE /api/auth/login`) clears the cookie.
 
 ### Flow
 1. User submits email/password on login/register.
 2. Server validates input and looks up the user and an active membership in an organization.
-3. Password is verified against the hash (legacy seeded users fall back to a dev password `password`).
-4. A session payload is created and set as the `decimal_session` cookie.
-5. The client (`/api/auth/me`) and page middleware read/validate the cookie on subsequent requests.
+3. Password is verified against the scrypt hash (`apps/web/src/lib/password.ts`).
+4. A signed session payload is created (`createSessionToken`) and set as the `decimal_session` cookie.
+5. The client (`/api/auth/me`), login GET, and page middleware all verify the same signed token (HMAC + expiry) on subsequent requests.
 
 ### Configuration
 ```env
