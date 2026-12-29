@@ -5,10 +5,20 @@
   "description": "Decimal Neon Postgres backend — schema, migrations, and shared services",
   "type": "module",
   "main": "db/timetable.ts",
+  "exports": {
+    "./db/client": "./db/client.ts",
+    "./db/migrate": "./db/migrate.ts",
+    "./db/seed": "./db/seed.ts",
+    "./db/timetable": "./db/timetable.ts",
+    "./db/finance": "./db/finance.ts",
+    "./lib/mpesa": "./lib/mpesa.ts",
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "db:migrate": "tsx db/migrate.ts",
     "db:seed": "tsx db/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --import tsx test/*.test.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "1.2.2",
