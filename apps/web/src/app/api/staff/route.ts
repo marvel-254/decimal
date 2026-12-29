@@ -11,6 +11,7 @@ const databaseUrl = process.env.DATABASE_URL;
 const db = neon(databaseUrl!);
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 function orgIdFrom(req: NextRequest): string {
   const session = getSession(req);
@@ -88,7 +89,7 @@ export async function GET(req: NextRequest) {
 
     // Get qualified subjects for each staff member
     const staffIds = staff.map((s: any) => s.id);
-    let qualifiedSubjects: any = {};
+    const qualifiedSubjects: any = {};
 
     if (staffIds.length > 0) {
       const subjectResults = await db`

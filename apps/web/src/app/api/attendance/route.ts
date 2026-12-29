@@ -14,6 +14,7 @@ import {
 import { getSession, DEMO_ORG_ID } from "@/lib/session";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 function orgIdFrom(req: NextRequest): string {
   return getSession(req)?.organizationId || DEMO_ORG_ID;

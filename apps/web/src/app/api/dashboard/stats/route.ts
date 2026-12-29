@@ -10,6 +10,7 @@ const databaseUrl = process.env.DATABASE_URL;
 const db = neon(databaseUrl!);
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {

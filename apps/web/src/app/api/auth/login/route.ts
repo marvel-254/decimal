@@ -12,6 +12,7 @@ const databaseUrl = process.env.DATABASE_URL;
 const db = neon(databaseUrl!);
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   // Rate limit brute-force / credential-stuffing attempts by IP + endpoint.

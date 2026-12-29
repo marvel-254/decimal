@@ -11,6 +11,7 @@ const databaseUrl = process.env.DATABASE_URL;
 const db = neon(databaseUrl!);
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 function orgIdFrom(req: NextRequest): string {
   const session = getSession(req);

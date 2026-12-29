@@ -10,6 +10,7 @@ import {
 } from "@/lib/timetable";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
