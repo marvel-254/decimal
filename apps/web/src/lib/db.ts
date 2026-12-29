@@ -4,20 +4,34 @@
  */
 import { neon } from "@neondatabase/serverless";
 
-const databaseUrl = process.env.DATABASE_URL;
+/** Lazily-created pooled HTTP client. Resolved on first query so that builds
+ *  (which collect page data without a DB connection) do not throw at import
+ *  time when DATABASE_URL is absent. Runtime requests still need the env var. */
+let client: ReturnType<typeof neon> | null = null;
 
-if (!databaseUrl) {
-  throw new Error("DATABASE_URL environment variable is not set");
+function getDb(): ReturnType<typeof neon> {
+  if (client) return client;
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) {
+    throw new Error("DATABASE_URL environment variable is not set");
+  }
+  client = neon(databaseUrl);
+  return client;
 }
 
-// Create pooled HTTP SQL client for serverless environments
-export const db = neon(databaseUrl);
-
-/** Typed tagged-template helper: returns rows cast to T. */
 export async function query<T>(strings: TemplateStringsArray, ...values: unknown[]): Promise<T[]> {
-  const rows = (await (db as any)(strings, ...values)) as T[];
+  const rows = (await (getDb() as any)(strings, ...values)) as T[];
   return rows;
 }
+
+/**
+ * Lazily-invoked tagged-template client, for modules that write
+ * `db\`SELECT ${x}\`` directly. Resolves the connection on first invocation.
+ */
+export const db: ReturnType<typeof neon> = (() => {
+  return ((strings: TemplateStringsArray, ...values: unknown[]) =>
+    (getDb() as any)(strings, ...values)) as any as ReturnType<typeof neon>;
+})();
 
 // UUID validation regex
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
