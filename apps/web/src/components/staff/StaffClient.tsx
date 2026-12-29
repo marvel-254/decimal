@@ -73,22 +73,6 @@ export function StaffClient() {
     };
   }, []);
 
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        <Card><p className="p-6 text-sm text-muted">Loading staff…</p></Card>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="space-y-6">
-        <Card><p className="p-6 text-sm text-danger">{error}</p></Card>
-      </div>
-    );
-  }
-
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return data.filter((member) => {
@@ -104,7 +88,23 @@ export function StaffClient() {
         (role === "Finance" && member.role.includes("Finance"));
       return matchesQuery && matchesRole;
     });
-  }, [query, role]);
+  }, [query, role, data]);
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-muted">Loading staff…</p></Card>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <Card><p className="p-6 text-sm text-danger">{error}</p></Card>
+      </div>
+    );
+  }
 
   const teaching = data.filter((m) => m.lessonsPerWeek > 0);
   const totalLessons = teaching.reduce((sum, m) => sum + m.lessonsPerWeek, 0);

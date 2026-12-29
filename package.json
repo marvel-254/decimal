@@ -18,6 +18,12 @@
     "postinstall": "turbo run postinstall --filter=@decimal/... 2>/dev/null || true"
   },
   "devDependencies": {
-    "turbo": "^2.3.0"
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "^58.0.4",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.26",
+    "turbo": "^2.3.0",
+    "typescript-eslint": "^8.79.0"
   }
 }
