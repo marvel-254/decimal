@@ -5,6 +5,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifySessionToken } from "@/lib/session";
 
+export const runtime = "nodejs";
+
 // Routes that don't require authentication
 const publicRoutes = [
   "/login",
