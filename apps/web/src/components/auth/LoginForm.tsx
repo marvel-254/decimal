@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
-import { Loader2, AlertCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 interface LoginFormProps {
   defaultEmail?: string;
@@ -46,8 +46,8 @@ export function LoginForm({ defaultEmail = "", onSuccess }: LoginFormProps) {
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="flex items-center gap-2 rounded-md bg-red-50 p-3 text-sm text-red-700">
-              <AlertCircle className="h-4 w-4" />
+            <div className="flex items-center gap-2 rounded-md border border-line bg-pastel-red p-3 text-sm text-pastel-text-red">
+              <span className="h-4 w-4 rounded-full border border-line bg-pastel-red" aria-hidden />
               {error}
             </div>
           )}
