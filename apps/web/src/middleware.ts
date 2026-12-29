@@ -20,7 +20,7 @@ const publicRoutes = [
 const roleRoutes: Record<string, string[]> = {
   super_admin: ["/super-admin"],
   principal: ["/dashboard", "/staff", "/students", "/academics", "/finance", "/attendance", "/reports", "/settings", "/timetable"],
-  teacher: ["/teacher", "/student"],
+  teacher: ["/teacher"],
   parent: ["/parent"],
   timetable_manager: ["/timetable"],
   finance: ["/finance"],

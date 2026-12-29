@@ -81,11 +81,10 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
 
     const updates: string[] = [];
     const values: any[] = [];
-    let paramCount = 1;
 
     for (const [key, value] of Object.entries(body)) {
       if (key in allowedFields) {
-        updates.push(`${allowedFields[key]} = $${paramCount++}`);
+        updates.push(`${allowedFields[key]} = $${updates.length + 1}`);
         values.push(value);
       }
     }
@@ -108,25 +107,43 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: "No fields to update" }, { status: 400 });
     }
 
-    values.push(id);
+    // Dynamic SET clause: must use db.query(text, params) — the neon
+    // tagged-template form binds the SET fragment as a single value instead
+    // of SQL text. Guard against an empty SET when only subjects changed.
+    let result: any;
+    if (updates.length > 0) {
+      values.push(id);
+      result = await db.query(
+        `UPDATE staff 
+        SET ${updates.join(", ")}
+        WHERE id = $${updates.length + 1}
+        RETURNING id, first_name as "firstName", last_name as "lastName", email, phone, role, status, gender, hire_date as "hireDate", salary, id_number as "idNumber", next_of_kin as "nextOfKin", next_of_kin_phone as "nextOfKinPhone", created_at as "createdAt"`,
+        values,
+      );
+    } else {
+      const existing = await db`
+        SELECT id, first_name as "firstName", last_name as "lastName", email, phone, role, status, gender, hire_date as "hireDate", salary, id_number as "idNumber", next_of_kin as "nextOfKin", next_of_kin_phone as "nextOfKinPhone", created_at as "createdAt"
+        FROM staff WHERE id = ${id}
+      `;
+      if (existing.length === 0) {
+        return NextResponse.json({ error: "Staff member not found" }, { status: 404 });
+      }
+      result = existing[0] as any[];
+    }
 
-    const result = await db`
-      UPDATE staff 
-      SET ${updates.map((u) => `${u}`).join(", ")}
-      WHERE id = $${paramCount}
-      RETURNING id, first_name as "firstName", last_name as "lastName", email, phone, role, status, gender, hire_date as "hireDate", salary, id_number as "idNumber", next_of_kin as "nextOfKin", next_of_kin_phone as "nextOfKinPhone", created_at as "createdAt"
-    `;
-
-    if (result.length === 0) {
+    // result is an array row from UPDATE ... RETURNING, or a single object.
+    if (!result || (Array.isArray(result) ? result.length === 0 : false)) {
       return NextResponse.json({ error: "Staff member not found" }, { status: 404 });
     }
+
+    const row = Array.isArray(result) ? result[0] : result;
 
     const subjects = await db`
       SELECT subject_name FROM staff_subjects WHERE staff_id = ${id}
     `;
 
     return NextResponse.json({
-      ...result[0],
+      ...row,
       qualifiedSubjects: subjects.map((s: any) => s.subject_name),
     });
   } catch (error) {

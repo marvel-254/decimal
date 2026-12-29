@@ -46,11 +46,12 @@ export async function GET(req: NextRequest) {
       `,
 
       // Timetable stats
+      // Note: timetable_status enum is ('SOLVED','TIMEOUT','UNSOLVABLE'); there
+      // is no 'draft'/'published' state, so filter ONLY on existence. Naive
+      // string comparisons against the enum throw 22P02 and are removed here.
       db`
         SELECT 
-          COUNT(*) as "totalTimetables",
-          COUNT(*) FILTER (WHERE status = 'draft') as "draftTimetables",
-          COUNT(*) FILTER (WHERE status = 'published') as "publishedTimetables"
+          COUNT(*) as "totalTimetables"
         FROM fet_timetables
         WHERE organization_id = ${organizationId}
       `,
@@ -117,8 +118,8 @@ export async function GET(req: NextRequest) {
       },
       timetables: {
         total: Number(timetables.totalTimetables || 0),
-        draft: Number(timetables.draftTimetables || 0),
-        published: Number(timetables.publishedTimetables || 0),
+        draft: 0, // timetable_status enum has no 'draft' state
+        published: 0, // timetable_status enum has no 'published' state
       },
       attendance: {
         totalRecords: Number(attendance.totalRecords || 0),

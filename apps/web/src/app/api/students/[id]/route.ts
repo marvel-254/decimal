@@ -78,11 +78,10 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
 
     const updates: string[] = [];
     const values: any[] = [];
-    let paramCount = 1;
 
     for (const [key, value] of Object.entries(body)) {
       if (key in allowedFields) {
-        updates.push(`${allowedFields[key]} = $${paramCount++}`);
+        updates.push(`${allowedFields[key]} = $${updates.length + 1}`);
         values.push(value);
       }
     }
@@ -93,16 +92,20 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
 
     values.push(id);
 
-    const result = await db`
-      UPDATE students 
-      SET ${updates.map((u, i) => `${u}`).join(", ")}
-      WHERE id = $${paramCount}
+    // Dynamic SET clause: must use db.query(text, params) — the neon
+    // tagged-template form would bind the SET fragment as a single value
+    // instead of SQL text.
+    const result = await db.query(
+      `UPDATE students 
+      SET ${updates.join(", ")}
+      WHERE id = $${updates.length + 1}
       RETURNING id, admission_number as "admissionNumber", first_name as "firstName",
                 last_name as "lastName", grade, stream, status, gender,
                 guardian_name as "guardian", guardian_phone as "guardianPhone",
                 fee_balance as "feeBalance", pathway, attendance_percent as "attendance",
-                created_at as "createdAt", updated_at as "updatedAt"
-    `;
+                created_at as "createdAt", updated_at as "updatedAt"`,
+      values,
+    );
 
     if (result.length === 0) {
       return NextResponse.json({ error: "Student not found" }, { status: 404 });
