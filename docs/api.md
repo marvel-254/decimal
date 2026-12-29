@@ -38,11 +38,13 @@ This route is fail-closed: it returns `404` unless `SETUP_ENABLED=true`, `401` w
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
 | GET | `/api/students` | List students (filters: `search`, `grade`, `status`, `pathway`, `page`, `limit`) | Required |
-| POST | `/api/students` | Create a student | Required |
+| POST | `/api/students` | Create a student. Body: `admissionNumber`, `firstName`, `lastName`, `grade` required; optional `stream`, `status`, `gender`, `guardianName`, `guardianPhone`, `feeBalance`, `pathway`, `attendancePercent`, `upi`, `lan`. Returns `201` with the student. | Required |
 | GET | `/api/students/:id` | Get a student by ID | Required |
-| PATCH | `/api/students/:id` | Update a student | Required |
+| PATCH | `/api/students/:id` | Update a student. Same field names as POST; only supplied fields are updated. | Required |
 | DELETE | `/api/students/:id` | Delete a student | Required |
-| GET | `/api/students/stats` | Student statistics | Required |
+| GET | `/api/students/stats` | Student statistics (`totalActive`, `totalInactive`, `totalAlumni`, `avgAttendance`, `outstandingFees`) | Required |
+
+`/students/new` and `/students/[id]/edit` are UI routes backed by these endpoints.
 
 ### Staff
 | Method | Endpoint | Description |
@@ -57,8 +59,10 @@ This route is fail-closed: it returns `404` unless `SETUP_ENABLED=true`, `401` w
 ### Attendance
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/attendance` | List attendance records + stats + class register (filter: `date`, `mark_type`) |
-| POST | `/api/attendance` | Save an attendance batch |
+| GET | `/api/attendance` | List attendance records + stats + class register (filter: `date=YYYY-MM-DD`, `mark_type=MORNING/LESSON/EVENING`). Each record includes `id`, `studentId`, `admissionNumber`, `studentName`, `grade`, `class_name`, `date`, `status`, `mark_type`, `attendance_percentage`, `notes`. | Required |
+| POST | `/api/attendance` | Save a batch. Body: `{ "date", "entries": [{ "studentId", "status" (PRESENT/ABSENT/LATE/EXCUSED), "markType" }] }`. Idempotent per (org, student, date, mark_type). Returns `{ ok, saved }`. | Required |
+
+Both `date` and `mark_type` are optional on GET; omit them to read all records.
 
 ### Academics
 | Method | Endpoint | Description |

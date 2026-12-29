@@ -6,10 +6,11 @@ This document outlines the core features of the Decimal project, a Kenyan Compet
 ## Core Features (10 Modules)
 
 ### 1. Student Information & NEMIS Compliance
-- Learner profiles with statutory identifiers (UPI, LAN) — schema present (`students`); full NEMIS export not implemented
-- Lifecycle management (admission to graduation)
-- NEMIS compliance reporting
-- Dual-curriculum support (8-4-4 and CBE)
+- Learner profiles with statutory identifiers (UPI, LAN) — schema present (`students`)
+- Enrolment flow: `/students/new` (create) and `/students/[id]/edit` (update + delete)
+- CSV import (register) and CSV export for NEMIS reporting (list page toolbar)
+- Lifecycle management (admission to graduation) via status field
+- Dual-curriculum support (8-4-4 and CBE) via pathway field
 
 ### 2. CBE Curriculum & Pathway Setup
 - 2-6-3-3-3 curriculum structure
@@ -33,9 +34,12 @@ This document outlines the core features of the Decimal project, a Kenyan Compet
 - Generated schedules persist as JSON snapshots (`fet_timetables.schedule`, migration 004) for render/export
 
 ### 5. Attendance & Campus Security
-- Daily attendance registers
+- Daily attendance registers with date and mark-type (MORNING/LESSON/EVENING) selection, seeded from active learners and overlaid with existing records
+- Per-student mark cycle (present/late/absent/excused) saved as batches via `POST /api/attendance`
+- Live class register rollup, stats and absence follow-up list
+- CSV export of the current register; guardian notification (client-side)
 - Gate biometric integration
-- SMS/Wh alerts for absences
+- SMS/WhatsApp alerts for absences
 - Campus security monitoring
 - Visitor management system
 
