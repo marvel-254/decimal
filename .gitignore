@@ -11,3 +11,4 @@ node_modules/
 # Next.js build artifacts
 apps/web/.next/
 *.tsbuildinfo
+.env*

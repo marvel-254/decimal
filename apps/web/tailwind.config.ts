@@ -6,37 +6,35 @@ const config: Config = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: "#1d4ed8",
-          dark: "#1e3a8a",
-          soft: "#eef4ff",
-          tint: "#dbe7ff",
+          DEFAULT: "#111111",
+          dark: "#333333",
+          soft: "#f7f6f3",
         },
-        secondary: {
-          DEFAULT: "#65a30d",
-          soft: "#f0f8e4",
+        ink: "#111111",
+        charcoal: "#2F3437",
+        muted: "#787774",
+        surface: "#f7f6f3",
+        line: "#EAEAEA",
+        paper: "#ffffff",
+        pastel: {
+          blue: "#E1F3FE",
+          green: "#EDF3EC",
+          red: "#FDEBEC",
+          yellow: "#FBF3DB",
         },
-        accent: {
-          DEFAULT: "#f97316",
-          dark: "#c2410c",
-          soft: "#fff3ea",
+        pastelText: {
+          blue: "#1F6C9F",
+          green: "#346538",
+          red: "#9F2F2D",
+          yellow: "#956400",
         },
-        ink: "#0f172a",
-        charcoal: "#1e293b",
-        muted: "#64748b",
-        surface: "#f5f7fb",
-        line: "#e2e8f0",
       },
       fontFamily: {
-        sans: [
-          "Inter",
-          "system-ui",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "Segoe UI",
-          "Roboto",
-          "Helvetica",
-          "Arial",
-          "sans-serif",
+        sans: ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+        serif: [
+          '"Times New Roman"',
+          "Times",
+          "serif",
         ],
       },
       fontSize: {

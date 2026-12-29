@@ -8,17 +8,15 @@ import { Button } from "@/components/ui/Button";
 
 const links = [
   { label: "Platform", href: "#platform" },
-  { label: "Timetable", href: "#timetable" },
-  { label: "Offline", href: "#offline" },
-  { label: "For schools", href: "#roles" },
+  { label: "Roles", href: "#roles" },
 ];
 
 export function LandingHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-line bg-white">
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2.5" aria-label="Decimal home">
           <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-md border border-line bg-white">
             <Image src="/logo-mark.png" alt="" width={30} height={34} className="h-[30px] w-auto" priority />
@@ -42,7 +40,7 @@ export function LandingHeader() {
           <Button href="/login" variant="ghost" size="sm">
             Sign in
           </Button>
-          <Button href="/register" variant="accent" size="sm">
+          <Button href="/register" variant="dark" size="sm">
             Register your school
           </Button>
         </div>
@@ -76,7 +74,7 @@ export function LandingHeader() {
             <Button href="/login" variant="secondary" size="sm">
               Sign in
             </Button>
-            <Button href="/register" variant="accent" size="sm">
+            <Button href="/register" variant="dark" size="sm">
               Register school
             </Button>
           </div>
