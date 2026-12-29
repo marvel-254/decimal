@@ -26,10 +26,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    checkExistingSession();
-  }, []);
-
   const checkExistingSession = async () => {
     try {
       const session = await SecureStore.getItemAsync('userSession');
@@ -42,6 +38,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    // Async session restore: state is set only after the await below.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    checkExistingSession();
+  }, []);
 
   const signIn = async (pin: string): Promise<boolean> => {
     try {

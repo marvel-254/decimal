@@ -100,16 +100,17 @@ interface FetTimetableRow extends Row {
   constraints_satisfied: number;
   constraints_violated: number;
   generation_time_ms: number;
+  schedule?: unknown;
   created_at: string | Date;
 }
 
 /**
  * Generate a timetable for an organization using the shared FET bridge and
- * persist the result in Neon Postgres.
+ * persist the result (including the JSON schedule snapshot) in Neon Postgres.
  */
 export async function generateTimetableForOrganization(
   input: GenerateTimetableInput,
-): Promise<FetTimetableResult> {
+): Promise<FetTimetableResult & { schedule: unknown }> {
   const { organizationId } = input;
   const sql = getSql();
 
@@ -233,7 +234,8 @@ export async function generateTimetableForOrganization(
       activities_scheduled,
       constraints_satisfied,
       constraints_violated,
-      generation_time_ms
+      generation_time_ms,
+      schedule
     ) VALUES (
       ${organizationId}::uuid,
       ${result.timetableId},
@@ -241,11 +243,12 @@ export async function generateTimetableForOrganization(
       ${result.activitiesScheduled.length},
       ${result.constraintsSatisfied},
       ${result.constraintsViolated},
-      ${result.generationTimeMs}
+      ${result.generationTimeMs},
+      ${JSON.stringify(result.details ?? [])}::jsonb
     )
   `;
 
-  return result;
+  return { ...result, schedule: result.details ?? [] };
 }
 
 export async function listTimetablesForOrganization(
@@ -272,4 +275,38 @@ export async function listTimetablesForOrganization(
     generationTimeMs: row.generation_time_ms,
     createdAt: new Date(row.created_at).getTime(),
   }));
+}
+
+/**
+ * Fetch a single generated timetable including its JSON schedule snapshot.
+ */
+export async function getTimetableForOrganization(
+  organizationId: string,
+  timetableId: string,
+): Promise<TimetableRecord & { schedule: unknown } | null> {
+  const sql = getSql();
+  const rows = (await sql`
+    SELECT id, organization_id, timetable_id, status, activities_scheduled,
+           constraints_satisfied, constraints_violated, generation_time_ms,
+           schedule, created_at
+    FROM fet_timetables
+    WHERE organization_id = ${organizationId}::uuid
+      AND timetable_id = ${timetableId}
+    LIMIT 1
+  `) as FetTimetableRow[];
+
+  if (rows.length === 0) return null;
+  const row = rows[0];
+  return {
+    id: row.id,
+    organizationId: row.organization_id,
+    timetableId: row.timetable_id,
+    status: row.status,
+    activitiesScheduled: row.activities_scheduled,
+    constraintsSatisfied: row.constraints_satisfied,
+    constraintsViolated: row.constraints_violated,
+    generationTimeMs: row.generation_time_ms,
+    createdAt: new Date(row.created_at).getTime(),
+    schedule: row.schedule ?? [],
+  };
 }

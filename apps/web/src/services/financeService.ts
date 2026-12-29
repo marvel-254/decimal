@@ -11,6 +11,75 @@ export interface Transaction {
   reference: string;
 }
 
+export interface FeeStructure {
+  id: string;
+  name: string;
+  grade: string;
+  term: string;
+  amount: number;
+  currency: string;
+  active: boolean;
+}
+
+/**
+ * List fee structures for an org from the shared service.
+ */
+export async function getFeeStructures(orgId: string): Promise<FeeStructure[]> {
+  const rows = await query<any>`
+    SELECT id, name, grade, term, amount::text AS amount, currency, active
+    FROM fee_structures
+    WHERE organization_id = ${orgId}
+      AND active = true
+    ORDER BY grade, term, name
+  `;
+  return rows.map((r) => ({
+    id: r.id,
+    name: r.name,
+    grade: r.grade,
+    term: r.term,
+    amount: Number(r.amount) || 0,
+    currency: r.currency ?? "KES",
+    active: r.active,
+  }));
+}
+
+export interface Invoice {
+  id: string;
+  studentId: string;
+  studentName: string | null;
+  grade: string | null;
+  term: string | null;
+  amount: number;
+  status: string;
+  reference: string | null;
+  dueDate: string | null;
+}
+
+/**
+ * List invoices for an org (with optional student/status filter).
+ */
+export async function getInvoices(orgId: string, status?: string): Promise<Invoice[]> {
+  const rows = await query<any>`
+    SELECT id, student_id, student_name, grade, term, amount::text AS amount,
+           status, reference, due_date
+    FROM invoices
+    WHERE organization_id = ${orgId}
+    ${status && status !== "All" ? db.unsafe(`AND status = ${status}`) : db.unsafe("")}
+    ORDER BY created_at DESC
+    LIMIT 300
+  `;
+  return rows.map((r) => ({
+    id: r.id,
+    studentId: r.student_id,
+    studentName: r.student_name ?? null,
+    grade: r.grade ?? null,
+    term: r.term ?? null,
+    amount: Number(r.amount) || 0,
+    status: r.status,
+    reference: r.reference ?? null,
+    dueDate: r.due_date ?? null,
+  }));
+}
 export async function getTransactions(
   orgId: string,
   status?: string,

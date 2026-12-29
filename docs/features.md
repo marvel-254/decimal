@@ -27,9 +27,10 @@ This document outlines the core features of the Decimal project, a Kenyan Compet
 ### 4. Teaching, Lesson Planning & Timetabling
 - Schemes of work creation
 - Daily lesson plans
-- Constraint-based timetabling (FET integration) — `/api/timetable/generate` exists; the FET engine bridge is still a placeholder
+- Constraint-based timetabling (FET integration) — `/api/timetable/generate` uses a real deterministic solver + `.fet` XML import/export (`backend/lib/fet-xml.ts`, `backend/lib/fet-solver.ts`); a `fet` CLI (`backend/bin/fet.ts`) can solve/validate/export `.fet` files
 - Senior School pathway scheduling
 - Resource allocation optimization
+- Generated schedules persist as JSON snapshots (`fet_timetables.schedule`, migration 004) for render/export
 
 ### 5. Attendance & Campus Security
 - Daily attendance registers
@@ -39,11 +40,11 @@ This document outlines the core features of the Decimal project, a Kenyan Compet
 - Visitor management system
 
 ### 6. Finance & M-Pesa Fee Management
-- Flexible fee structures
-- M-Pesa Daraja API integration — NOT implemented (`/api/finance` is a read-only stub)
-- Payment tracking and reconciliation
+- Flexible fee structures (`fee_structures`, migration 005)
+- M-Pesa Daraja API integration — STK push (`/api/finance/stkpush`), callback webhook (`/api/finance/callback`), simulated mode when credentials absent
+- Payment tracking and reconciliation (`payment_transactions`, `payment_webhook_events`)
 - School accounting reports
-- M-Pesa STK push notifications
+- Per-student invoices (`invoices`, migration 005)
 
 ### 7. Human Resource & Statutory Payroll
 - TSC records management

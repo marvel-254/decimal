@@ -26,12 +26,18 @@ jobs:
           - name: Web typecheck
             workdir: apps/web
             run: npm run typecheck
+          - name: Web lint
+            workdir: apps/web
+            run: npm run lint
           - name: Backend typecheck
             workdir: backend
             run: npm run typecheck
           - name: Mobile typecheck
             workdir: apps/mobile
             run: npm run typecheck
+          - name: Mobile lint
+            workdir: apps/mobile
+            run: npm run lint
     defaults:
       run:
         working-directory: .

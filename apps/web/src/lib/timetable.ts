@@ -7,6 +7,7 @@
 export {
   generateTimetableForOrganization,
   listTimetablesForOrganization,
+  getTimetableForOrganization,
   isValidOrganizationId,
   OrganizationNotFoundError,
   type GenerateTimetableInput,

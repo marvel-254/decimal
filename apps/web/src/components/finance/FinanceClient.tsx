@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import {
   ArrowUpRight,
   Banknote,
@@ -64,6 +64,19 @@ export function FinanceClient() {
     };
   }, []);
 
+  // Re-fetch transactions after a successful STK push.
+  const refreshTransactions = useCallback(async () => {
+    try {
+      const res = await fetch("/api/finance");
+      if (!res.ok) return;
+      const json = await res.json();
+      if (Array.isArray(json.transactions)) setData(json.transactions);
+      if (json.stats) setStats(json.stats);
+    } catch {
+      // keep existing data on refresh failure
+    }
+  }, []);
+
   const [amount, setAmount] = useState("25000");
   const [phone, setPhone] = useState("+254 712 345 678");
   const [description, setDescription] = useState("Term 1 tuition — Jane Wanjiku");
@@ -76,7 +89,7 @@ export function FinanceClient() {
     [filter, data],
   );
 
-  function sendStkPush(e: React.FormEvent) {
+  async function sendStkPush(e: React.FormEvent) {
     e.preventDefault();
     setStkError("");
     const numeric = Number(amount.replace(/[^0-9]/g, ""));
@@ -90,10 +103,31 @@ export function FinanceClient() {
     }
     setSending(true);
     setStkSent(false);
-    window.setTimeout(() => {
-      setSending(false);
+    try {
+      const res = await fetch("/api/finance/stkpush", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentId: "00000000-0000-4000-8000-000000000801", // demo Brian Otieno
+          studentName: "Brian Otieno",
+          amount: numeric,
+          description,
+          phone: phone.replace(/[^0-9]/g, "").replace(/^0/, "254"),
+        }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || `Request failed: ${res.status}`);
+      }
+      await res.json();
       setStkSent(true);
-    }, 900);
+      // Refresh transactions so the new pending invoice appears.
+      refreshTransactions();
+    } catch (err) {
+      setStkError(err instanceof Error ? err.message : "Failed to send STK push");
+    } finally {
+      setSending(false);
+    }
   }
 
   if (loading) {

@@ -3,7 +3,7 @@
  * GET : List payment transactions + fee stats
  */
 import { NextRequest, NextResponse } from "next/server";
-import { getTransactions, getFeeStats } from "@/services/financeService";
+import { getTransactions, getFeeStats, getFeeStructures, getInvoices } from "@/services/financeService";
 import { getSession, DEMO_ORG_ID } from "@/lib/session";
 
 export const runtime = "nodejs";
@@ -16,11 +16,18 @@ export async function GET(req: NextRequest) {
   try {
     const organizationId = orgIdFrom(req);
     const status = req.nextUrl.searchParams.get("status") || "All";
-    const [transactions, stats] = await Promise.all([
+    const [transactions, stats, feeStructures, invoices] = await Promise.all([
       getTransactions(organizationId, status),
       getFeeStats(organizationId),
+      getFeeStructures(organizationId),
+      getInvoices(organizationId),
     ]);
-    return NextResponse.json({ ...transactions, stats });
+    return NextResponse.json({
+      ...transactions,
+      stats,
+      feeStructures,
+      invoices,
+    });
   } catch (error) {
     console.error("GET /api/finance failed:", error);
     return NextResponse.json({ error: "Failed to fetch finance data" }, { status: 500 });

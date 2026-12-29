@@ -78,7 +78,11 @@ This route is fail-closed: it returns `404` unless `SETUP_ENABLED=true`, `401` w
 ### Finance
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/finance` | Get finance data |
+| GET | `/api/finance` | Get finance data (transactions, stats, fee structures, invoices) |
+| GET | `/api/finance/fee-structures` | List fee structures |
+| POST | `/api/finance/fee-structures` | Create a fee structure |
+| POST | `/api/finance/stkpush` | Send an M-Pesa STK push; creates an invoice + pending transaction |
+| POST | `/api/finance/callback` | M-Pesa Daraja STK callback webhook (reconciles payment) |
 
 ### Dashboard
 | Method | Endpoint | Description |
@@ -88,8 +92,9 @@ This route is fail-closed: it returns `404` unless `SETUP_ENABLED=true`, `401` w
 ### Timetabling (FET bridge)
 | Method | Endpoint | Description | Notes |
 |--------|----------|-------------|-------|
-| POST | `/api/timetable/generate` | Generate a timetable | Accepts `organizationId`, `cbeMode`, `seniorSchoolPath`; returns 400 on missing/invalid UUID org, 404 for unknown org |
+| POST | `/api/timetable/generate` | Generate a timetable | Accepts `organizationId`, `cbeMode`, `seniorSchoolPath`; returns 400 on missing/invalid UUID org, 404 for unknown org; persists a JSON schedule snapshot (004) |
 | GET | `/api/timetable/list` | List generated timetables for an organization | `organizationId` query param |
+| GET | `/api/timetable/:timetableId` | Fetch one timetable with its schedule | Requires `?organizationId=` query param |
 
 ## Error Handling
 
@@ -131,7 +136,7 @@ This route is fail-closed: it returns `404` unless `SETUP_ENABLED=true`, `401` w
 > Exact shape varies per endpoint; inspect the route handler for the precise response.
 
 ## Webhooks
-No third-party webhooks (e.g., M-Pesa) are currently implemented. M-Pesa payment integration is not wired up. See `features.md` for planned integrations.
+- **M-Pesa Daraja STK callback**: `POST /api/finance/callback` (see `Finance` section). It is idempotent by `CheckoutRequestID`/transaction id and updates the matching invoice + payment transaction. In production, add Daraja security-credential validation / IP allowlisting.
 
 ## API Documentation
 - No OpenAPI/Swagger spec or Postman collection is generated automatically.

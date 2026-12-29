@@ -12,6 +12,9 @@
  * - CBE rubric-integrated timetabling
  */
 
+import { parseFetXml, serializeToFetXml, type FetXmlDocument } from "./fet-xml";
+import { solveTimetable, type ScheduledActivity } from "./fet-solver";
+
 // FET Data Model Field Mappings (from fet_analysis.json)
 // See: /home/marvel/Decimal/fet/fet_analysis.json for full field definitions
 
@@ -189,11 +192,13 @@ export type ConstraintType =
 // FET Timetable Result
 export interface FetTimetableResult {
   timetableId: string;
-  activitiesScheduled: FetActivity[];
+  activitiesScheduled: Array<FetActivity | ScheduledActivity>;
   constraintsSatisfied: number;
   constraintsViolated: number;
   generationTimeMs: number;
   status: 'SOLVED' | 'TIMEOUT' | 'UNSOLVABLE';
+  /** Row-level schedule snapshot for render/export. */
+  details?: unknown[];
 }
 
 // Bridge configuration options
@@ -283,19 +288,53 @@ export function createFetBridge(
       cbeMode,
       seniorSchoolPaths,
     },
-    // Placeholder implementations - would be filled in with actual FET engine integration
+    // Real implementations backed by the shared XML model + deterministic solver.
     importFetXml: async (xml: string) => {
-      // Would parse .fet XML and return structured data
-      // Maps to Postgres tables: fet_activities, fet_teachers, etc.
+      const doc = parseFetXml(xml);
       return {
-        activities: [],
-        teachers: [],
-        students: [],
-        rooms: [],
-        constraints: [],
+        activities: doc.activities.map((a) => ({
+          id: a.id,
+          subjectName: a.subject,
+          duration: a.duration,
+          totalDuration: a.totalDuration,
+          active: a.active,
+          comments: a.comments,
+          teachersNames: a.teacher ? [a.teacher] : [],
+          studentsNames: a.students ? [a.students] : [],
+          activityTagsNames: a.activityTag ? [a.activityTag] : [],
+          activityGroupId: 0,
+          nTotalStudents: 0,
+          computeNTotalStudents: false,
+        })),
+        teachers: doc.teachers.map((t) => ({
+          name: t.name,
+          targetNumberOfHours: t.targetNumberOfHours,
+          comments: t.comments,
+          qualifiedSubjects: t.qualifiedSubjects,
+          activitiesForTeacher: [],
+        })),
+        students: doc.studentsSets.map((s) => ({
+          name: s.name,
+          numberOfStudents: s.numberOfStudents,
+          type: s.type,
+          comments: s.comments,
+        })),
+        rooms: doc.rooms.map((r) => ({
+          name: r.name,
+          capacity: r.capacity,
+          building: r.building,
+          buildingIndex: 0,
+          comments: r.comments,
+        })),
+        constraints: doc.constraints.map((c) => ({
+          constraintType: c.constraintType,
+          weightPercentage: c.weightPercentage,
+          active: c.active,
+          comments: c.comments,
+        })),
       };
     },
-    
+
     generateTimetable: async (options) => {
       const started = Date.now();
       const activities: any[] = options?.activities || [];
@@ -304,182 +343,87 @@ export function createFetBridge(
       const rooms: any[] = options?.rooms || [];
       const constraints: any[] = options?.constraints || [];
 
-      // Slot grid: 08:00-15:30, 5 periods/day (08:00, 09:00, 10:00, 11:00, 12:00)
-      const SLOT_MINUTES = 45;
-      const SLOTS_PER_DAY = 5;
-      const SLOT_START_MINUTES = 8 * 60; // 08:00
-      const DAYS = 1; // single day for this demo solve
-
-      const slotLabel = (index: number) => {
-        const start = SLOT_START_MINUTES + index * SLOT_MINUTES;
-        return `${Math.floor(start / 60)}:${String(start % 60).padStart(2, "0")}`;
-      };
-
-      // Determine each activity's required time (usually equals duration)
-      const slotsNeeded = (a: any) => Math.max(1, Math.ceil((a.duration || a.totalDuration || 1)));
-
-      // Teacher/room/student indices for fast lookup
-      const teacherIndex = new Map(teachers.map((t: any, i: number) => [t.name ?? t.id, i]));
-      const roomIndex = new Map(rooms.map((r: any, i: number) => [r.name ?? r.id, i]));
-      const studentIndex = new Map(students.map((s: any, i: number) => [s.name ?? s.id, i]));
-
-      // Teachers qualified per subject
-      const qualifiedTeachers = new Map<string, Set<number>>();
-      for (const t of teachers) {
-        const name = t.name ?? t.id;
-        for (const subject of t.qualifiedSubjects || []) {
-          if (!qualifiedTeachers.has(subject)) qualifiedTeachers.set(subject, new Set());
-          qualifiedTeachers.get(subject)!.add(teacherIndex.get(name) ?? -1);
-        }
-      }
-
-      // Build a schedule: day -> slot -> list of assigned activities
-      type SlotKey = string;
-      const schedule = new Map<SlotKey, any[]>();
-      const key = (slot: SlotKey) => slot;
-
-      // Check if a teacher/room/student is already busy at a slot
-      const isBusy = (
-        type: "teacher" | "room" | "student",
-        id: string | number,
-        slot: SlotKey,
-      ): boolean => {
-        const list = schedule.get(key(slot)) || [];
-        return list.some((a: any) => {
-          if (type === "teacher") return (a.teachers || []).includes(String(id));
-          if (type === "room") return (a.rooms || []).includes(String(id));
-          return (a.students || []).includes(String(id));
-        });
-      };
-
-      // Constraint satisfaction weight lookup (CBE-adjusted)
-      const weights = new Map<string, number>();
+      // Convert bridge shapes to solver shapes.
+      const xmlActivities = activities.map((a, index) => ({
+        id: a.id ?? index + 1,
+        teacher: (a.teachersNames ?? [])[0] ?? "",
+        subject: a.subjectName ?? "",
+        activityTag: (a.activityTagsNames ?? [])[0] ?? "",
+        students: (a.studentsNames ?? [])[0] ?? "",
+        duration: a.duration ?? a.totalDuration ?? 1,
+        totalDuration: a.totalDuration ?? a.duration ?? 1,
+        active: a.active ?? true,
+        comments: a.comments ?? "",
+      }));
+      const xmlTeachers = teachers.map((t) => ({
+        name: t.name ?? "",
+        targetNumberOfHours: t.targetNumberOfHours ?? 0,
+        qualifiedSubjects: t.qualifiedSubjects ?? [],
+        comments: t.comments ?? "",
+      }));
+      const xmlStudents = students.map((s) => ({
+        name: s.name ?? "",
+        numberOfStudents: s.numberOfStudents ?? 0,
+        type: s.type ?? "STUDENTS_SET",
+        comments: s.comments ?? "",
+      }));
+      const xmlRooms = rooms.map((r) => ({
+        name: r.name ?? "",
+        building: r.building ?? "",
+        capacity: r.capacity ?? 0,
+        comments: r.comments ?? "",
+      }));
+      const constraintWeights: Record<string, number> = {};
       for (const c of constraints) {
         const type = c.constraintType || c.type || "BasicCompulsoryTime";
-        const w = c.weightPercentage ?? c.weight ?? 50;
-        weights.set(type, w);
+        constraintWeights[type] = c.weightPercentage ?? c.weight ?? defaultConstraintWeight;
       }
-      const getWeight = (type: string) => weights.get(type) ?? 80;
 
-      // Simple feasibility: teacher qualified for subject and room/student capacity (if provided)
-      const canPlace = (a: any, slot: SlotKey, teacherIds: number[], roomId: string | null, studentIds: string[]) => {
-        // Teacher free for whole block
-        for (let s = 0; s < slotsNeeded(a); s++) {
-          for (const t of teacherIds) {
-            if (isBusy("teacher", t, `${slot}|${s}`)) return false;
-          }
-        }
-        // Room free
-        if (roomId) {
-          for (let s = 0; s < slotsNeeded(a); s++) {
-            if (isBusy("room", roomId, `${slot}|${s}`)) return false;
-          }
-        }
-        // Students free
-        for (let s = 0; s < slotsNeeded(a); s++) {
-          for (const st of studentIds) {
-            if (isBusy("student", st, `${slot}|${s}`)) return false;
-          }
-        }
-        return true;
-      };
-
-      // Greedy assign in priority order, then mark placements
-      const scheduled: FetActivity[] = [];
-      const placed: any[] = [];
-      let unsatisfiable = false;
-
-      const orderedActivities = [...activities].sort((a, b) => {
-        const aT = (a.teachersNames?.length || 0) + (a.studentsNames?.length || 0);
-        const bT = (b.teachersNames?.length || 0) + (b.studentsNames?.length || 0);
-        return bT - aT; // larger constraints first
+      const result = solveTimetable({
+        activities: xmlActivities,
+        teachers: xmlTeachers,
+        studentsSets: xmlStudents,
+        rooms: xmlRooms,
+        constraintWeights,
+        settings: {
+          nHoursPerDay: 8,
+          nDaysPerWeek: 5,
+        },
+        maxSolvingTimeMs,
       });
 
-      outer: for (const activity of orderedActivities) {
-        const name = activity.name || activity.subjectName || "Activity";
-        const subject = activity.subjectName || name;
-        const activityId = activity.id ?? `act-${scheduled.length + 1}`;
-        const teacherNames: string[] = activity.teachersNames || (activity.teachers ? [activity.teachers] : []);
-        const studentNames: string[] = activity.studentsNames || [];
-        const roomNames: string[] = activity.rooms ? [activity.rooms] : [];
-        const needed = slotsNeeded(activity);
-
-        // Resolve teacher ids for subject
-        const tids: number[] = [];
-        for (const tn of teacherNames) {
-          const idx = teacherIndex.get(tn);
-          if (idx !== undefined) tids.push(idx);
-        }
-        // If no explicit teacher, use qualified teachers for subject
-        if (tids.length === 0) {
-          const qualified = qualifiedTeachers.get(subject);
-          if (qualified) tids.push(...qualified.values());
-        }
-
-        let placedOk = false;
-        // Try each slot and each day (1 day)
-        for (let day = 0; day < DAYS; day++) {
-          for (let slot = 0; slot < SLOTS_PER_DAY && !placedOk; slot++) {
-            // Try each teacher and room combination
-            for (const tid of tids) {
-              for (const rn of roomNames) {
-                const rid = roomIndex.get(rn);
-                const ok = canPlace(
-                  activity,
-                  `${day}|${slot}`,
-                  [tid],
-                  rid !== undefined ? rn : null,
-                  studentNames,
-                );
-                if (ok) {
-                  const entry = {
-                    id: activityId,
-                    name,
-                    subjectName: subject,
-                    teachers: [tid],
-                    rooms: rid !== undefined ? [rid] : [],
-                    students: studentNames.map((s) => studentIndex.get(s)).filter((x): x is number => x !== undefined),
-                    time: `${slotLabel(slot)}`,
-                    day,
-                  };
-                  // Mark busy in schedule (only first slot for simplicity in this demo)
-                  const k = key(`${day}|${slot}`);
-                  if (!schedule.has(k)) schedule.set(k, []);
-                  schedule.get(k)!.push(entry);
-                  placedOk = true;
-                  scheduled.push(activity);
-                  placed.push(entry);
-                  break;
-                }
-              }
-              if (placedOk) break;
-            }
-            if (placedOk) break;
-          }
-          if (placedOk) break;
-        }
-
-        if (!placedOk) unsatisfiable = true;
-      }
-
-      // Basic constraint counting
-      const constraintsSatisfied = unsatisfiable ? 0 : scheduled.length;
-      const constraintsViolated = unsatisfiable ? 1 : 0;
+      const scheduled = result.scheduled.map((s) => ({
+        ...s,
+        activity: xmlActivities.find((a) => a.id === s.activityId) ?? { id: s.activityId },
+      }));
 
       return {
-        timetableId: `fet-${Date.now()}`,
+        timetableId: result.timetableId,
         activitiesScheduled: scheduled,
-        constraintsSatisfied,
-        constraintsViolated,
+        constraintsSatisfied: result.constraintsSatisfied,
+        constraintsViolated: result.constraintsViolated,
         generationTimeMs: Date.now() - started,
-        status: unsatisfiable ? "UNSOLVABLE" : "SOLVED",
-        details: placed.map((p) => ({ subject: p.subjectName, time: p.time })),
+        status: result.status,
+        details: result.details,
       };
     },
-    
+
     exportFetXml: async () => {
-      // Would generate .fet XML from current Postgres data
-      return '<FET></FET>';
+      const xmlDoc: FetXmlDocument = {
+        institutionName: "Decimal",
+        comments: "Exported from Decimal FET bridge",
+        nHoursPerDay: 8,
+        nDaysPerWeek: 5,
+        daysOfTheWeek: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+        hoursOfTheDay: Array.from({ length: 8 }, (_, i) => `Hour ${i + 1}`),
+        teachers: [],
+        subjects: [],
+        studentsSets: [],
+        rooms: [],
+        activities: [],
+        constraints: [],
+      };
+      return serializeToFetXml(xmlDoc);
     },
     
     validateConstraints: (activities: any[], constraints: any[]) => {

@@ -82,16 +82,16 @@ describe('API Endpoints', () => {
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on pull requests and pushes to `main`:
 
-- **Checks** (matrix) — web and backend `tsc --noEmit` typechecking.
+- **Checks** (matrix) — ESLint + `tsc --noEmit` for the web and mobile apps, and backend typecheck.
 - **Build** — `next build` for the web app.
 - **Tests** — currently disabled (`if: false`); re-enable once a runner and scripts exist (see below).
 - **Migrate & seed (Neon)** — on pushes to `main`, applies migrations and seeds a dedicated Neon preview branch using the `NEON_DB_URL_POOLED`/`NEON_DB_URL_UNPOOLED` secrets.
 
-Note: ESLint is **not** installed in the repo, so `next lint`/`expo lint` are not run in CI (they prompt/fail without an ESLint setup). Add ESLint config and `eslint` dependencies before enabling lint in CI. `apps/mobile` has no `typecheck` script and currently fails `tsc`; it is excluded from the matrix until that is resolved.
+Lint uses a flat-config setup (`apps/web/eslint.config.mjs` with `typescript-eslint` + React Hooks/Refresh, and `apps/mobile/eslint.config.js` with `eslint-config-expo`). The web app's script is `eslint .` (not the legacy prompting `next lint`), and the mobile script is `eslint .` (not `expo lint`). CI fails on lint **errors**; pre-existing warning-only findings (e.g. unused vars, explicit `any`) are non-blocking until a wider cleanup pass.
 
 ## Code Quality
-- **TypeScript** — `tsc --noEmit` via `npm run typecheck` (web + backend), run on every PR by CI
-- **ESLint** — `next lint` in `apps/web` (not yet runnable; ESLint not installed)
+- **TypeScript** — `tsc --noEmit` via `npm run typecheck` (web + backend + mobile), run on every PR by CI
+- **ESLint** — `eslint .` with flat configs in `apps/web` and `apps/mobile`, run on every PR by CI
 - **Prettier** — configured (if applied in this workspace)
 
 ## Manual QA / Smoke Tests
@@ -99,4 +99,4 @@ The timetable API smoke tests described in `database.md` (missing org → 400, i
 
 ## Notes
 - No coverage thresholds are enforced yet.
-- CI (GitHub Actions) runs `npm run typecheck` and `next build` on every PR; tests are wired but disabled until a runner + scripts exist.
+- CI (GitHub Actions) runs lint + `npm run typecheck` + `next build` on every PR; tests are wired but disabled until a runner + scripts exist.

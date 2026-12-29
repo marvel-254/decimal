@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Vibration,
 } from 'react-native';
 
 interface PinPadProps {

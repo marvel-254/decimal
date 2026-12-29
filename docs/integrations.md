@@ -13,12 +13,15 @@ This document covers the integrations for the Decimal project, including third-p
 - There is **no** Google OAuth, GitHub OAuth, Apple Sign In, or Supabase Auth implementation yet. The Google sign-in UI button is a placeholder.
 
 ### Timetabling
-- **FET engine bridge** — `backend/lib/fet-bridge.ts`, re-exported from `apps/web/src/lib/fet.ts`, used by `POST /api/timetable/generate`. (The actual FET binary integration is still a placeholder that returns `UNSOLVABLE` with zero scheduled activities.)
+- **FET engine bridge** — `backend/lib/fet-bridge.ts`, re-exported from `apps/web/src/lib/fet.ts`, used by `POST /api/timetable/generate`. The bridge now has a real `.fet` XML import/export (`backend/lib/fet-xml.ts`) and a deterministic constraint-aware solver (`backend/lib/fet-solver.ts`), so it returns real schedules offline without a compiled FET binary. A `fet` CLI (`backend/bin/fet.ts`) can solve/validate/export `.fet` files.
+
+### Payments
+- **M-Pesa Daraja API** — `backend/lib/mpesa.ts` (STK push + callback), used by `/api/finance/stkpush` and `/api/finance/callback`. Runs in simulation mode when `MPESA_CONSUMER_KEY` etc. are absent, so the UI and invoice flow work without keys. Configure via `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_PASSKEY`, `MPESA_SHORTCODE`, `MPESA_ENV`, `MPESA_CALLBACK_BASE_URL`.
 
 ## Planned / Not Yet Implemented
 
 The following are listed in `features.md` as features but are **not** currently wired up:
-- **Payments**: M-Pesa Daraja API, Stripe — not integrated (`/api/finance` is a read-only stub; no webhooks exist).
+- **Payments**: Stripe — not integrated (M-Pesa Daraja IS integrated for STK push/callback; see above).
 - **Communication**: Twilio SMS, SendGrid email, WhatsApp — not integrated.
 - **Storage**: AWS S3 — not used (no storage uploads wired).
 - **CDN**: Cloudflare — not configured.
