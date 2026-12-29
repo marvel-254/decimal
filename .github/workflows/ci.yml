@@ -22,14 +22,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Note: apps/mobile has no `typecheck` script and currently fails `tsc`
-        # on missing modules (separate from this CI/CD lane); covered later.
         include:
           - name: Web typecheck
             workdir: apps/web
             run: npm run typecheck
           - name: Backend typecheck
             workdir: backend
+            run: npm run typecheck
+          - name: Mobile typecheck
+            workdir: apps/mobile
             run: npm run typecheck
     defaults:
       run:

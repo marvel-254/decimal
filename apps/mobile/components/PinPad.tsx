@@ -11,16 +11,19 @@ interface PinPadProps {
   title?: string;
   pinLength?: number;
   onPinComplete: (pin: string) => void;
+  loading?: boolean;
 }
 
 export default function PinPad({
   title = 'Enter PIN',
   pinLength = 4,
   onPinComplete,
+  loading = false,
 }: PinPadProps) {
   const [pin, setPin] = useState('');
 
   const handleNumberPress = (num: string) => {
+    if (loading) return;
     if (pin.length < pinLength) {
       const newPin = pin + num;
       setPin(newPin);
@@ -32,6 +35,7 @@ export default function PinPad({
   };
 
   const handleDelete = () => {
+    if (loading) return;
     setPin((prev) => prev.slice(0, -1));
   };
 

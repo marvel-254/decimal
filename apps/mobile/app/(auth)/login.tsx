@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet, Alert } from 'react-native';
 import { router } from 'expo-router';
-import { useAuth } from '../src/hooks/useAuth';
-import { PinPad } from '../components/PinPad';
+import { useAuth } from '../../src/hooks/useAuth';
+import PinPad from '../../components/PinPad';
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
@@ -27,7 +27,7 @@ export default function LoginScreen() {
         <Text style={styles.title}>Decimal</Text>
         <Text style={styles.subtitle}>Enter your PIN to continue</Text>
       </View>
-      <PinPad onComplete={handlePinComplete} loading={loading} />
+      <PinPad onPinComplete={handlePinComplete} loading={loading} />
       <Text style={styles.hint}>Default PIN: 1234</Text>
     </View>
   );
