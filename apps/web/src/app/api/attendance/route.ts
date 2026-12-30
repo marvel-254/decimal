@@ -9,6 +9,7 @@ import {
   getAttendanceStats,
   getClassRegister,
   saveAttendanceBatch,
+  getAttendanceCsv,
   type AttendanceStatus,
 } from "@/services/attendanceService";
 import { getSession, DEMO_ORG_ID } from "@/lib/session";
@@ -26,6 +27,21 @@ export async function GET(req: NextRequest) {
     const params = req.nextUrl.searchParams;
     const date = params.get("date") || undefined;
     const markType = params.get("mark_type") || undefined;
+    const format = params.get("format") || undefined;
+
+    if (format === "csv") {
+      const csv = await getAttendanceCsv(organizationId, date);
+      return new NextResponse(csv, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="attendance-${
+            date || "all"
+          }.csv"`,
+        },
+      });
+    }
+
     const [attendance, stats, register] = await Promise.all([
       getAttendance(organizationId, date, markType),
       getAttendanceStats(organizationId, date),

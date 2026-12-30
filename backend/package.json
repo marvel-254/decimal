@@ -11,6 +11,7 @@
     "./db/seed": "./db/seed.ts",
     "./db/timetable": "./db/timetable.ts",
     "./db/finance": "./db/finance.ts",
+    "./db/security": "./db/security.ts",
     "./lib/mpesa": "./lib/mpesa.ts",
     "./package.json": "./package.json"
   },
