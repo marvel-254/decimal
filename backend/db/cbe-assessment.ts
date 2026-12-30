@@ -770,7 +770,7 @@ export async function computeTermResults(
     }
     // Use rubric level score if present, else raw score.
     const score = row.rubric_level
-      ? LEVEL_SCORE[row.rubric_level]
+      ? LEVEL_SCORE[row.rubric_level as CbeRubricLevel]
       : num(row.raw_score);
     g.items.push({
       maxScore: num(row.max_score, 100),
