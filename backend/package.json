@@ -12,6 +12,7 @@
     "./db/timetable": "./db/timetable.ts",
     "./db/finance": "./db/finance.ts",
     "./lib/mpesa": "./lib/mpesa.ts",
+    "./db/sync": "./db/sync.ts",
     "./package.json": "./package.json"
   },
   "scripts": {
