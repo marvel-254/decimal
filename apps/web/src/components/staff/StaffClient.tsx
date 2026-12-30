@@ -101,7 +101,7 @@ export function StaffClient() {
   if (error) {
     return (
       <div className="space-y-6">
-        <Card><p className="p-6 text-sm text-danger">{error}</p></Card>
+        <Card><p className="serif text-sm font-semibold text-charcoal">{error}</p></Card>
       </div>
     );
   }
@@ -117,7 +117,7 @@ export function StaffClient() {
         meta={
           <>
             <span>{data.length} staff members</span>
-            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
             <span>Term 1, 2026</span>
           </>
         }
@@ -127,7 +127,7 @@ export function StaffClient() {
               <Download className="h-3.5 w-3.5" aria-hidden />
               Export staff list
             </Button>
-            <Button variant="accent" size="sm">
+            <Button variant="secondary" size="sm">
               <Plus className="h-3.5 w-3.5" aria-hidden />
               Add staff member
             </Button>
@@ -148,7 +148,7 @@ export function StaffClient() {
             <div className="flex-1">
               <label htmlFor="staff-search" className="sr-only">Search staff</label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
                 <input
                   id="staff-search"
                   type="search"
@@ -166,7 +166,7 @@ export function StaffClient() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px]">
               <caption className="sr-only">Staff directory</caption>
-              <thead className="border-b border-line bg-slate-50/70">
+              <thead className="border-b border-line bg-surface">
                 <tr>
                   <th scope="col" className="table-head">Staff member</th>
                   <th scope="col" className="table-head">Role</th>
@@ -180,7 +180,7 @@ export function StaffClient() {
                 {filtered.map((member) => {
                   const load = member.targetLessons ? Math.round((member.lessonsPerWeek / member.targetLessons) * 100) : 0;
                   return (
-                    <tr key={member.id} className="hover:bg-slate-50/60">
+                    <tr key={member.id} className="hover:bg-surface">
                       <td className="table-cell">
                         <div className="flex items-center gap-3">
                           <Avatar name={member.name} size="sm" />
@@ -201,7 +201,7 @@ export function StaffClient() {
                         {member.subjects.length ? (
                           <div className="flex flex-wrap gap-1">
                             {member.subjects.map((subject) => (
-                              <span key={subject} className="rounded border border-line bg-slate-50 px-1.5 py-0.5 text-[11px] font-medium text-charcoal">
+                              <span key={subject} className="rounded-sm border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-charcoal">
                                 {subject}
                               </span>
                             ))}
@@ -213,7 +213,7 @@ export function StaffClient() {
                       <td className="table-cell">
                         {member.targetLessons ? (
                           <div className="flex items-center gap-2">
-                            <Progress value={load} tone={load >= 95 ? "warning" : "primary"} className="w-16" label={`${member.name} workload`} />
+                            <Progress value={load} className="w-16" label={`${member.name} workload`} />
                             <span className="whitespace-nowrap text-xs font-medium tabular-nums text-charcoal">
                               {member.lessonsPerWeek} / {member.targetLessons}
                             </span>
@@ -223,7 +223,7 @@ export function StaffClient() {
                         )}
                       </td>
                       <td className="table-cell">
-                        <Badge variant={member.status === "active" ? "success" : "warning"} dot>
+                        <Badge variant="neutral" dot>
                           {member.status === "active" ? "Active" : "On leave"}
                         </Badge>
                       </td>
@@ -231,7 +231,7 @@ export function StaffClient() {
                         <button
                           type="button"
                           aria-label={`Actions for ${member.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-ink"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-sm text-muted hover:bg-surface hover:text-ink"
                         >
                           <MoreHorizontal className="h-4 w-4" aria-hidden />
                         </button>
@@ -259,7 +259,7 @@ export function StaffClient() {
 
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Absent today" description="Cover arrangements for lessons" action={<Badge variant="warning">2 staff</Badge>} />
+            <CardHeader title="Absent today" description="Cover arrangements for lessons" action={<Badge variant="neutral">2 staff</Badge>} />
             <ul className="divide-y divide-line">
               {[
                 { name: "David Mutua", reason: "Approved leave · History & Social Studies", cover: "Cover: 2 periods assigned to S. Achieng" },
@@ -270,14 +270,14 @@ export function StaffClient() {
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-semibold text-ink">{item.name}</p>
                     <p className="text-xs text-muted">{item.reason}</p>
-                    <p className="mt-1 text-[11px] font-medium text-primary">{item.cover}</p>
+                    <p className="mt-1 text-[11px] font-medium text-charcoal">{item.cover}</p>
                   </div>
                 </li>
               ))}
             </ul>
             <CardFooter>
               <span className="text-xs text-muted">Cover auto-checked for conflicts</span>
-              <a href="/timetable" className="text-xs font-semibold text-primary hover:text-primary-dark">Open timetable</a>
+              <a href="/timetable" className="text-xs font-semibold text-charcoal hover:text-ink">Open timetable</a>
             </CardFooter>
           </Card>
 

@@ -167,7 +167,7 @@ export function StudentsClient() {
         meta={
           <>
             <span>{formatNumber(stats?.totalActive || students.length || 0)} active learners</span>
-            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
             <span>Term 1, 2026</span>
           </>
         }
@@ -185,7 +185,7 @@ export function StudentsClient() {
               aria-label="Import learners from CSV"
               onChange={handleImportFile}
             />
-            <Button variant="accent" size="sm" href="/students/new">
+            <Button variant="secondary" size="sm" href="/students/new">
               <Plus className="h-3.5 w-3.5" aria-hidden />
               Add learner
             </Button>
@@ -193,11 +193,11 @@ export function StudentsClient() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {importResult && (
-          <div className="col-span-full flex items-center gap-2 rounded-lg border border-line bg-slate-50 px-4 py-3 text-sm">
-            <Check className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
-            <span className="text-charcoal">
+      {importResult && (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="col-span-full flex items-start gap-2 rounded-sm border border-line bg-surface px-4 py-3 text-sm">
+            <Check className="mt-0.5 h-4 w-4 shrink-0 text-charcoal" aria-hidden />
+            <span className="flex-1 text-charcoal">
               {importResult.imported} learner{importResult.imported === 1 ? "" : "s"} imported
               {importResult.failed > 0 && `, ${importResult.failed} failed`}.
             </span>
@@ -205,20 +205,40 @@ export function StudentsClient() {
             <button
               type="button"
               onClick={() => setImportResult(null)}
-              className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-sm text-muted hover:bg-surface hover:text-charcoal"
               aria-label="Dismiss import result"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Active learners" value={formatNumber(stats?.totalActive || 0)} hint="Term 1 enrolment" icon={<GraduationCap className="h-4 w-4" aria-hidden />} />
-        <StatCard label="Inactive" value={formatNumber(stats?.totalInactive || 0)} hint="Withdrawn or inactive" icon={<UserRound className="h-4 w-4" aria-hidden />} />
-        <StatCard label="Avg attendance" value={`${stats?.avgAttendance || 0}%`} hint="Across all learners" icon={<UserRound className="h-4 w-4" aria-hidden />} />
-        <StatCard label="Outstanding fees" value={formatKES(stats?.outstandingFees || 0)} hint="Across fee accounts" icon={<UserRound className="h-4 w-4" aria-hidden />} />
+        <StatCard
+          label="Active learners"
+          value={formatNumber(stats?.totalActive || 0)}
+          hint="Term 1 enrolment"
+          icon={<GraduationCap className="h-4 w-4" aria-hidden />}
+        />
+        <StatCard
+          label="Inactive"
+          value={formatNumber(stats?.totalInactive || 0)}
+          hint="Withdrawn or inactive"
+          icon={<UserRound className="h-4 w-4" aria-hidden />}
+        />
+        <StatCard
+          label="Avg attendance"
+          value={`${stats?.avgAttendance || 0}%`}
+          hint="Across all learners"
+          icon={<UserRound className="h-4 w-4" aria-hidden />}
+        />
+        <StatCard
+          label="Outstanding fees"
+          value={formatKES(stats?.outstandingFees || 0)}
+          hint="Across fee accounts"
+          icon={<UserRound className="h-4 w-4" aria-hidden />}
+        />
       </div>
 
       <Card className="overflow-hidden">
@@ -228,12 +248,15 @@ export function StudentsClient() {
             <div>
               <label htmlFor="student-search" className="sr-only">Search learners</label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
                 <input
                   id="student-search"
                   type="search"
                   value={query}
-                  onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setPage(1);
+                  }}
                   placeholder="Search name, admission no., UPI or guardian…"
                   className="input-base pl-9"
                 />
@@ -243,13 +266,19 @@ export function StudentsClient() {
               aria-label="Filter by grade"
               options={gradeOptions}
               value={grade}
-              onChange={(e) => { setGrade(e.target.value); setPage(1); }}
+              onChange={(e) => {
+                setGrade(e.target.value);
+                setPage(1);
+              }}
             />
             <Select
               aria-label="Filter by status"
               options={statusOptions}
               value={status}
-              onChange={(e) => { setStatus(e.target.value); setPage(1); }}
+              onChange={(e) => {
+                setStatus(e.target.value);
+                setPage(1);
+              }}
             />
           </div>
           <div className="flex items-center gap-2">
@@ -270,12 +299,12 @@ export function StudentsClient() {
         {loading ? (
           <div className="space-y-3 p-4">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-lg bg-slate-100" />
+              <div key={i} className="h-14 animate-pulse rounded-sm bg-surface" />
             ))}
           </div>
         ) : error ? (
           <div className="px-4 py-16 text-center">
-            <p className="text-sm text-red-600">{error}</p>
+            <p className="serif text-sm font-semibold text-charcoal">{error}</p>
             <Button variant="secondary" size="sm" className="mt-4" onClick={fetchStudents}>
               Retry
             </Button>
@@ -284,7 +313,7 @@ export function StudentsClient() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px]">
               <caption className="sr-only">Learners enrolled at the school</caption>
-              <thead className="border-b border-line bg-slate-50/70">
+              <thead className="border-b border-line bg-surface">
                 <tr>
                   <th scope="col" className="table-head">Learner</th>
                   <th scope="col" className="table-head">Class</th>
@@ -300,7 +329,7 @@ export function StudentsClient() {
                 {students.map((student) => {
                   const fullName = `${student.firstName} ${student.lastName}`;
                   return (
-                    <tr key={student.id} className="group transition-colors hover:bg-slate-50/70">
+                    <tr key={student.id} className="group transition-colors hover:bg-surface">
                       <td className="table-cell">
                         <div className="flex items-center gap-3">
                           <Avatar name={fullName} size="sm" />
@@ -316,8 +345,8 @@ export function StudentsClient() {
                       </td>
                       <td className="table-cell">
                         {student.pathway ? (
-                          <Badge variant={student.pathway === "STEM" ? "info" : student.pathway === "Arts & Sports" ? "violet" : "success"} className="whitespace-nowrap">
-                            {student.pathway}
+                          <Badge variant="neutral" className="whitespace-nowrap">
+                            {student.pathway} pathway
                           </Badge>
                         ) : (
                           <span className="text-xs text-muted">CBE core</span>
@@ -329,19 +358,19 @@ export function StudentsClient() {
                       </td>
                       <td className="table-cell">
                         <div className="flex items-center gap-2">
-                          <Progress value={student.attendance} tone={student.attendance >= 95 ? "success" : student.attendance >= 90 ? "primary" : "warning"} className="w-14" />
+                          <Progress value={student.attendance} className="w-14" />
                           <span className="text-xs font-semibold tabular-nums text-charcoal">{student.attendance}%</span>
                         </div>
                       </td>
                       <td className="table-cell">
                         {student.feeBalance === 0 ? (
-                          <Badge variant="success">Cleared</Badge>
+                          <Badge variant="neutral">Cleared</Badge>
                         ) : (
-                          <span className="text-[13px] font-semibold tabular-nums text-orange-800">{formatKES(student.feeBalance)}</span>
+                          <span className="text-[13px] font-semibold tabular-nums text-charcoal">{formatKES(student.feeBalance)}</span>
                         )}
                       </td>
                       <td className="table-cell">
-                        <Badge variant={student.status === "active" ? "success" : "neutral"} dot>
+                        <Badge variant="neutral" dot>
                           {student.status === "active" ? "Active" : student.status === "inactive" ? "Inactive" : "Alumni"}
                         </Badge>
                       </td>
@@ -349,7 +378,7 @@ export function StudentsClient() {
                         <button
                           type="button"
                           onClick={() => setSelected(student)}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs font-semibold text-primary transition-colors hover:border-line hover:bg-white"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-line px-2 py-2 text-xs font-semibold text-charcoal hover:bg-surface hover:text-ink"
                         >
                           View
                           <MoreHorizontal className="h-3.5 w-3.5" aria-hidden />
@@ -361,7 +390,7 @@ export function StudentsClient() {
                 {students.length === 0 && !loading && (
                   <tr>
                     <td colSpan={8} className="px-4 py-16 text-center">
-                      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-sm bg-surface text-muted">
                         <Search className="h-5 w-5" aria-hidden />
                       </span>
                       <p className="mt-3 text-sm font-semibold text-ink">No learners match these filters</p>
@@ -390,17 +419,17 @@ export function StudentsClient() {
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
+              className="inline-flex h-8 items-center gap-1 rounded-sm border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-surface disabled:cursor-not-allowed disabled:text-charcoal/40"
             >
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
               Previous
             </button>
-            <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-md bg-ink px-2 font-semibold text-white">{page}</span>
+            <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-sm bg-ink px-2 font-semibold text-white">{page}</span>
             <button
               type="button"
               disabled={page * 20 >= totalCount}
               onClick={() => setPage((p) => p + 1)}
-              className="inline-flex h-8 items-center gap-1 rounded-md border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
+              className="inline-flex h-8 items-center gap-1 rounded-sm border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-surface disabled:cursor-not-allowed disabled:text-charcoal/40"
             >
               Next
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
@@ -413,12 +442,12 @@ export function StudentsClient() {
       {selected && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`${selected.firstName} ${selected.lastName} profile`}>
           <div className="absolute inset-0 bg-ink/50 backdrop-blur-sm" onClick={() => setSelected(null)} aria-hidden />
-          <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-xl">
+          <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white">
             <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
               <div className="flex items-center gap-3">
                 <Avatar name={`${selected.firstName} ${selected.lastName}`} size="lg" />
-                <div>
-                  <h2 className="text-[17px] font-bold text-ink">
+                <div className="min-w-0">
+                  <h2 className="serif text-[17px] font-bold text-ink">
                     {selected.firstName} {selected.lastName}
                   </h2>
                   <p className="text-xs text-muted">
@@ -429,7 +458,7 @@ export function StudentsClient() {
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-ink"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-muted hover:bg-surface hover:text-ink"
                 aria-label="Close profile"
               >
                 <X className="h-5 w-5" />
@@ -437,14 +466,14 @@ export function StudentsClient() {
             </div>
             <div className="scrollbar-thin flex-1 space-y-5 overflow-y-auto p-5">
               <div className="flex flex-wrap gap-2">
-                <Badge variant={selected.status === "active" ? "success" : "neutral"} dot>
+                <Badge variant="neutral" dot>
                   {selected.status === "active" ? "Active learner" : "Inactive"}
                 </Badge>
-                {selected.pathway && <Badge variant="info">{selected.pathway} pathway</Badge>}
+                {selected.pathway && <Badge variant="neutral">{selected.pathway} pathway</Badge>}
                 {selected.lan && <Badge variant="neutral">LAN {selected.lan}</Badge>}
               </div>
 
-              <dl className="divide-y divide-line overflow-hidden rounded-lg border border-line text-sm">
+              <dl className="divide-y divide-line overflow-hidden rounded-sm border border-line text-sm">
                 {[
                   ["UPI number", selected.upi],
                   ["KNEC LAN", selected.lan ?? "Not yet issued"],
@@ -460,12 +489,12 @@ export function StudentsClient() {
               </dl>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-lg border border-line bg-slate-50/60 p-3.5">
+                <div className="rounded-sm border border-line bg-surface p-3.5">
                   <p className="text-xs text-muted">Attendance</p>
                   <p className="mt-1 text-xl font-bold text-ink">{selected.attendance}%</p>
-                  <Progress value={selected.attendance} tone={selected.attendance >= 90 ? "success" : "warning"} className="mt-2" />
+                  <Progress value={selected.attendance} className="mt-2" />
                 </div>
-                <div className="rounded-lg border border-line bg-slate-50/60 p-3.5">
+                <div className="rounded-sm border border-line bg-surface p-3.5">
                   <p className="text-xs text-muted">Fee balance</p>
                   <p className="mt-1 text-xl font-bold text-ink">
                     {selected.feeBalance === 0 ? "Cleared" : formatKES(selected.feeBalance)}

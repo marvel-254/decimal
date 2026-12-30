@@ -156,7 +156,7 @@ export function CommunicationClient() {
   if (error) {
     return (
       <div className="space-y-6">
-        <Card><p className="p-6 text-sm text-danger">{error}</p></Card>
+        <Card><p className="serif text-sm font-semibold text-charcoal">{error}</p></Card>
       </div>
     );
   }
@@ -169,7 +169,7 @@ export function CommunicationClient() {
         meta={
           <>
             <span>Term 1, 2026</span>
-            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
             <span>1,176 guardians reachable</span>
           </>
         }
@@ -188,7 +188,7 @@ export function CommunicationClient() {
             description="Published, scheduled and draft school communication."
             icon={<Megaphone className="h-4 w-4" aria-hidden />}
             action={
-              <div className="flex gap-1 rounded-md bg-slate-100 p-0.5" role="tablist" aria-label="Filter announcements">
+              <div className="flex gap-1 rounded-sm border border-line p-0.5" role="tablist" aria-label="Filter announcements">
                 {(["All", "Published", "Scheduled", "Draft"] as const).map((item) => (
                   <button
                     key={item}
@@ -197,8 +197,8 @@ export function CommunicationClient() {
                     aria-selected={statusFilter === item}
                     onClick={() => setStatusFilter(item)}
                     className={cn(
-                      "rounded px-2.5 py-1 text-xs font-semibold transition-colors",
-                      statusFilter === item ? "bg-white text-ink shadow-xs" : "text-muted hover:text-charcoal",
+                      "rounded-sm px-2.5 py-1 text-xs font-semibold transition-colors",
+                      statusFilter === item ? "border-ink bg-white text-ink" : "border-transparent text-muted hover:text-charcoal hover:bg-surface",
                     )}
                   >
                     {item}
@@ -215,12 +215,9 @@ export function CommunicationClient() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-ink">{item.title}</p>
-                      <p className="mt-1 text-[13px] leading-5 text-slate-600">{item.excerpt}</p>
+                      <p className="mt-1 text-[13px] leading-5 text-muted">{item.excerpt}</p>
                     </div>
-                    <Badge
-                      variant={item.status === "Published" ? "success" : item.status === "Scheduled" ? "info" : "neutral"}
-                      dot
-                    >
+                    <Badge variant="neutral" dot>
                       {item.status}
                     </Badge>
                   </div>
@@ -250,7 +247,7 @@ export function CommunicationClient() {
           </ul>
           <CardFooter>
             <p className="text-xs text-muted">Delivery receipts are tracked per channel.</p>
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-charcoal">
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
               98.6% delivered this term
             </span>
@@ -299,10 +296,10 @@ export function CommunicationClient() {
                           aria-pressed={active}
                           onClick={() => toggleChannel(channel)}
                           className={cn(
-                            "inline-flex min-h-9 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors",
+                            "inline-flex min-h-9 items-center gap-1.5 rounded-sm border px-3 text-xs font-semibold transition-colors",
                             active
-                              ? "border-primary bg-primary-soft text-primary"
-                              : "border-line bg-white text-charcoal hover:bg-slate-50",
+                              ? "border-ink bg-white text-charcoal"
+                              : "border-line bg-white text-charcoal hover:bg-surface",
                           )}
                         >
                           {active && <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />}
@@ -311,7 +308,7 @@ export function CommunicationClient() {
                       );
                     })}
                   </div>
-                  {errors.channels && <p role="alert" className="mt-1.5 text-xs font-medium text-red-600">{errors.channels}</p>}
+                  {errors.channels && <p role="alert" className="mt-1.5 text-xs font-medium text-charcoal">{errors.channels}</p>}
                 </div>
                 <Textarea
                   label="Message"
@@ -323,7 +320,7 @@ export function CommunicationClient() {
                   hint={`${composer.message.length} / 480 characters · ${Math.max(1, Math.ceil(composer.message.length / 160))} SMS part(s)`}
                   required
                 />
-                <div className="rounded-lg border border-line bg-slate-50/70 p-3">
+                <div className="rounded-sm border border-line bg-surface p-3">
                   <Toggle
                     checked={composer.schedule}
                     onChange={(checked) => setComposer((prev) => ({ ...prev, schedule: checked }))}
@@ -345,7 +342,7 @@ export function CommunicationClient() {
               </CardContent>
               <CardFooter>
                 <p className="text-xs text-muted">Sent as Green Valley Academy</p>
-                <Button type="submit" variant="accent" size="sm" disabled={sending}>
+                <Button type="submit" variant="secondary" size="sm" disabled={sending}>
                   {sending ? (
                     <>
                       <Clock className="h-3.5 w-3.5 animate-pulse" aria-hidden />
@@ -376,13 +373,13 @@ export function CommunicationClient() {
                       message: template.text,
                     }))
                   }
-                  className="flex w-full items-start justify-between gap-3 rounded-lg border border-line bg-white px-3 py-2.5 text-left transition-colors hover:border-primary/40 hover:bg-primary-soft/40"
+                  className="flex w-full items-start justify-between gap-3 rounded-sm border border-line bg-white px-3 py-2.5 text-left transition-colors hover:border-charcoal hover:bg-surface"
                 >
                   <span>
                     <span className="block text-[13px] font-semibold text-ink">{template.label}</span>
                     <span className="mt-0.5 line-clamp-1 block text-[11px] text-muted">{template.text}</span>
                   </span>
-                  <Send className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
+                  <Send className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted" aria-hidden />
                 </button>
               ))}
             </CardContent>
@@ -392,8 +389,8 @@ export function CommunicationClient() {
 
       <div aria-live="polite" className="pointer-events-none fixed bottom-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 lg:bottom-6">
         {toast && (
-          <div className="flex items-start gap-2.5 rounded-lg border border-line bg-ink px-4 py-3 text-sm text-white shadow-lg">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden />
+          <div className="pointer-events-auto flex items-start gap-2.5 rounded-sm border border-line bg-ink px-4 py-3 text-sm text-white">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-charcoal/30" aria-hidden />
             <p className="flex-1 leading-5">{toast}</p>
           </div>
         )}

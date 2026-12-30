@@ -30,12 +30,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
-        serif: [
-          '"Times New Roman"',
-          "Times",
-          "serif",
-        ],
+        sans: ["var(--font-family)", "sans-serif"],
+        serif: ["var(--font-family-serif)", "serif"],
+        mono: ["var(--font-family-mono)", "monospace"],
       },
       fontSize: {
         xs: ["0.75rem", { lineHeight: "1rem" }],
@@ -50,21 +47,14 @@ const config: Config = {
         "6xl": ["4rem", { lineHeight: "4.2rem" }],
       },
       borderRadius: {
-        sm: "0.125rem",
-        DEFAULT: "0.375rem",
-        lg: "0.5rem",
-        xl: "0.75rem",
-        "2xl": "1rem",
-      },
-      boxShadow: {
-        xs: "0 1px 2px 0 rgba(15, 23, 42, 0.05)",
-        sm: "0 1px 3px 0 rgba(15, 23, 42, 0.08), 0 1px 2px -1px rgba(15, 23, 42, 0.04)",
-        md: "0 6px 16px -4px rgba(15, 23, 42, 0.10), 0 2px 6px -2px rgba(15, 23, 42, 0.05)",
-        lg: "0 16px 40px -12px rgba(15, 23, 42, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.06)",
+        sm: "0.25rem",
+        DEFAULT: "0.5rem",
+        lg: "0.75rem",
+        xl: "1rem",
       },
       keyframes: {
         "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "0%": { opacity: "0", transform: "translateY(12px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         "fade-in": {
@@ -77,8 +67,8 @@ const config: Config = {
         },
       },
       animation: {
-        "fade-up": "fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both",
-        "fade-in": "fade-in 0.4s ease-out both",
+        "fade-up": "fade-up 600ms cubic-bezier(0.16, 1, 0.3, 1) both",
+        "fade-in": "fade-in 600ms ease-out both",
         "pulse-soft": "pulse-soft 2.4s ease-in-out infinite",
       },
     },

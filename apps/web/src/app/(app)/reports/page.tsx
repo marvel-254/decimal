@@ -17,16 +17,17 @@ import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/Card"
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { StatCard } from "@/components/ui/StatCard";
+import { Progress } from "@/components/ui/Progress";
 
 export const metadata: Metadata = { title: "Reports" };
 
 const quickReports = [
-  { title: "Weekly principal brief", description: "Attendance, fees, admissions and timetable readiness in one page.", icon: FileBarChart2, format: "PDF", tone: "bg-primary-soft text-primary" },
-  { title: "Kenya CBE report card", description: "Learning area mastery with EE / ME / AE / BE levels and next steps.", icon: FileText, format: "PDF · Bulk", tone: "bg-violet-50 text-violet-700" },
-  { title: "Fee collection statement", description: "Billed, collected and outstanding per learner and grade.", icon: Wallet, format: "CSV · Excel", tone: "bg-emerald-50 text-emerald-700" },
-  { title: "Enrolment & NEMIS return", description: "Learner counts by grade, gender, UPI and LAN completeness.", icon: Users, format: "CSV", tone: "bg-orange-50 text-orange-700" },
-  { title: "Attendance summary", description: "Daily rate, chronic absence and guardian follow-up status.", icon: BarChart3, format: "PDF · CSV", tone: "bg-sky-50 text-sky-700" },
-  { title: "Staff workload & TPAD", description: "Lesson allocation, gaps and appraisal completion by teacher.", icon: ShieldCheck, format: "PDF", tone: "bg-amber-50 text-amber-800" },
+  { title: "Weekly principal brief", description: "Attendance, fees, admissions and timetable readiness in one page.", icon: FileBarChart2, format: "PDF" },
+  { title: "Kenya CBE report card", description: "Learning area mastery with EE / ME / AE / BE levels and next steps.", icon: FileText, format: "PDF · Bulk" },
+  { title: "Fee collection statement", description: "Billed, collected and outstanding per learner and grade.", icon: Wallet, format: "CSV · Excel" },
+  { title: "Enrolment & NEMIS return", description: "Learner counts by grade, gender, UPI and LAN completeness.", icon: Users, format: "CSV" },
+  { title: "Attendance summary", description: "Daily rate, chronic absence and guardian follow-up status.", icon: BarChart3, format: "PDF · CSV" },
+  { title: "Staff workload & TPAD", description: "Lesson allocation, gaps and appraisal completion by teacher.", icon: ShieldCheck, format: "PDF" },
 ];
 
 const reportCards = [
@@ -49,7 +50,7 @@ export default function ReportsPage() {
         meta={
           <>
             <span>Term 1, 2026</span>
-            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
             <span>Updated 5 min ago</span>
           </>
         }
@@ -59,7 +60,7 @@ export default function ReportsPage() {
               <Printer className="h-3.5 w-3.5" aria-hidden />
               Print brief
             </Button>
-            <Button variant="accent" size="sm">
+            <Button variant="secondary" size="sm">
               <Download className="h-3.5 w-3.5" aria-hidden />
               Export all
             </Button>
@@ -76,17 +77,17 @@ export default function ReportsPage() {
 
       {/* Weekly brief */}
       <Card className="overflow-hidden">
-        <div className="border-b border-line bg-orange-50/50 px-5 py-3.5">
+        <div className="border-b border-line px-5 py-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold uppercase tracking-[0.06em] text-charcoal">This week&apos;s brief</h2>
-            <Badge variant="accent">Week 7 · Term 1, 2026</Badge>
+            <h2 className="text-sm font-semibold uppercase tracking-[0.06em] text-charcoal">This week&apos;s brief</h2>
+            <Badge variant="neutral">Week 7 · Term 1, 2026</Badge>
           </div>
         </div>
         <CardContent className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-4">
-            <p className="text-sm leading-6 text-slate-600">
-              Attendance held at <span className="font-semibold text-ink">94.2%</span> this week, up 1.8
-              points. Fee collection reached <span className="font-semibold text-ink">82%</span> after
+            <p className="serif text-sm leading-6 text-charcoal">
+              Attendance held at <span className="serif font-semibold">94.2%</span> this week, up 1.8
+              points. Fee collection reached <span className="serif font-semibold">82%</span> after
               the M-Pesa reminder campaign. Three admission applications and the Senior School STEM
               timetable draft need your decision before closing day.
             </p>
@@ -96,25 +97,25 @@ export default function ReportsPage() {
                 { label: "Biggest win", value: "KES 412K", detail: "collected since Monday" },
                 { label: "Needs decision", value: "4 items", detail: "3 admissions · 1 timetable" },
               ].map((item) => (
-                <div key={item.label} className="rounded-lg border border-line bg-slate-50/70 p-3.5">
+                <div key={item.label} className="rounded-sm border border-line bg-surface p-3.5">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">{item.label}</p>
-                  <p className="mt-1 text-lg font-bold tracking-tight text-ink">{item.value}</p>
+                  <p className="mt-1 serif font-semibold tracking-tight text-charcoal">{item.value}</p>
                   <p className="text-xs text-muted">{item.detail}</p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="rounded-lg border border-line bg-slate-50/70 p-4">
+          <div className="rounded-sm border border-line bg-surface p-4">
             <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">Recipients</p>
             <ul className="mt-3 space-y-2 text-sm">
               {["Board of Management", "County Director of Education", "Parent association"].map((r) => (
-                <li key={r} className="flex items-center gap-2 rounded-md border border-line bg-white px-3 py-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />
+                <li key={r} className="flex items-center gap-2 rounded-sm border border-line bg-white px-3 py-2">
+                  <CheckCircle2 className="h-4 w-4 text-charcoal" aria-hidden />
                   <span className="text-charcoal">{r}</span>
                 </li>
               ))}
             </ul>
-            <Button href="/reports" variant="primary" size="sm" className="mt-4 w-full">
+            <Button variant="secondary" size="sm" className="mt-4 w-full">
               <Download className="h-3.5 w-3.5" aria-hidden />
               Download PDF brief
             </Button>
@@ -126,27 +127,27 @@ export default function ReportsPage() {
       <section aria-labelledby="quick-reports">
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
-            <h2 id="quick-reports" className="text-lg font-bold tracking-tight text-ink">Quick reports</h2>
+            <h2 id="quick-reports" className="text-lg font-bold tracking-tight text-charcoal serif">Quick reports</h2>
             <p className="mt-0.5 text-sm text-muted">Choose a report to preview or export.</p>
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {quickReports.map((report) => (
-            <article key={report.title} className="card group flex flex-col p-5 transition-shadow hover:shadow-md">
+            <article key={report.title} className="card flex flex-col p-5">
               <div className="flex items-start justify-between gap-3">
-                <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${report.tone}`}>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface text-muted">
                   <report.icon className="h-5 w-5" aria-hidden />
                 </span>
                 <Badge variant="neutral">{report.format}</Badge>
               </div>
-              <h3 className="mt-4 text-[15px] font-semibold text-ink">{report.title}</h3>
-              <p className="mt-1.5 flex-1 text-[13px] leading-5 text-slate-600">{report.description}</p>
+              <h3 className="mt-4 serif font-semibold tracking-tight text-charcoal">{report.title}</h3>
+              <p className="mt-1.5 flex-1 text-[13px] leading-5 text-muted">{report.description}</p>
               <div className="mt-4 flex items-center gap-2">
                 <Button variant="secondary" size="sm" className="flex-1">
                   <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden />
                   Export
                 </Button>
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-md text-slate-400 transition-colors group-hover:bg-slate-100 group-hover:text-ink">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-muted">
                   <ArrowUpRight className="h-4 w-4" aria-hidden />
                 </span>
               </div>
@@ -171,7 +172,7 @@ export default function ReportsPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px]">
             <caption className="sr-only">Report card readiness by class</caption>
-            <thead className="border-b border-line bg-slate-50/70">
+            <thead className="border-b border-line bg-white">
               <tr>
                 <th scope="col" className="table-head">Class</th>
                 <th scope="col" className="table-head">Learners</th>
@@ -185,30 +186,25 @@ export default function ReportsPage() {
               {reportCards.map((row) => {
                 const rate = Math.round((row.ready / row.learners) * 100);
                 return (
-                  <tr key={row.grade} className="hover:bg-slate-50/60">
+                  <tr key={row.grade} className="hover:bg-surface">
                     <td className="table-cell font-semibold text-ink">{row.grade}</td>
                     <td className="table-cell tabular-nums text-charcoal">{row.learners}</td>
                     <td className="table-cell tabular-nums text-charcoal">{row.ready}</td>
                     <td className="table-cell">
                       <div className="flex items-center gap-2">
-                        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
-                          <div
-                            className={`h-full rounded-full ${rate === 100 ? "bg-emerald-500" : rate >= 80 ? "bg-primary" : "bg-amber-400"}`}
-                            style={{ width: `${rate}%` }}
-                          />
-                        </div>
+                        <Progress value={rate} />
                         <span className="text-xs font-semibold tabular-nums text-charcoal">{rate}%</span>
                       </div>
                     </td>
                     <td className="table-cell">
-                      <Badge variant={row.status === "Complete" ? "success" : row.status === "In progress" ? "info" : "warning"} dot>
+                      <Badge variant="neutral" dot>
                         {row.status}
                       </Badge>
                     </td>
                     <td className="table-cell text-right">
                       <button
                         type="button"
-                        className="text-xs font-semibold text-primary hover:text-primary-dark disabled:cursor-not-allowed disabled:text-slate-400"
+                        className="text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal disabled:cursor-not-allowed disabled:text-muted"
                         disabled={row.ready === 0}
                       >
                         {row.status === "Complete" ? "Download PDF" : "View progress"}
@@ -222,7 +218,7 @@ export default function ReportsPage() {
         </div>
         <CardFooter>
           <p className="text-xs text-muted">Report cards include learning area mastery, co-curricular notes and next steps.</p>
-          <Badge variant="success" dot>274 ready</Badge>
+          <Badge variant="neutral" dot>274 ready</Badge>
         </CardFooter>
       </Card>
     </div>

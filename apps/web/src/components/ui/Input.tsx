@@ -25,12 +25,12 @@ export function Field({
       {label && (
         <label htmlFor={htmlFor} className="block text-sm font-medium text-charcoal">
           {label}
-          {required && <span className="ml-0.5 text-red-600" aria-hidden>*</span>}
+          {required && <span className="ml-0.5 text-pastel-text-red" aria-hidden>*</span>}
         </label>
       )}
       {children}
       {error ? (
-        <p role="alert" className="text-xs font-medium text-red-600">
+        <p role="alert" className="text-xs font-medium text-pastel-text-red">
           {error}
         </p>
       ) : hint ? (
@@ -56,7 +56,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <Field label={label} htmlFor={inputId} error={error} hint={hint} required={props.required}>
       <div className="relative">
         {leftIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
             {leftIcon}
           </span>
         )}
@@ -66,7 +66,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           className={cn(
             "input-base",
             leftIcon && "pl-9",
-            error && "border-red-400 focus:border-red-500 focus:ring-red-500/15",
+            error && "border-pastel-text-red focus:border-pastel-text-red focus:ring-pastel-text-red/15",
             className,
           )}
           aria-invalid={error ? true : undefined}
@@ -124,7 +124,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         id={textareaId}
         className={cn(
           "input-base h-auto min-h-[104px] resize-y py-2.5",
-          error && "border-red-400",
+          error && "border-pastel-text-red",
           className,
         )}
         {...props}

@@ -5,11 +5,9 @@ import {
   ArrowUpRight,
   Banknote,
   CheckCircle2,
-  Download,
   Loader2,
   Phone,
   Plus,
-  Send,
   Smartphone,
   Wallet,
 } from "lucide-react";
@@ -64,7 +62,6 @@ export function FinanceClient() {
     };
   }, []);
 
-  // Re-fetch transactions after a successful STK push.
   const refreshTransactions = useCallback(async () => {
     try {
       const res = await fetch("/api/finance");
@@ -108,7 +105,7 @@ export function FinanceClient() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          studentId: "00000000-0000-4000-8000-000000000801", // demo Brian Otieno
+          studentId: "00000000-0000-4000-8000-000000000801",
           studentName: "Brian Otieno",
           amount: numeric,
           description,
@@ -121,7 +118,6 @@ export function FinanceClient() {
       }
       await res.json();
       setStkSent(true);
-      // Refresh transactions so the new pending invoice appears.
       refreshTransactions();
     } catch (err) {
       setStkError(err instanceof Error ? err.message : "Failed to send STK push");
@@ -141,32 +137,34 @@ export function FinanceClient() {
   if (error) {
     return (
       <div className="space-y-6">
-        <Card><p className="p-6 text-sm text-danger">{error}</p></Card>
+        <Card><p className="p-6 text-sm text-pastel-text-red">{error}</p></Card>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-16">
       <PageHeader
         title="Fees & Finance"
         description="Term fee structures, M-Pesa reconciliation, payments and arrears for Green Valley Academy."
         meta={
           <>
             <span>Term 1, 2026</span>
-            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
             <span>Billed KES 6.2M</span>
-            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
             <span>Collected KES 5.1M</span>
           </>
         }
         actions={
           <>
             <Button variant="secondary" size="sm">
-              <Download className="h-3.5 w-3.5" aria-hidden />
+              <span className="flex h-3.5 w-3.5 items-center justify-center">
+                <DownloadIcon />
+              </span>
               Export statement
             </Button>
-            <Button variant="accent" size="sm">
+            <Button variant="secondary" size="sm">
               <Plus className="h-3.5 w-3.5" aria-hidden />
               Record payment
             </Button>
@@ -174,12 +172,11 @@ export function FinanceClient() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Collected this term"
           value={`KES ${(stats?.collected ?? 0).toLocaleString()}`}
           delta={`${stats?.rate ?? 0}% collected`}
-          trend="up"
           hint={`KES ${(stats?.total ?? 0).toLocaleString()} billed`}
           icon={<Wallet className="h-4 w-4" aria-hidden />}
         />
@@ -187,7 +184,6 @@ export function FinanceClient() {
           label="Outstanding balance"
           value={`KES ${((stats?.total ?? 0) - (stats?.collected ?? 0)).toLocaleString()}`}
           delta="Live"
-          trend="up"
           hint={`${stats?.pending ?? 0} pending / failed transactions`}
           icon={<Banknote className="h-4 w-4" aria-hidden />}
         />
@@ -195,7 +191,6 @@ export function FinanceClient() {
           label="M-Pesa today"
           value="KES 285,400"
           delta="+18%"
-          trend="up"
           hint="11 transactions reconciled"
           icon={<Smartphone className="h-4 w-4" aria-hidden />}
         />
@@ -203,9 +198,8 @@ export function FinanceClient() {
           label="Reminders sent"
           value="106"
           delta="8 pending"
-          trend="down"
           hint="Term 1 fee reminder campaign"
-          icon={<Send className="h-4 w-4" aria-hidden />}
+          icon={<Phone className="h-4 w-4" aria-hidden />}
         />
       </div>
 
@@ -214,7 +208,7 @@ export function FinanceClient() {
           <CardHeader
             title="Collection by grade"
             description="Share of Term 1 fees collected per grade level."
-            action={<Badge variant="success" dot>On track</Badge>}
+            action={<Badge variant="info">On track</Badge>}
           />
           <CardContent className="space-y-4">
             {collectionByGrade.map((row) => (
@@ -246,7 +240,7 @@ export function FinanceClient() {
             title="M-Pesa STK Push"
             description="Prompt a guardian to pay directly from their phone."
             icon={<Smartphone className="h-4 w-4" aria-hidden />}
-            action={<Badge variant="success">Daraja API</Badge>}
+            action={<Badge variant="info">Daraja API</Badge>}
           />
           <form onSubmit={sendStkPush}>
             <CardContent className="space-y-4">
@@ -288,14 +282,14 @@ export function FinanceClient() {
                 onChange={(e) => setDescription(e.target.value)}
               />
               {stkError && (
-                <p role="alert" className="text-xs font-medium text-red-600">{stkError}</p>
+                <p role="alert" className="text-xs font-medium text-pastel-text-red">{stkError}</p>
               )}
               {stkSent && (
-                <div role="status" className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-900">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+                <div role="status" className="flex items-start gap-2.5 rounded-md border border-line bg-pastel-green px-4 py-3 text-sm text-pastel-text-green">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                   <div>
-                    <p className="font-semibold">STK push sent</p>
-                    <p className="mt-0.5 text-xs leading-5 text-emerald-800">
+                    <p className="font-semibold text-ink">STK push sent</p>
+                    <p className="mt-0.5 text-xs leading-5 text-charcoal">
                       {formatKES(Number(amount.replace(/[^0-9]/g, "")) || 0)} requested from {phone}. Waiting for the guardian to enter their M-Pesa PIN.
                     </p>
                   </div>
@@ -305,7 +299,7 @@ export function FinanceClient() {
             <CardFooter>
               <p className="text-xs text-muted">Test till · Daraja sandbox</p>
               <Button type="submit" variant="primary" size="sm" disabled={sending}>
-                {sending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Phone className="h-3.5 w-3.5" aria-hidden />}
+                {sending ? <Loader2 className="h-3.5 w-3.5" aria-hidden /> : <Phone className="h-3.5 w-3.5" aria-hidden />}
                 {sending ? "Sending…" : "Send STK push"}
               </Button>
             </CardFooter>
@@ -318,7 +312,7 @@ export function FinanceClient() {
           title="Recent payments"
           description="M-Pesa and bank transactions reconciled against learner accounts."
           action={
-            <div className="flex flex-wrap gap-1 rounded-md bg-slate-100 p-0.5" role="tablist" aria-label="Filter payments">
+            <div className="flex flex-wrap gap-1 rounded-sm bg-surface p-0.5" role="tablist" aria-label="Filter payments">
               {filters.map((item) => (
                 <button
                   key={item}
@@ -327,8 +321,8 @@ export function FinanceClient() {
                   aria-selected={filter === item}
                   onClick={() => setFilter(item)}
                   className={cn(
-                    "rounded px-2.5 py-1 text-xs font-semibold transition-colors",
-                    filter === item ? "bg-white text-ink shadow-xs" : "text-muted hover:text-charcoal",
+                    "rounded-sm px-2.5 py-1 text-xs font-semibold transition-colors",
+                    filter === item ? "bg-white text-ink" : "text-muted hover:text-charcoal",
                   )}
                 >
                   {item}
@@ -339,7 +333,7 @@ export function FinanceClient() {
         />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px]">
-            <thead className="border-b border-line bg-slate-50/70">
+            <thead className="border-b border-line">
               <tr>
                 <th scope="col" className="table-head">Learner</th>
                 <th scope="col" className="table-head">Reference</th>
@@ -351,7 +345,7 @@ export function FinanceClient() {
             </thead>
             <tbody className="divide-y divide-line">
               {filtered.map((tx) => (
-                <tr key={tx.id} className="hover:bg-slate-50/60">
+                <tr key={tx.id} className="hover:bg-surface">
                   <td className="table-cell">
                     <p className="font-semibold text-ink">{tx.student}</p>
                     <p className="text-xs text-muted">{tx.grade}</p>
@@ -361,7 +355,10 @@ export function FinanceClient() {
                   <td className="table-cell text-xs text-muted">{tx.date}</td>
                   <td className="table-cell text-right font-semibold tabular-nums">{formatKES(tx.amount)}</td>
                   <td className="table-cell text-right">
-                    <Badge variant={tx.status === "Completed" ? "success" : tx.status === "Pending" ? "warning" : "danger"} dot>
+                    <Badge
+                      variant={tx.status === "Completed" ? "info" : tx.status === "Pending" ? "warning" : "danger"}
+                      dot
+                    >
                       {tx.status}
                     </Badge>
                   </td>
@@ -379,7 +376,7 @@ export function FinanceClient() {
         </div>
         <CardFooter>
           <p className="inline-flex items-center gap-1.5 text-xs text-muted">
-            <ArrowUpRight className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
+            <ArrowUpRight className="h-3.5 w-3.5 text-pastel-text-green" aria-hidden />
             Reconciliation auto-matches 96% of M-Pesa references.
           </p>
           <button type="button" className="text-xs font-semibold text-primary hover:text-primary-dark">
@@ -388,5 +385,24 @@ export function FinanceClient() {
         </CardFooter>
       </Card>
     </div>
+  );
+}
+
+function DownloadIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" x2="12" y1="15" y2="3" />
+    </svg>
   );
 }

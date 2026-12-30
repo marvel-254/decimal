@@ -104,7 +104,7 @@ export function TeacherClient() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-medium text-muted">Teacher portal · {new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
+            <h1 className="mt-1 serif font-bold tracking-tight text-ink sm:text-[28px]">
               {teacher ? `Good morning, ${teacher.firstName} ${teacher.lastName}` : "Good morning, Teacher"}
             </h1>
             <p className="mt-1 text-sm text-muted">
@@ -115,10 +115,10 @@ export function TeacherClient() {
             type="button"
             onClick={() => setOffline((v) => !v)}
             className={cn(
-              "inline-flex h-10 items-center gap-2 self-start rounded-md border px-3 text-xs font-semibold transition-colors sm:self-auto",
+              "inline-flex h-10 items-center gap-2 self-start rounded-sm border px-3 text-xs font-semibold transition-colors sm:self-auto",
               offline
-                ? "border-amber-200 bg-amber-50 text-amber-900"
-                : "border-emerald-200 bg-emerald-50 text-emerald-800",
+                ? "border-line bg-surface text-charcoal"
+                : "border-line bg-surface text-charcoal",
             )}
           >
             {offline ? <WifiOff className="h-4 w-4" aria-hidden /> : <Wifi className="h-4 w-4" aria-hidden />}
@@ -127,11 +127,11 @@ export function TeacherClient() {
         </div>
 
         {offline && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <div className="mt-4 flex items-start gap-2.5 rounded-sm border border-line bg-surface px-4 py-3 text-sm text-charcoal">
             <CloudOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             <div className="flex-1">
-              <p className="font-semibold">You&apos;re working offline</p>
-              <p className="text-xs leading-5 text-amber-800">
+              <p className="serif font-semibold">You&apos;re working offline</p>
+              <p className="text-xs leading-5 text-muted">
                 Attendance and marks are saved on this device. They&apos;ll sync automatically when
                 the connection returns.
               </p>
@@ -139,7 +139,7 @@ export function TeacherClient() {
             <button
               type="button"
               onClick={() => setOffline(false)}
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-amber-900 hover:underline"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden />
               Reconnect
@@ -154,7 +154,7 @@ export function TeacherClient() {
               title="Today's lessons"
               description="Saturday timetable · 5 periods"
               icon={<CalendarDays className="h-4 w-4" aria-hidden />}
-              action={<Badge variant="info">Next: 10:20 · Grade 9A</Badge>}
+              action={<Badge variant="neutral">Next: 10:20 · Grade 9A</Badge>}
             />
             <ul className="divide-y divide-line">
               {[
@@ -168,7 +168,7 @@ export function TeacherClient() {
                   key={`${lesson.time}-${lesson.className}`}
                   className={cn(
                     "flex flex-wrap items-center gap-3 px-5 py-3.5 sm:flex-nowrap",
-                    lesson.status === "current" && "bg-primary-soft/50",
+                    lesson.status === "current" && "bg-surface",
                   )}
                 >
                   <span className="w-[92px] shrink-0 text-xs font-semibold tabular-nums text-charcoal">
@@ -178,7 +178,7 @@ export function TeacherClient() {
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="text-[13px] font-semibold text-ink">{lesson.subject}</span>
                       <span className="text-xs text-muted">{lesson.className}</span>
-                      {lesson.status === "current" && <Badge variant="info" dot>Now</Badge>}
+                      {lesson.status === "current" && <Badge variant="neutral" dot>Now</Badge>}
                     </span>
                     <span className="mt-0.5 flex items-center gap-1 text-[11px] text-muted">
                       <MapPin className="h-3 w-3" aria-hidden />
@@ -186,12 +186,12 @@ export function TeacherClient() {
                     </span>
                   </span>
                   {lesson.status === "done" ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-charcoal">
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
                       Register marked
                     </span>
                   ) : lesson.status === "current" ? (
-                    <Button href="#attendance" variant="primary" size="sm">
+                    <Button href="#attendance" variant="secondary" size="sm">
                       Take register
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden />
                     </Button>
@@ -208,10 +208,10 @@ export function TeacherClient() {
             <CardHeader
               title="Your tasks"
               description={`${doneCount} of ${tasks.length} completed`}
-              action={<Badge variant={doneCount === tasks.length ? "success" : "warning"}>{tasks.length - doneCount} open</Badge>}
+              action={<Badge variant="neutral">{tasks.length - doneCount} open</Badge>}
             />
             <div className="px-5 pt-4">
-              <Progress value={Math.round((doneCount / tasks.length) * 100)} tone="primary" label="Task completion" />
+              <Progress value={Math.round((doneCount / tasks.length) * 100)} label="Task completion" />
             </div>
             <ul className="mt-2 divide-y divide-line">
               {tasks.map((task) => (
@@ -222,21 +222,19 @@ export function TeacherClient() {
                     aria-pressed={task.done}
                     aria-label={task.done ? `Mark "${task.title}" as not done` : `Complete "${task.title}"`}
                     className={cn(
-                      "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors",
-                      task.done
-                        ? "border-emerald-500 bg-emerald-500 text-white"
-                        : "border-slate-300 bg-white text-transparent hover:border-primary",
+                      "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border border-line transition-colors",
+                      task.done ? "bg-charcoal text-white border-charcoal" : "bg-white text-transparent",
                     )}
                   >
                     <Check className="h-3.5 w-3.5" aria-hidden />
                   </button>
                   <div className="min-w-0 flex-1">
-                    <p className={cn("text-[13px] font-medium", task.done ? "text-slate-400 line-through" : "text-ink")}>
+                    <p className={cn("text-[13px] font-medium", task.done ? "text-muted line-through" : "text-ink")}>
                       {task.title}
                     </p>
                     <p className="mt-0.5 text-[11px] text-muted">{task.meta}</p>
                   </div>
-                  <a href={task.href} className="shrink-0 text-[11px] font-semibold text-primary hover:text-primary-dark">
+                  <a href={task.href} className="shrink-0 text-[11px] font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">
                     Open
                   </a>
                 </li>
@@ -255,9 +253,9 @@ export function TeacherClient() {
             icon={<Users className="h-4 w-4" aria-hidden />}
             action={
               <div className="flex items-center gap-2">
-                <Badge variant={saved ? "success" : "warning"}>{saved ? "Saved locally" : "Unsaved"}</Badge>
+                <Badge variant="neutral">{saved ? "Saved locally" : "Unsaved"}</Badge>
                 <Button
-                  variant="primary"
+                  variant="secondary"
                   size="sm"
                   onClick={() => {
                     setSaved(true);
@@ -280,12 +278,12 @@ export function TeacherClient() {
                     type="button"
                     aria-pressed={true}
                     aria-label={`${fullName}: Present`}
-                    className="flex min-h-[52px] items-center gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-left transition-colors hover:bg-emerald-50"
+                    className="flex min-h-[52px] items-center gap-2.5 rounded-sm border border-line bg-white px-3 py-2 text-left transition-colors hover:bg-surface"
                   >
                     <Avatar name={fullName} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold text-ink">{fullName}</span>
-                      <span className="text-[11px] font-medium text-emerald-700">Present</span>
+                      <span className="text-[11px] font-medium text-charcoal">Present</span>
                     </span>
                   </button>
                 );
@@ -305,12 +303,12 @@ export function TeacherClient() {
             title="My timetable"
             description="Week view · Term 1, 2026"
             icon={<CalendarDays className="h-4 w-4" aria-hidden />}
-            action={<Badge variant="success">{stats?.subjectsCovered?.length || 0} subjects</Badge>}
+            action={<Badge variant="neutral">{stats?.subjectsCovered?.length || 0} subjects</Badge>}
           />
           <CardContent>
             <div className="space-y-4">
-              <div className="flex items-center gap-4 rounded-lg border border-line bg-slate-50/60 p-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary-soft text-primary">
+              <div className="flex items-center gap-4 rounded-sm border border-line bg-surface p-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm bg-white text-charcoal">
                   <CalendarDays className="h-6 w-6" />
                 </div>
                 <div>
@@ -321,14 +319,14 @@ export function TeacherClient() {
               <ul className="divide-y divide-line">
                 {teachers.slice(0, 5).map((t) => (
                   <li key={t.id} className="flex items-center gap-3 py-2">
-                    <span className="h-8 w-0.5 rounded-full bg-primary/70" aria-hidden />
+                    <span className="h-8 w-0.5 rounded-sm bg-charcoal/30" aria-hidden />
                     <div className="min-w-0 flex-1">
                       <p className="text-[13px] font-semibold text-ink">{t.firstName} {t.lastName}</p>
                       <p className="text-[11px] text-muted">
                         {t.qualifiedSubjects?.slice(0, 3).join(", ") || t.role}
                       </p>
                     </div>
-                    <Badge variant={t.status === "active" ? "success" : "neutral"}>{t.status}</Badge>
+                    <Badge variant="neutral">{t.status}</Badge>
                   </li>
                 ))}
               </ul>
@@ -336,7 +334,7 @@ export function TeacherClient() {
           </CardContent>
           <CardFooter>
             <span className="text-xs text-muted">{teachers.length} total staff records</span>
-            <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark">
+            <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">
               <BookOpen className="h-3.5 w-3.5" aria-hidden />
               View all staff
             </button>
@@ -348,7 +346,7 @@ export function TeacherClient() {
             title="My students"
             description="Staff roster · Mathematics"
             icon={<Users className="h-4 w-4" aria-hidden />}
-            action={<Button href="/students" variant="ghost" size="sm">Student directory</Button>}
+            action={<Button href="/students" variant="secondary" size="sm">Student directory</Button>}
           />
           <ul className="divide-y divide-line">
             {teachers.slice(0, 6).map((student) => (
@@ -369,7 +367,7 @@ export function TeacherClient() {
           </ul>
           <CardFooter>
             <span className="text-xs text-muted">{teachers.length} staff members</span>
-            <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark">
+            <button type="button" className="inline-flex items-center gap-1 text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">
               <BookOpen className="h-3.5 w-3.5" aria-hidden />
               Open marks entry
             </button>
@@ -384,7 +382,7 @@ export function TeacherClient() {
             title="Messages & notices"
             description="From the school office and guardians"
             icon={<MessageSquare className="h-4 w-4" aria-hidden />}
-            action={<Badge variant="accent">2 unread</Badge>}
+            action={<Badge variant="neutral">2 unread</Badge>}
           />
           <ul className="divide-y divide-line">
             {[
@@ -393,13 +391,13 @@ export function TeacherClient() {
               { id: "3", title: "Notice: Assessment schedule", excerpt: "End-of-term assessments begin next week.", author: "Academic Office", date: "1 week ago", icon: <MessageSquare className="h-4 w-4" aria-hidden /> },
             ].map((item, index) => (
               <li key={item.id} className="flex items-start gap-3 px-5 py-3.5">
-                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-50 text-slate-500">
+                <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-line bg-white">
                   {item.icon}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-[13px] font-semibold text-ink">{item.title}</p>
-                    {index === 0 && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden />}
+                    {index === 0 && <span className="mt-1 h-2 w-2 shrink-0 rounded-sm bg-ink" aria-hidden />}
                   </div>
                   <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-muted">{item.excerpt}</p>
                   <p className="mt-1 text-[11px] text-muted">{item.author} · {item.date}</p>
@@ -409,7 +407,7 @@ export function TeacherClient() {
           </ul>
           <CardFooter>
             <p className="text-xs text-muted">Guardian replies route to your class teacher inbox.</p>
-            <a href="/teacher#messages" className="text-xs font-semibold text-primary hover:text-primary-dark">Open all messages</a>
+            <a href="/teacher#messages" className="text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">Open all messages</a>
           </CardFooter>
         </Card>
 
@@ -421,25 +419,25 @@ export function TeacherClient() {
                 <div className="flex items-center gap-3">
                   <Avatar name={`${teacher.firstName} ${teacher.lastName}`} size="lg" />
                   <div>
-                    <p className="text-[15px] font-bold text-ink">{teacher.firstName} {teacher.lastName}</p>
+                    <p className="serif font-bold text-charcoal">{teacher.firstName} {teacher.lastName}</p>
                     <p className="text-xs text-muted">{teacher.role} · {teacher.qualifiedSubjects?.join(", ") || "General"}</p>
                     <p className="mt-0.5 text-[11px] text-muted">{teacher.email || "No email"}</p>
                   </div>
                 </div>
                 <dl className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-lg border border-line bg-slate-50/60 p-3">
+                  <div className="rounded-sm border border-line bg-surface p-3">
                     <dt className="text-[11px] text-muted">Active staff</dt>
-                    <dd className="mt-0.5 text-lg font-bold text-ink">{stats?.totalActive || 0}</dd>
+                    <dd className="mt-0.5 text-lg font-bold text-charcoal">{stats?.totalActive || 0}</dd>
                   </div>
-                  <div className="rounded-lg border border-line bg-slate-50/60 p-3">
+                  <div className="rounded-sm border border-line bg-surface p-3">
                     <dt className="text-[11px] text-muted">Subjects</dt>
-                    <dd className="mt-0.5 text-lg font-bold text-ink">{stats?.subjectsCovered?.length || 0}</dd>
+                    <dd className="mt-0.5 text-lg font-bold text-charcoal">{stats?.subjectsCovered?.length || 0}</dd>
                   </div>
                 </dl>
-                <div className="rounded-lg border border-line bg-slate-50/60 p-3">
+                <div className="rounded-sm border border-line bg-surface p-3">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium text-charcoal">TPAD appraisal</span>
-                    <span className="font-semibold text-primary">Submission window open</span>
+                    <span className="font-semibold text-charcoal">Submission window open</span>
                   </div>
                   <Progress value={40} className="mt-2" label="TPAD appraisal completion" />
                   <p className="mt-1.5 text-[11px] text-muted">2 of 5 sections complete · Due 10 Jan 2027</p>
@@ -458,7 +456,7 @@ export function TeacherClient() {
         </Card>
       </div>
 
-      <div className="flex items-center justify-between rounded-lg border border-line bg-white px-4 py-3 text-xs text-muted">
+      <div className="flex items-center justify-between rounded-sm border border-line bg-white px-4 py-3 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
           <Clock className="h-3.5 w-3.5" aria-hidden />
           Offline-ready: attendance, timetable and marks work without a connection.

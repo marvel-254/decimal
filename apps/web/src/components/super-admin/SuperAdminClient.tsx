@@ -39,12 +39,12 @@ const pendingApprovals = [
 ];
 
 const activity = [
-  { time: "09:14", actor: "Grace Mwangi", action: "Published Term 1 closing day announcement at Green Valley Academy", tone: "text-primary" },
-  { time: "08:52", actor: "System", action: "Nightly backup completed for 5 schools · 0 failures", tone: "text-emerald-700" },
-  { time: "08:40", actor: "David Njoroge", action: "Approved Riverside Junior School M-Pesa integration", tone: "text-charcoal" },
-  { time: "07:58", actor: "Grace Mwangi", action: "Generated Senior School STEM timetable draft (98% satisfaction)", tone: "text-charcoal" },
-  { time: "07:30", actor: "System", action: "Daily digest delivered to 5 school principal accounts", tone: "text-emerald-700" },
-  { time: "Yesterday", actor: "Peter Njuguna", action: "Exported fee collection statement for Term 1", tone: "text-charcoal" },
+  { time: "09:14", actor: "Grace Mwangi", action: "Published Term 1 closing day announcement at Green Valley Academy" },
+  { time: "08:52", actor: "System", action: "Nightly backup completed for 5 schools · 0 failures" },
+  { time: "08:40", actor: "David Njoroge", action: "Approved Riverside Junior School M-Pesa integration" },
+  { time: "07:58", actor: "Grace Mwangi", action: "Generated Senior School STEM timetable draft (98% satisfaction)" },
+  { time: "07:30", actor: "System", action: "Daily digest delivered to 5 school principal accounts" },
+  { time: "Yesterday", actor: "Peter Njuguna", action: "Exported fee collection statement for Term 1" },
 ];
 
 type Tab = "overview" | "schools" | "users" | "monitoring";
@@ -73,17 +73,17 @@ export function SuperAdminClient() {
     <div className="space-y-6">
       {/* Context banner when impersonating a school */}
       {enteredSchool && (
-        <div className="flex flex-col gap-3 rounded-lg border border-violet-200 bg-violet-50 px-4 py-3 sm:flex-row sm:items-center">
-          <div className="flex flex-1 items-start gap-2.5 text-sm text-violet-950">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-violet-700" aria-hidden />
+        <div className="flex flex-col gap-3 rounded-sm border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center">
+          <div className="flex flex-1 items-start gap-2.5 text-sm text-charcoal">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             <div>
-              <p className="font-semibold">Support context: {enteredSchool}</p>
-              <p className="text-xs leading-5 text-violet-800">
+              <p className="serif font-semibold">Support context: {enteredSchool}</p>
+              <p className="text-xs leading-5 text-muted">
                 You are viewing as platform support. Every action taken in this school is recorded in the audit log.
               </p>
             </div>
           </div>
-          <Button variant="secondary" size="sm" className="self-start border-violet-200 text-violet-900 sm:self-center" onClick={() => setEnteredSchool(null)}>
+          <Button variant="secondary" size="sm" className="self-start sm:self-center" onClick={() => setEnteredSchool(null)}>
             Exit school context
           </Button>
         </div>
@@ -92,7 +92,7 @@ export function SuperAdminClient() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium text-muted">Platform console · Decimal</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
+          <h1 className="mt-1 serif font-bold tracking-tight text-ink sm:text-[28px]">
             Platform overview
           </h1>
           <p className="mt-1 max-w-xl text-sm text-muted">
@@ -100,7 +100,7 @@ export function SuperAdminClient() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Badge variant="success" dot>All systems operational</Badge>
+          <Badge variant="neutral" dot>All systems operational</Badge>
         </div>
       </div>
 
@@ -121,9 +121,7 @@ export function SuperAdminClient() {
             onClick={() => setTab(item.id)}
             className={cn(
               "-mb-px inline-flex min-h-10 items-center border-b-2 px-3 text-sm font-semibold transition-colors",
-              tab === item.id
-                ? "border-primary text-primary"
-                : "border-transparent text-muted hover:border-slate-300 hover:text-charcoal",
+              tab === item.id ? "border-ink text-ink" : "border-transparent text-muted hover:border-line hover:text-charcoal",
             )}
           >
             {item.label}
@@ -139,7 +137,7 @@ export function SuperAdminClient() {
                 title="Schools needing attention"
                 description="Approvals and health signals that need a platform decision."
                 icon={<AlertTriangle className="h-4 w-4" aria-hidden />}
-                action={<Badge variant="warning">{approvals.length} pending</Badge>}
+                action={<Badge variant="neutral">{approvals.length} pending</Badge>}
               />
               <ul className="divide-y divide-line">
                 {approvals.map((item) => (
@@ -151,18 +149,10 @@ export function SuperAdminClient() {
                       </p>
                     </div>
                     <div className="flex shrink-0 gap-2">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => setApprovals((prev) => prev.filter((a) => a.name !== item.name))}
-                      >
+                      <Button variant="secondary" size="sm" onClick={() => setApprovals((prev) => prev.filter((a) => a.name !== item.name))}>
                         Review
                       </Button>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => setApprovals((prev) => prev.filter((a) => a.name !== item.name))}
-                      >
+                      <Button variant="secondary" size="sm" onClick={() => setApprovals((prev) => prev.filter((a) => a.name !== item.name))}>
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
                         Approve
                       </Button>
@@ -171,8 +161,8 @@ export function SuperAdminClient() {
                 ))}
                 {approvals.length === 0 && (
                   <li className="px-5 py-10 text-center">
-                    <CheckCircle2 className="mx-auto h-6 w-6 text-emerald-600" aria-hidden />
-                    <p className="mt-2 text-sm font-semibold text-ink">No pending school approvals</p>
+                    <CheckCircle2 className="mx-auto h-6 w-6 text-charcoal/40" aria-hidden />
+                    <p className="mt-2 serif font-semibold text-charcoal">No pending school approvals</p>
                     <p className="mt-0.5 text-xs text-muted">New registrations will appear here.</p>
                   </li>
                 )}
@@ -190,10 +180,10 @@ export function SuperAdminClient() {
                         <span className="truncate font-medium text-charcoal">{school.name}</span>
                         <span className="inline-flex items-center gap-2 text-xs tabular-nums text-muted">
                           {school.health}%
-                          <span className={cn("h-2 w-2 rounded-full", school.health >= 95 ? "bg-emerald-500" : school.health >= 90 ? "bg-primary" : "bg-amber-400")} aria-hidden />
+                          <span className={cn("h-2 w-2 rounded-sm", school.health >= 95 ? "bg-charcoal" : "bg-charcoal/40")} aria-hidden />
                         </span>
                       </div>
-                      <Progress value={school.health} tone={school.health >= 95 ? "success" : school.health >= 90 ? "primary" : "warning"} className="mt-1.5" label={`${school.name} health`} />
+                      <Progress value={school.health} className="mt-1.5" label={`${school.name} health`} />
                     </div>
                   ))}
               </CardContent>
@@ -209,7 +199,7 @@ export function SuperAdminClient() {
                     <span className="w-12 shrink-0 text-[11px] font-medium tabular-nums text-muted">{item.time}</span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[13px] leading-5 text-charcoal">{item.action}</p>
-                      <p className={cn("mt-0.5 text-[11px] font-medium", item.tone)}>{item.actor}</p>
+                      <p className="mt-0.5 text-[11px] font-medium text-charcoal">{item.actor}</p>
                     </div>
                   </li>
                 ))}
@@ -220,17 +210,17 @@ export function SuperAdminClient() {
               <CardHeader title="Plan distribution" description="Schools by subscription plan" icon={<Globe className="h-4 w-4" aria-hidden />} />
               <CardContent className="space-y-3 text-sm">
                 {[
-                  { plan: "School Pro", count: 3, share: 60, tone: "bg-primary" },
-                  { plan: "Public School", count: 2, share: 30, tone: "bg-emerald-500" },
-                  { plan: "Starter", count: 1, share: 10, tone: "bg-slate-300" },
+                  { plan: "School Pro", count: 3, share: 60 },
+                  { plan: "Public School", count: 2, share: 30 },
+                  { plan: "Starter", count: 1, share: 10 },
                 ].map((row) => (
                   <div key={row.plan}>
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-charcoal">{row.plan}</span>
                       <span className="text-xs tabular-nums text-muted">{row.count} school{row.count === 1 ? "" : "s"}</span>
                     </div>
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div className={`h-full rounded-full ${row.tone}`} style={{ width: `${row.share}%` }} />
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-surface">
+                      <div className="h-full rounded-sm bg-charcoal" style={{ width: `${row.share}%` }} />
                     </div>
                   </div>
                 ))}
@@ -248,7 +238,7 @@ export function SuperAdminClient() {
               <p className="text-xs text-muted">{schools.length} registered organisations</p>
             </div>
             <div className="relative w-full sm:w-72">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
               <input
                 type="search"
                 value={query}
@@ -262,7 +252,7 @@ export function SuperAdminClient() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px]">
               <caption className="sr-only">Schools on the Decimal platform</caption>
-              <thead className="border-b border-line bg-slate-50/70">
+              <thead className="border-b border-line bg-white">
                 <tr>
                   <th scope="col" className="table-head">School</th>
                   <th scope="col" className="table-head">County</th>
@@ -275,10 +265,10 @@ export function SuperAdminClient() {
               </thead>
               <tbody className="divide-y divide-line">
                 {filteredSchools.map((school) => (
-                  <tr key={school.id} className="hover:bg-slate-50/60">
+                  <tr key={school.id} className="hover:bg-surface">
                     <td className="table-cell">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-ink text-[11px] font-bold text-white">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-charcoal text-[11px] font-bold text-white">
                           {school.name.split(" ").slice(0, 2).map((w) => w[0]).join("")}
                         </span>
                         <div className="min-w-0">
@@ -293,7 +283,7 @@ export function SuperAdminClient() {
                     <td className="table-cell">
                       {school.health > 0 ? (
                         <div className="flex items-center gap-2">
-                          <Progress value={school.health} tone={school.health >= 95 ? "success" : school.health >= 90 ? "primary" : "warning"} className="w-16" label={`${school.name} health`} />
+                          <Progress value={school.health} className="w-16" label={`${school.name} health`} />
                           <span className="text-xs font-semibold tabular-nums text-charcoal">{school.health}%</span>
                         </div>
                       ) : (
@@ -301,15 +291,13 @@ export function SuperAdminClient() {
                       )}
                     </td>
                     <td className="table-cell">
-                      <Badge variant={school.status === "Active" ? "success" : school.status === "Trial" ? "info" : "warning"} dot>
-                        {school.status}
-                      </Badge>
+                      <Badge variant="neutral" dot>{school.status}</Badge>
                     </td>
                     <td className="table-cell text-right">
                       <button
                         type="button"
                         onClick={() => setEnteredSchool(school.name)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary-dark"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal"
                       >
                         <LogIn className="h-3.5 w-3.5" aria-hidden />
                         Enter
@@ -354,7 +342,7 @@ export function SuperAdminClient() {
                     <p className="truncate text-[11px] text-muted">{user.role} · {user.school}</p>
                   </div>
                 </div>
-                <Badge variant={user.status === "Active" ? "success" : "warning"} dot>{user.status}</Badge>
+                <Badge variant="neutral" dot>{user.status}</Badge>
                 <span className="text-[11px] text-muted sm:w-32 sm:text-right">{user.last}</span>
               </li>
             ))}
@@ -365,7 +353,7 @@ export function SuperAdminClient() {
       {tab === "monitoring" && (
         <div className="grid gap-6 lg:grid-cols-2">
           <Card>
-            <CardHeader title="Service health" description="Core platform services" icon={<Server className="h-4 w-4" aria-hidden />} action={<Badge variant="success" dot>Operational</Badge>} />
+            <CardHeader title="Service health" description="Core platform services" icon={<Server className="h-4 w-4" aria-hidden />} action={<Badge variant="neutral" dot>Operational</Badge>} />
             <CardContent className="space-y-3">
               {[
                 { name: "Web application", uptime: "99.99%", latency: "128 ms" },
@@ -374,11 +362,11 @@ export function SuperAdminClient() {
                 { name: "SMS gateway", uptime: "99.91%", latency: "220 ms" },
                 { name: "Offline sync service", uptime: "99.97%", latency: "96 ms" },
               ].map((svc) => (
-                <div key={svc.name} className="flex items-center gap-3 rounded-lg border border-line px-3.5 py-2.5">
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+                <div key={svc.name} className="flex items-center gap-3 rounded-sm border border-line px-3.5 py-2.5">
+                  <span className="h-2 w-2 shrink-0 rounded-sm bg-charcoal/30" aria-hidden />
                   <span className="flex-1 text-[13px] font-medium text-charcoal">{svc.name}</span>
                   <span className="text-xs tabular-nums text-muted">p95 {svc.latency}</span>
-                  <span className="w-14 text-right text-xs font-semibold tabular-nums text-emerald-700">{svc.uptime}</span>
+                  <span className="w-14 text-right text-xs font-semibold tabular-nums text-charcoal">{svc.uptime}</span>
                 </div>
               ))}
             </CardContent>
@@ -415,11 +403,11 @@ export function SuperAdminClient() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-white px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-line bg-white px-4 py-3">
         <p className="text-xs text-muted">
           Platform operators cannot see learner records unless a school support session is active.
         </p>
-        <Button href="/settings" variant="ghost" size="sm">
+        <Button href="/settings" variant="secondary" size="sm">
           Platform settings
           <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Button>

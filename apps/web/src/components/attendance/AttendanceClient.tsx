@@ -55,11 +55,12 @@ const STATE_LABEL: Record<RegisterState, string> = {
   excused: "Excused",
 };
 
+// Monochrome register status chips per minimalist style.
 const STATE_CLASSES: Record<RegisterState, string> = {
-  present: "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
-  late: "border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100",
-  absent: "border-red-200 bg-red-50 text-red-800 hover:bg-red-100",
-  excused: "border-violet-200 bg-violet-50 text-violet-900 hover:bg-violet-100",
+  present: "border-line bg-surface text-charcoal hover:bg-surface",
+  late: "border-line bg-surface text-charcoal hover:bg-surface",
+  absent: "border-line bg-surface text-charcoal hover:bg-surface",
+  excused: "border-line bg-surface text-charcoal hover:bg-surface",
 };
 
 interface RegisterRow {
@@ -273,7 +274,7 @@ export function AttendanceClient() {
         meta={
           <>
             <span>{new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
-            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
             <span>{markType === "MORNING" ? "Morning register window" : markType}</span>
           </>
         }
@@ -283,7 +284,7 @@ export function AttendanceClient() {
               <Download className="h-3.5 w-3.5" aria-hidden />
               Export register
             </Button>
-            <Button variant="accent" size="sm" onClick={save} disabled={saving || saved}>
+            <Button variant="secondary" size="sm" onClick={save} disabled={saving || saved}>
               {saving ? <Save className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Check className="h-3.5 w-3.5" aria-hidden />}
               {saving ? "Saving…" : saved ? "Saved" : "Save attendance"}
             </Button>
@@ -292,12 +293,12 @@ export function AttendanceClient() {
       />
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="flex items-start gap-2.5 rounded-sm border border-line bg-surface px-4 py-3 text-sm text-charcoal">
           <span>{error}</span>
           <button
             type="button"
             onClick={() => setError(null)}
-            className="ml-auto shrink-0 rounded-md px-1 text-xs font-semibold text-red-700 hover:bg-red-100"
+            className="ml-auto shrink-0 rounded-sm px-1 text-xs font-semibold text-charcoal hover:bg-surface"
             aria-label="Dismiss error"
           >
             <CloseIcon />
@@ -359,7 +360,7 @@ export function AttendanceClient() {
                 description={`${visibleClasses.length} class(es) marked on ${date} · ${markType.toLowerCase()}.`}
                 icon={<CalendarCheck className="h-4 w-4" aria-hidden />}
                 action={
-                  <Badge variant={saved ? "success" : "warning"} dot>
+                  <Badge variant="neutral" dot>
                     {saved ? "Saved" : "Unsaved"}
                   </Badge>
                 }
@@ -367,7 +368,7 @@ export function AttendanceClient() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px]">
                   <caption className="sr-only">Class registers for the selected date</caption>
-                  <thead className="border-b border-line bg-slate-50/70">
+                  <thead className="border-b border-line bg-surface">
                     <tr>
                       <th scope="col" className="table-head">Class</th>
                       <th scope="col" className="table-head">Present</th>
@@ -379,17 +380,17 @@ export function AttendanceClient() {
                     {visibleClasses.map((row) => {
                       const rate = row.total > 0 ? Math.round((row.present / row.total) * 100) : 0;
                       return (
-                        <tr key={row.class_name} className="hover:bg-slate-50/60">
+                        <tr key={row.class_name} className="hover:bg-surface">
                           <td className="table-cell font-semibold text-ink">{row.class_name}</td>
                           <td className="table-cell tabular-nums">{row.present} / {row.total}</td>
                           <td className="table-cell">
                             <div className="flex items-center gap-2">
-                              <Progress value={rate} tone={rate >= 95 ? "success" : rate >= 90 ? "primary" : "warning"} className="w-20" label={`${row.class_name} attendance`} />
+                              <Progress value={rate} className="w-20" label={`${row.class_name} attendance`} />
                               <span className="text-xs font-medium tabular-nums">{rate}%</span>
                             </div>
                           </td>
                           <td className="table-cell">
-                            <Badge variant={row.marked ? "success" : "warning"} dot>
+                            <Badge variant="neutral" dot>
                               {row.marked ? "Marked" : "Pending"}
                             </Badge>
                           </td>
@@ -420,28 +421,28 @@ export function AttendanceClient() {
                 title="Register"
                 description="Tap a learner to cycle attendance status"
                 icon={<Users className="h-4 w-4" aria-hidden />}
-                action={<Badge variant={saved ? "success" : "warning"}>{saved ? "Saved" : "Unsaved"}</Badge>}
+                action={<Badge variant="neutral">{saved ? "Saved" : "Unsaved"}</Badge>}
               />
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-4 gap-2 text-center">
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-2">
-                    <p className="text-lg font-bold text-emerald-800">{presentCount}</p>
-                    <p className="text-[11px] font-medium text-emerald-700">Present</p>
+                  <div className="rounded-sm border border-line bg-surface px-2 py-2">
+                    <p className="text-lg font-bold text-ink">{presentCount}</p>
+                    <p className="text-[11px] font-medium text-muted">Present</p>
                   </div>
-                  <div className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-2">
-                    <p className="text-lg font-bold text-amber-900">{lateRows.length}</p>
-                    <p className="text-[11px] font-medium text-amber-800">Late</p>
+                  <div className="rounded-sm border border-line bg-surface px-2 py-2">
+                    <p className="text-lg font-bold text-ink">{lateRows.length}</p>
+                    <p className="text-[11px] font-medium text-muted">Late</p>
                   </div>
-                  <div className="rounded-lg border border-red-200 bg-red-50 px-2 py-2">
-                    <p className="text-lg font-bold text-red-800">{absentRows.length}</p>
-                    <p className="text-[11px] font-medium text-red-700">Absent</p>
+                  <div className="rounded-sm border border-line bg-surface px-2 py-2">
+                    <p className="text-lg font-bold text-ink">{absentRows.length}</p>
+                    <p className="text-[11px] font-medium text-muted">Absent</p>
                   </div>
-                  <div className="rounded-lg border border-violet-200 bg-violet-50 px-2 py-2">
-                    <p className="text-lg font-bold text-violet-900">{excusedCount}</p>
-                    <p className="text-[11px] font-medium text-violet-700">Excused</p>
+                  <div className="rounded-sm border border-line bg-surface px-2 py-2">
+                    <p className="text-lg font-bold text-ink">{excusedCount}</p>
+                    <p className="text-[11px] font-medium text-muted">Excused</p>
                   </div>
                 </div>
-                <ul className="divide-y divide-line rounded-lg border border-line">
+                <ul className="divide-y divide-line rounded-sm border border-line">
                   {register.map((row) => {
                     const status: RegisterState = STATUS_TO_STATE[row.status] ?? "present";
                     const next = NEXT_STATE[status];
@@ -457,7 +458,7 @@ export function AttendanceClient() {
                           onClick={() => setMark(row, next)}
                           aria-label={`${row.name}: ${STATE_LABEL[status]}. Tap to change status`}
                           className={cn(
-                            "inline-flex h-8 min-w-[84px] items-center justify-center rounded-md border px-2.5 text-xs font-semibold transition-colors",
+                            "inline-flex h-8 min-w-[84px] items-center justify-center rounded-sm border border-line px-2.5 py-2 text-xs font-semibold text-charcoal transition-colors hover:bg-surface",
                             STATE_CLASSES[status],
                           )}
                         >
@@ -479,7 +480,7 @@ export function AttendanceClient() {
               title="Absence follow-up"
               description="Absent learners this period. Notify guardians in one tap."
               icon={<AlertTriangle className="h-4 w-4" aria-hidden />}
-              action={<Badge variant="danger">{followUp.length} learners</Badge>}
+              action={<Badge variant="neutral">{followUp.length} learners</Badge>}
             />
             {followUp.length === 0 ? (
               <div className="px-5 py-10 text-center">
@@ -502,13 +503,13 @@ export function AttendanceClient() {
                       <div className="flex shrink-0 gap-2">
                         <a
                           href={`tel:${item.phone.replace(/\s/g, "")}`}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-md border border-line bg-white px-3 text-xs font-semibold text-charcoal hover:bg-slate-50"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-line bg-white px-3 py-2 text-xs font-semibold text-charcoal hover:bg-surface"
                         >
                           <Phone className="h-3.5 w-3.5" aria-hidden />
                           Call
                         </a>
                         <Button
-                          variant={isNotified ? "secondary" : "primary"}
+                          variant="secondary"
                           size="sm"
                           onClick={() => notify(item)}
                         >

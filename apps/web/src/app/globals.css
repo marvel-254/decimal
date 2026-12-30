@@ -2,13 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2");
-}
+/* Minimalist warm monochrome design system (minimalist-ui skill) */
+/* Sans-serif: Geist Sans / system-native. Serif: editorial serif for headings. */
 
 :root {
   /* Brand — warm monochrome, off-black as primary */
@@ -35,16 +30,12 @@
   --color-pastel-text-red: #9F2F2D;
   --color-pastel-text-yellow: #956400;
 
-  /* Feedback (kept for form validation) */
-  --color-success: #10b981;
-  --color-warning: #f59e0b;
-  --color-danger: #ef4444;
-  --color-info: #0ea5e9;
-
   /* Type */
-  --font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
-  --font-family-serif: '"Times New Roman"', Times, serif;
+  --font-family: "Geist Sans", "Switzer", system-ui, -apple-system,
+    "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-family-serif: "Instrument Serif", "Newsreader", "Playfair Display",
+    "Times New Roman", Times, serif;
+  --font-family-mono: "Geist Mono", "SF Mono", "JetBrains Mono", monospace;
 
   /* Spacing scale */
   --space-1: 0.25rem;
@@ -54,9 +45,10 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   --space-12: 3rem;
+  --space-16: 4rem;
 
   /* Radii — crisp, max 8px/12px */
-  --radius-sm: 0.125rem;
+  --radius-sm: 0.25rem;
   --radius: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
@@ -92,6 +84,13 @@
     text-wrap: balance;
   }
 
+  h1,
+  h2 {
+    font-family: var(--font-family-serif);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
   p {
     text-wrap: pretty;
   }
@@ -104,11 +103,11 @@
 @layer components {
   /* Minimalist card — crisp border, ultra-flat, no shadow */
   .card {
-    @apply rounded-md border border-line bg-white shadow-xs;
+    @apply rounded-lg border border-line bg-white shadow-none;
   }
 
   .card-hover {
-    @apply transition-all duration-200 hover:border-charcoal/60 hover:bg-white;
+    @apply transition-colors duration-200 hover:border-charcoal/60 hover:bg-white;
   }
 
   .table-cell {
@@ -120,7 +119,7 @@
   }
 
   .input-base {
-    @apply h-11 w-full rounded-md border border-line bg-white px-3 text-sm text-ink placeholder:text-charcoal shadow-xs transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400;
+    @apply h-11 w-full rounded-md border border-line bg-white px-3 text-sm text-ink placeholder:text-charcoal transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400;
   }
 
   .scrollbar-thin {
@@ -150,6 +149,14 @@
 
   .animation-delay-300 {
     animation-delay: 300ms;
+  }
+
+  .serif {
+    font-family: var(--font-family-serif);
+  }
+
+  .mono {
+    font-family: var(--font-family-mono);
   }
 }
 

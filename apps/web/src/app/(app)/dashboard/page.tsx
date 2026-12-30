@@ -10,11 +10,9 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock,
-  Download,
   FileText,
   MessageSquare,
   Plus,
-  Sparkles,
   Users,
   Wallet,
 } from "lucide-react";
@@ -68,11 +66,11 @@ interface AttentionItem {
   href: string;
 }
 
-const severityStyles: Record<string, { stripe: string; badge: "danger" | "warning" | "info" | "accent" | "neutral"; label: string }> = {
-  critical: { stripe: "border-l-red-600", badge: "danger", label: "Critical" },
-  high: { stripe: "border-l-orange-500", badge: "accent", label: "High" },
-  medium: { stripe: "border-l-amber-400", badge: "warning", label: "Medium" },
-  low: { stripe: "border-l-blue-400", badge: "info", label: "Low" },
+const severityStyles: Record<string, { badge: "danger" | "warning" | "info" | "accent" | "neutral"; label: string }> = {
+  critical: { badge: "danger", label: "Critical" },
+  high: { badge: "danger", label: "High" },
+  medium: { badge: "warning", label: "Medium" },
+  low: { badge: "neutral", label: "Low" },
 };
 
 const statIcons = [CalendarCheck, Users, Wallet, Users];
@@ -105,14 +103,11 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="space-y-6">
-        <PageHeader
-          title="Dashboard"
-          description="Loading school data..."
-        />
+        <PageHeader title="Dashboard" description="Loading school data..." />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
             <Card key={i}>
-              <div className="h-24 animate-pulse bg-slate-100" />
+              <div className="h-24 animate-pulse bg-surface" />
             </Card>
           ))}
         </div>
@@ -126,7 +121,7 @@ export default function DashboardPage() {
         <PageHeader title="Dashboard" description="Failed to load dashboard" />
         <Card>
           <CardContent className="py-8 text-center">
-            <p className="text-sm text-red-600">{error || "Failed to load dashboard data"}</p>
+            <p className="text-sm text-pastel-text-red">{error || "Failed to load dashboard data"}</p>
             <Button variant="secondary" className="mt-4" onClick={fetchStats}>
               Retry
             </Button>
@@ -136,9 +131,8 @@ export default function DashboardPage() {
     );
   }
 
-  // Build attention items from real data
   const attentionItems: AttentionItem[] = [];
-  
+
   if (stats.students.outstandingFees > 0) {
     attentionItems.push({
       id: "fees",
@@ -175,7 +169,6 @@ export default function DashboardPage() {
     });
   }
 
-  // If no attention items, show a clean state
   if (attentionItems.length === 0) {
     attentionItems.push({
       id: "all-clear",
@@ -270,25 +263,29 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-16">
       <PageHeader
         title="Good morning"
         description="Here is what needs your attention across your school today."
         meta={
           <>
             <span>{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
-            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
             <span>Term 1, 2026</span>
           </>
         }
         actions={
           <>
             <Button href="/reports" variant="secondary" size="sm">
-              <Download className="h-4 w-4" aria-hidden />
+              <span className="flex h-4 w-4 items-center justify-center">
+                <DownloadIcon />
+              </span>
               Export summary
             </Button>
             <Button href="/timetable" variant="primary" size="sm">
-              <Sparkles className="h-4 w-4" aria-hidden />
+              <span className="flex h-4 w-4 items-center justify-center">
+                <CalendarDays className="h-3.5 w-3.5" aria-hidden />
+              </span>
               Timetable workspace
             </Button>
           </>
@@ -296,15 +293,13 @@ export default function DashboardPage() {
       />
 
       {/* Needs attention */}
-      <section className="card overflow-hidden" aria-labelledby="attention-heading">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-orange-50/50 px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <h2 id="attention-heading" className="text-sm font-bold uppercase tracking-[0.06em] text-charcoal">
+      <section aria-labelledby="attention-heading" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+          <div className="flex items-center gap-2">
+            <h2 id="attention-heading" className="serif text-sm font-semibold uppercase tracking-[0.06em] text-charcoal">
               Needs your attention
             </h2>
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-white">
-              {attentionItems.length}
-            </span>
+            <Badge variant="neutral">{attentionItems.length}</Badge>
           </div>
           <p className="inline-flex items-center gap-1.5 text-xs text-muted">
             <Clock className="h-3.5 w-3.5" aria-hidden />
@@ -317,16 +312,14 @@ export default function DashboardPage() {
             return (
               <li
                 key={item.id}
-                className={`flex flex-col gap-3 border-l-4 px-5 py-4 sm:flex-row sm:items-center sm:gap-5 ${style.stripe}`}
+                className={`flex flex-col gap-3 border-l-2 border-charcoal px-5 py-4 sm:flex-row sm:items-center sm:gap-5`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={style.badge} dot>
-                      {style.label}
-                    </Badge>
+                    <Badge variant={style.badge}>{style.label}</Badge>
                     <p className="text-sm font-semibold text-ink">{item.title}</p>
                   </div>
-                  <p className="mt-1.5 text-sm leading-6 text-slate-600">{item.detail}</p>
+                  <p className="mt-1.5 text-sm leading-6 text-charcoal">{item.detail}</p>
                   <p className="mt-1 text-xs text-muted">{item.meta}</p>
                 </div>
                 <Button
@@ -342,20 +335,15 @@ export default function DashboardPage() {
             );
           })}
         </ul>
-        <CardFooter className="bg-white">
-          <p className="inline-flex items-center gap-1.5 text-xs text-muted">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
-            All other school operations are on track.
-          </p>
-          <Link href="/reports" className="text-xs font-semibold text-primary hover:text-primary-dark">
-            View weekly brief
-          </Link>
-        </CardFooter>
+        <div className="flex items-center gap-2 text-xs text-muted">
+          <CheckCircle2 className="h-3.5 w-3.5 text-pastel-text-green" aria-hidden />
+          <span>All other school operations are on track.</span>
+        </div>
       </section>
 
       {/* Today overview */}
-      <section aria-label="Today's school overview">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Today's school overview" className="space-y-3">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {todayStats.map((stat, index) => {
             const Icon = statIcons[index];
             return (
@@ -364,7 +352,6 @@ export default function DashboardPage() {
                 label={stat.label}
                 value={stat.value}
                 delta={stat.delta}
-                trend={stat.trend as any}
                 hint={stat.hint}
                 href={stat.href}
                 icon={<Icon className="h-4 w-4" aria-hidden />}
@@ -374,72 +361,72 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* Performance + right rail */}
+      {/* Performance + registers rail */}
       <div className="grid gap-6 xl:grid-cols-[1.65fr_1fr]">
         <Card>
           <CardHeader
             title="School performance"
             description="Attendance and fee collection over the last seven weeks."
-            action={
-              <Badge variant="success" dot>
-                Trending up
-              </Badge>
-            }
+            action={<Badge variant="info">Trending up</Badge>}
           />
-          <CardContent className="grid gap-8 sm:grid-cols-2">
-            <div>
-              <div className="flex items-end justify-between">
-                <div>
+          <CardContent className="grid gap-6 sm:grid-cols-2">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-end justify-between gap-2">
+                <div className="flex flex-col gap-1">
                   <p className="text-xs font-medium text-muted">Student attendance</p>
-                  <p className="mt-1 text-2xl font-bold tracking-tight text-ink">{stats.students.avgAttendance}%</p>
+                  <p className="mt-0.5 text-2xl font-bold tracking-tight text-ink">{stats.students.avgAttendance}%</p>
                 </div>
-                <p className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700">
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                <p className="inline-flex items-center gap-1 text-xs font-semibold text-pastel-text-green">
+                  <ArrowUpRight className="h-3 w-3" aria-hidden />
                   vs last week
                 </p>
               </div>
-              <TrendChart data={attendanceTrend} tone="success" className="mt-5" />
+              <TrendChart data={attendanceTrend} tone="primary" className="mt-4" />
             </div>
-            <div>
-              <div className="flex items-end justify-between">
-                <div>
+            <div className="flex flex-col gap-2">
+              <div className="flex items-end justify-between gap-2">
+                <div className="flex flex-col gap-1">
                   <p className="text-xs font-medium text-muted">Fee collection</p>
-                  <p className="mt-1 text-2xl font-bold tracking-tight text-ink">
+                  <p className="mt-0.5 text-lg font-bold text-ink">
                     {stats.finance.netRevenue > 0 ? "Active" : "No revenue"}
                   </p>
                 </div>
-                <p className="inline-flex items-center gap-0.5 text-xs font-semibold text-emerald-700">
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                <p className="inline-flex items-center gap-1 text-xs font-semibold text-pastel-text-green">
+                  <ArrowUpRight className="h-3 w-3" aria-hidden />
                   {stats.finance.totalTransactions} transactions
                 </p>
               </div>
-              <TrendChart data={feeTrend} tone="primary" className="mt-5" />
+              <TrendChart data={feeTrend} tone="primary" className="mt-4" />
             </div>
           </CardContent>
           <CardFooter>
-            <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted">
-              <span><span className="font-semibold text-charcoal">Karibu:</span> {stats.students.total} learners enrolled</span>
-              <span><span className="font-semibold text-charcoal">Collected:</span> {formatKES(stats.finance.netRevenue)} net</span>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
+              <span>
+                <span className="font-semibold text-charcoal">Karibu:</span> {stats.students.total} learners enrolled
+              </span>
+              <span>
+                <span className="font-semibold text-charcoal">Collected:</span> {formatKES(stats.finance.netRevenue)} net
+              </span>
             </div>
           </CardFooter>
         </Card>
 
-        <div className="space-y-6">
+        <div className="space-y-5">
           <Card>
             <CardHeader
               title="Timetable draft"
               description="Senior School · STEM pathway"
               icon={<CalendarDays className="h-4 w-4" aria-hidden />}
-              action={<Badge variant="success">{stats.timetables.published} published</Badge>}
+              action={<Badge variant="info">{stats.timetables.published} published</Badge>}
             />
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between rounded-lg border border-line bg-slate-50/70 p-3">
-                <div>
+              <div className="flex items-center justify-between rounded-md border border-line bg-surface p-3">
+                <div className="flex flex-col gap-1">
                   <p className="text-xs font-medium text-muted">Preference satisfaction</p>
                   <p className="mt-0.5 text-lg font-bold text-ink">98%</p>
                 </div>
-                <div className="w-28">
-                  <Progress value={98} tone="success" label="Preference satisfaction" />
+                <div className="w-24">
+                  <Progress value={98} tone="primary" label="Preference satisfaction" />
                   <p className="mt-1.5 text-right text-[11px] text-muted">1 soft preference</p>
                 </div>
               </div>
@@ -451,7 +438,7 @@ export default function DashboardPage() {
                 ].map((lesson) => (
                   <li key={lesson.time} className="flex items-center gap-3">
                     <span className="w-11 shrink-0 text-xs font-semibold tabular-nums text-muted">{lesson.time}</span>
-                    <span className="h-8 w-0.5 rounded-full bg-primary/70" aria-hidden />
+                    <span className="h-8 w-[1px] bg-primary/40" aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold text-ink">{lesson.subject}</span>
                       <span className="block text-[11px] text-muted">{lesson.teacher} · {lesson.room}</span>
@@ -462,7 +449,7 @@ export default function DashboardPage() {
             </CardContent>
             <CardFooter>
               <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
+                <CheckCircle2 className="h-3.5 w-3.5 text-pastel-text-green" aria-hidden />
                 No hard conflicts
               </span>
               <Button href="/timetable" variant="secondary" size="sm">
@@ -488,7 +475,7 @@ export default function DashboardPage() {
                 <li key={item.id} className="px-5 py-3">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-[13px] font-semibold leading-5 text-ink">{item.title}</p>
-                    <Badge variant={item.status === "Published" ? "success" : item.status === "Scheduled" ? "info" : "neutral"}>
+                    <Badge variant={item.status === "Published" ? "info" : item.status === "Scheduled" ? "neutral" : "neutral"}>
                       {item.status}
                     </Badge>
                   </div>
@@ -513,7 +500,7 @@ export default function DashboardPage() {
         <Card>
           <CardHeader
             title="Today's class registers"
-            description={`${classRegister.filter(r => r.marked).length} of ${classRegister.length} classes have marked attendance.`}
+            description={`${classRegister.filter((r) => r.marked).length} of ${classRegister.length} classes have marked attendance.`}
             action={
               <Button href="/attendance" variant="secondary" size="sm">
                 All registers
@@ -522,7 +509,7 @@ export default function DashboardPage() {
           />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[420px]">
-              <thead className="border-b border-line bg-slate-50/60">
+              <thead className="border-b border-line">
                 <tr>
                   <th scope="col" className="table-head">Class</th>
                   <th scope="col" className="table-head">Present</th>
@@ -539,13 +526,17 @@ export default function DashboardPage() {
                       <td className="table-cell tabular-nums">{row.present} / {row.total}</td>
                       <td className="table-cell">
                         <div className="flex items-center gap-2">
-                          <Progress value={rate} tone={rate >= 95 ? "success" : rate >= 90 ? "primary" : "warning"} className="w-16" />
+                          <Progress
+                            value={rate}
+                            tone={rate >= 95 ? "success" : rate >= 90 ? "primary" : "warning"}
+                            className="w-16"
+                          />
                           <span className="text-xs font-medium tabular-nums">{rate}%</span>
                         </div>
                       </td>
                       <td className="table-cell text-right">
                         {row.marked ? (
-                          <Badge variant="success">Marked</Badge>
+                          <Badge variant="info">Marked</Badge>
                         ) : (
                           <Badge variant="warning">Pending</Badge>
                         )}
@@ -571,7 +562,7 @@ export default function DashboardPage() {
           <ul className="divide-y divide-line">
             {transactions.map((tx) => (
               <li key={tx.id} className="flex items-center gap-3 px-5 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-surface text-ink">
                   <FileText className="h-4 w-4" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -581,7 +572,7 @@ export default function DashboardPage() {
                 <div className="text-right">
                   <p className="text-[13px] font-semibold tabular-nums text-ink">{formatKES(tx.amount)}</p>
                   <Badge
-                    variant={tx.status === "Completed" ? "success" : tx.status === "Pending" ? "warning" : "danger"}
+                    variant={tx.status === "Completed" ? "info" : tx.status === "Pending" ? "warning" : "danger"}
                     className="mt-0.5 px-1.5 py-0 text-[10px]"
                   >
                     {tx.status}
@@ -593,5 +584,24 @@ export default function DashboardPage() {
         </Card>
       </div>
     </div>
+  );
+}
+
+function DownloadIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" x2="12" y1="15" y2="3" />
+    </svg>
   );
 }

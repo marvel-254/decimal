@@ -2,19 +2,17 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "accent" | "secondary" | "ghost" | "danger" | "dark";
+type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-primary text-white shadow-xs hover:bg-primary-dark active:bg-primary-dark",
-  accent:
-    "bg-accent text-white shadow-xs hover:bg-[#ea6a0c] active:bg-accent-dark",
+    "bg-primary text-white hover:bg-primary-dark active:bg-primary-dark",
   secondary:
-    "border border-line bg-white text-charcoal shadow-xs hover:border-slate-300 hover:bg-slate-50",
-  ghost: "text-charcoal hover:bg-slate-100",
-  danger: "bg-red-600 text-white shadow-xs hover:bg-red-700",
-  dark: "bg-ink text-white shadow-xs hover:bg-charcoal",
+    "border border-line bg-white text-charcoal hover:border-charcoal/60 hover:bg-white",
+  ghost: "text-charcoal hover:bg-surface",
+  danger:
+    "border border-line bg-white text-red-dark hover:bg-pastel-red hover:text-pastel-text-red",
 };
 
 const sizes: Record<Size, string> = {
@@ -43,7 +41,7 @@ type ButtonAsLink = BaseProps &
 export function Button(props: ButtonAsButton | ButtonAsLink) {
   const { variant = "primary", size = "md", className, children } = props;
   const classes = cn(
-    "inline-flex select-none items-center justify-center whitespace-nowrap rounded-md font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+    "inline-flex select-none items-center justify-center whitespace-nowrap rounded-md font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-95",
     variants[variant],
     sizes[size],
     className,

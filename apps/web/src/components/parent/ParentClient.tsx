@@ -60,13 +60,6 @@ const children = [
   },
 ];
 
-const levelStyles: Record<string, string> = {
-  EE: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  ME: "bg-blue-100 text-blue-800 border-blue-200",
-  AE: "bg-amber-100 text-amber-900 border-amber-200",
-  BE: "bg-red-100 text-red-800 border-red-200",
-};
-
 const weekdayLabels: Record<string, string> = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday" };
 
 export function ParentClient() {
@@ -84,7 +77,7 @@ export function ParentClient() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-medium text-muted">Parent portal · Term 1, 2026</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
+            <h1 className="mt-1 serif font-bold tracking-tight text-ink sm:text-[28px]">
               Karibu, Mary
             </h1>
             <p className="mt-1 text-sm text-muted">
@@ -107,18 +100,17 @@ export function ParentClient() {
         <div className="mt-5 grid gap-6 xl:grid-cols-[1.3fr_1fr]">
           <Card className="overflow-hidden">
             <div className="relative overflow-hidden bg-ink px-5 py-5 text-white">
-              <div className="pointer-events-none absolute inset-0 bg-draft-grid opacity-60" aria-hidden />
               <div className="relative flex flex-wrap items-center gap-4">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-base font-bold ring-2 ring-white/20">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/10 text-base font-bold ring-2 ring-white/20">
                   {child.name.split(" ").map((p) => p[0]).join("")}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-lg font-bold tracking-tight">{child.name}</p>
-                  <p className="text-xs text-slate-300">
+                  <p className="serif font-bold tracking-tight">{child.name}</p>
+                  <p className="text-xs text-charcoal/70">
                     {child.grade} · {child.admission} · Green Valley Academy
                   </p>
                 </div>
-                <Badge variant="success" dot>Active learner</Badge>
+                <Badge variant="neutral" dot>Active learner</Badge>
               </div>
               <div className="relative mt-5 grid grid-cols-3 gap-3">
                 {[
@@ -126,31 +118,31 @@ export function ParentClient() {
                   { label: "Fee balance", value: child.balance === 0 ? "Cleared" : formatKES(child.balance) },
                   { label: "Class teacher", value: "Mr. Kamau" },
                 ].map((item) => (
-                  <div key={item.label} className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2.5 backdrop-blur-sm">
-                    <p className="text-[11px] text-slate-400">{item.label}</p>
-                    <p className="mt-0.5 truncate text-base font-bold">{item.value}</p>
+                  <div key={item.label} className="rounded-sm border border-white/10 bg-white/[0.06] px-3 py-2.5 backdrop-blur-sm">
+                    <p className="text-[11px] text-charcoal/50">{item.label}</p>
+                    <p className="mt-0.5 truncate serif font-bold">{item.value}</p>
                   </div>
                 ))}
               </div>
             </div>
             <CardContent className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-lg border border-line bg-slate-50/60 p-4">
+              <div className="rounded-sm border border-line bg-surface p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">Next on the calendar</p>
-                <p className="mt-2 text-sm font-semibold text-ink">Term 1 closing day · 31 Dec</p>
+                <p className="mt-2 serif font-semibold text-charcoal">Term 1 closing day · 31 Dec</p>
                 <p className="mt-0.5 text-xs leading-5 text-muted">
                   Reports available on the portal from 2:00 PM. Collection closes at 4:30 PM.
                 </p>
                 <button
                   type="button"
                   onClick={() => setShowAllEvents((v) => !v)}
-                  className="mt-2.5 text-xs font-semibold text-primary hover:text-primary-dark"
+                  className="mt-2.5 text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal"
                 >
                   {showAllEvents ? "Hide events" : "See all school events"}
                 </button>
               </div>
-              <div className="rounded-lg border border-line bg-slate-50/60 p-4">
+              <div className="rounded-sm border border-line bg-surface p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">Teacher&apos;s note</p>
-                <p className="mt-2 text-sm leading-6 text-charcoal">
+                <p className="mt-2 serif text-sm leading-6 text-charcoal">
                   &ldquo;{child.name.split(" ")[0]} is settling well this term. Attendance is strong and
                   effort in class has improved.&rdquo;
                 </p>
@@ -191,7 +183,7 @@ export function ParentClient() {
                     aria-pressed={childId === c.id}
                     className={cn(
                       "flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors",
-                      childId === c.id ? "bg-primary-soft/60" : "hover:bg-slate-50",
+                      childId === c.id ? "bg-surface text-ink" : "hover:bg-surface",
                     )}
                   >
                     <Avatar name={c.name} />
@@ -201,9 +193,9 @@ export function ParentClient() {
                     </span>
                     <span className="text-right">
                       {c.balance === 0 ? (
-                        <Badge variant="success">Cleared</Badge>
+                        <Badge variant="neutral">Cleared</Badge>
                       ) : (
-                        <span className="text-xs font-semibold text-orange-800">{formatKES(c.balance)}</span>
+                        <span className="text-xs font-semibold text-charcoal">{formatKES(c.balance)}</span>
                       )}
                     </span>
                   </button>
@@ -224,21 +216,17 @@ export function ParentClient() {
             title="Attendance"
             description={`${child.name.split(" ")[0]} · Term 1, 2026`}
             icon={<CalendarCheck className="h-4 w-4" aria-hidden />}
-            action={
-              <Badge variant={child.attendance >= 95 ? "success" : child.attendance >= 90 ? "info" : "warning"} dot>
-                {child.attendance}% present
-              </Badge>
-            }
+            action={<Badge variant="neutral" dot>{child.attendance}% present</Badge>}
           />
           <CardContent className="space-y-5">
             <div className="grid grid-cols-3 gap-3 text-center">
               {[
-                { label: "Days present", value: "58", tone: "text-emerald-700" },
-                { label: "Days absent", value: "2", tone: "text-red-700" },
-                { label: "Late arrivals", value: "1", tone: "text-amber-700" },
+                { label: "Days present", value: "58" },
+                { label: "Days absent", value: "2" },
+                { label: "Late arrivals", value: "1" },
               ].map((item) => (
-                <div key={item.label} className="rounded-lg border border-line bg-slate-50/60 px-2 py-3">
-                  <p className={`text-xl font-bold tabular-nums ${item.tone}`}>{item.value}</p>
+                <div key={item.label} className="rounded-sm border border-line bg-surface px-2 py-3">
+                  <p className={`serif font-bold tabular-nums text-charcoal`}>{item.value}</p>
                   <p className="text-[11px] text-muted">{item.label}</p>
                 </div>
               ))}
@@ -251,10 +239,10 @@ export function ParentClient() {
                     key={i}
                     title={state === "P" ? "Present" : state === "A" ? "Absent" : "Late"}
                     className={cn(
-                      "inline-flex h-8 w-8 items-center justify-center rounded-md text-xs font-bold",
-                      state === "P" && "bg-emerald-100 text-emerald-800",
-                      state === "A" && "bg-red-100 text-red-800",
-                      state === "L" && "bg-amber-100 text-amber-900",
+                      "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-xs font-bold border border-line",
+                      state === "P" && "bg-white text-charcoal",
+                      state === "A" && "bg-white text-charcoal",
+                      state === "L" && "bg-white text-charcoal",
                     )}
                   >
                     {state}
@@ -264,7 +252,7 @@ export function ParentClient() {
               <p className="mt-2 text-[11px] text-muted">Green = present · Red = absent · Amber = late</p>
             </div>
             {child.attendance < 95 && (
-              <div className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/70 px-3.5 py-3 text-xs leading-5 text-amber-900">
+              <div className="flex items-start gap-2.5 rounded-sm border border-line bg-surface p-3.5 py-3 text-xs leading-5 text-charcoal">
                 <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
                 If your child is absent, please call the class teacher or reply to the school SMS so the absence can be excused.
               </div>
@@ -272,7 +260,7 @@ export function ParentClient() {
           </CardContent>
           <CardFooter>
             <p className="text-xs text-muted">Registers are marked twice daily.</p>
-            <a href="#messages" className="text-xs font-semibold text-primary hover:text-primary-dark">Message class teacher</a>
+            <a href="#messages" className="text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">Message class teacher</a>
           </CardFooter>
         </Card>
 
@@ -282,37 +270,37 @@ export function ParentClient() {
             title="Fees"
             description="Term 1, 2026 fee account"
             icon={<Wallet className="h-4 w-4" aria-hidden />}
-            action={<Badge variant={child.balance === 0 ? "success" : "warning"}>{child.balance === 0 ? "Cleared" : "Balance due"}</Badge>}
+            action={<Badge variant="neutral">{child.balance === 0 ? "Cleared" : "Balance due"}</Badge>}
           />
           <CardContent className="space-y-4">
-            <div className="rounded-lg border border-line bg-slate-50/60 p-4">
+            <div className="rounded-sm border border-line bg-surface p-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xs text-muted">Outstanding balance</p>
-                  <p className="mt-1 text-2xl font-bold tracking-tight text-ink">
+                  <p className="mt-1 serif font-bold tracking-tight text-charcoal">
                     {child.balance === 0 ? "KES 0" : formatKES(child.balance)}
                   </p>
                   <p className="mt-1 text-xs text-muted">{child.nextFee}</p>
                 </div>
-                <span className={cn("flex h-10 w-10 items-center justify-center rounded-lg", child.balance === 0 ? "bg-emerald-50 text-emerald-700" : "bg-orange-50 text-orange-700")}>
+                <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-line", child.balance === 0 ? "bg-white text-charcoal" : "bg-white text-charcoal")}>
                   {child.balance === 0 ? <CheckCircle2 className="h-5 w-5" aria-hidden /> : <Receipt className="h-5 w-5" aria-hidden />}
                 </span>
               </div>
             </div>
 
             {paid ? (
-              <div role="status" className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-900">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+              <div role="status" className="flex items-start gap-2.5 rounded-sm border border-line bg-ink px-3.5 py-3 text-sm text-white">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-charcoal/30" aria-hidden />
                 <div>
-                  <p className="font-semibold">Payment request sent</p>
-                  <p className="mt-0.5 text-xs leading-5 text-emerald-800">
+                  <p className="serif font-semibold">Payment request sent</p>
+                  <p className="mt-0.5 text-xs leading-5 text-white/80">
                     Enter your M-Pesa PIN on your phone to complete the payment. A receipt will appear here and be sent by SMS.
                   </p>
                 </div>
               </div>
             ) : child.balance > 0 ? (
               <Button
-                variant="accent"
+                variant="secondary"
                 size="md"
                 className="w-full"
                 disabled={paying}
@@ -328,30 +316,30 @@ export function ParentClient() {
                 {paying ? "Sending request…" : `Pay ${formatKES(child.balance)} via M-Pesa`}
               </Button>
             ) : (
-              <div className="flex items-center gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-3 text-sm text-emerald-900">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+              <div className="flex items-center gap-2.5 rounded-sm border border-line bg-surface p-3.5 py-3 text-sm text-charcoal">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-charcoal" aria-hidden />
                 Thank you — no balance outstanding for this term.
               </div>
             )}
 
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-[0.06em] text-muted">Recent payments</p>
-              <ul className="divide-y divide-line rounded-lg border border-line">
+              <ul className="divide-y divide-line rounded-sm border border-line">
                 {[
                   { date: "12 Dec 2026", label: "Term 1 fee payment · M-Pesa", amount: 25000, ref: "SFK7G1A2B3" },
                   { date: "04 Sep 2026", label: "Term 1 deposit · M-Pesa", amount: 15000, ref: "SFK6F9Z8Y7" },
                 ].map((tx) => (
                   <li key={tx.ref} className="flex items-center gap-3 px-3.5 py-2.5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-emerald-50 text-emerald-700">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-line bg-white">
                       <Check className="h-4 w-4" aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium text-ink">{tx.label}</p>
+                      <p className="truncate text-[13px] font-medium text-charcoal">{tx.label}</p>
                       <p className="text-[11px] text-muted">{tx.date} · {tx.ref}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[13px] font-semibold tabular-nums text-ink">{formatKES(tx.amount)}</p>
-                      <button type="button" className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:text-primary-dark">
+                      <p className="text-[13px] font-semibold tabular-nums text-charcoal">{formatKES(tx.amount)}</p>
+                      <button type="button" className="inline-flex items-center gap-1 text-[11px] font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">
                         <Download className="h-3 w-3" aria-hidden />
                         Receipt
                       </button>
@@ -371,12 +359,12 @@ export function ParentClient() {
             title="Learning progress"
             description="CBE competency levels · Term 1"
             icon={<BookOpen className="h-4 w-4" aria-hidden />}
-            action={<Badge variant="info">EE · ME · AE · BE</Badge>}
+            action={<Badge variant="neutral">EE · ME · AE · BE</Badge>}
           />
           <ul className="divide-y divide-line">
             {child.mastered.map((item) => (
               <li key={item.area} className="flex items-start gap-3 px-5 py-3.5">
-                <span className={cn("inline-flex h-9 w-10 shrink-0 items-center justify-center rounded-md border text-xs font-bold", levelStyles[item.level])}>
+                <span className={cn("inline-flex h-9 w-10 shrink-0 items-center justify-center rounded-sm border border-line text-xs font-bold text-charcoal bg-surface")}>
                   {item.level}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -407,7 +395,7 @@ export function ParentClient() {
               <div className="grid grid-cols-[52px_repeat(5,1fr)] gap-1.5">
                 <div />
                 {days.map((day) => (
-                  <div key={day} className="rounded-md bg-ink py-1.5 text-center text-xs font-semibold text-white">
+                  <div key={day} className="rounded-sm bg-ink py-1.5 text-center text-xs font-semibold text-white">
                     {day}
                   </div>
                 ))}
@@ -423,22 +411,22 @@ export function ParentClient() {
                       <div
                         key={`${day}-${periodIndex}`}
                         className={cn(
-                          "min-h-[46px] rounded-md border px-2 py-1.5",
-                          lesson?.tone === "blue" && "border-blue-200 bg-blue-50 text-blue-950",
-                          lesson?.tone === "green" && "border-emerald-200 bg-emerald-50 text-emerald-950",
-                          lesson?.tone === "orange" && "border-orange-200 bg-orange-50 text-orange-950",
-                          lesson?.tone === "violet" && "border-violet-200 bg-violet-50 text-violet-950",
-                          (!lesson || lesson.tone === "slate") && "border-slate-200 bg-slate-50 text-slate-800",
+                          "min-h-[46px] rounded-sm border border-line px-2 py-1.5",
+                          lesson?.tone === "blue" && "bg-white text-charcoal",
+                          lesson?.tone === "green" && "bg-white text-charcoal",
+                          lesson?.tone === "orange" && "bg-white text-charcoal",
+                          lesson?.tone === "violet" && "bg-white text-charcoal",
+                          (!lesson || lesson.tone === "slate") && "bg-surface text-charcoal",
                         )}
                       >
                         <p className="truncate text-[11px] font-semibold leading-4">{lesson?.subject ?? "—"}</p>
-                        <p className="truncate text-[10px] opacity-70">{lesson?.room}</p>
+                        <p className="truncate text-[10px] text-muted">{lesson?.room}</p>
                       </div>
                     );
                   })}
                 </div>
               ))}
-              <div className="mt-1.5 flex items-center justify-center rounded-md border border-dashed border-slate-300 bg-slate-50 py-1.5 text-[11px] text-slate-500">
+              <div className="mt-1.5 flex items-center justify-center rounded-sm border border-dashed border-line bg-white py-1.5 text-[11px] text-muted">
                 Break 10:00 · Lunch 12:20 · Afternoon lessons 14:00
               </div>
             </div>
@@ -470,7 +458,7 @@ export function ParentClient() {
           </ul>
           <CardFooter>
             <p className="text-xs text-muted">School office · +254 720 000 100</p>
-            <a href="tel:+254720000100" className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-dark">
+            <a href="tel:+254720000100" className="inline-flex items-center gap-1.5 text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">
               <Phone className="h-3.5 w-3.5" aria-hidden />
               Call school
             </a>
@@ -483,12 +471,12 @@ export function ParentClient() {
             <div className="flex items-center gap-3">
               <Avatar name="Mary Wanjiku" size="lg" />
               <div>
-                <p className="text-[15px] font-bold text-ink">Mary Wanjiku</p>
+                <p className="serif font-bold text-charcoal">Mary Wanjiku</p>
                 <p className="text-xs text-muted">Parent / guardian · 2 children</p>
                 <p className="mt-0.5 text-[11px] text-muted">mary.wanjiku@gmail.com</p>
               </div>
             </div>
-            <dl className="divide-y divide-line overflow-hidden rounded-lg border border-line text-sm">
+            <dl className="divide-y divide-line overflow-hidden rounded-sm border border-line text-sm">
               {[
                 ["Phone", "+254 712 000 101"],
                 ["Preferred channel", "SMS + App"],
@@ -496,7 +484,7 @@ export function ParentClient() {
               ].map(([label, value]) => (
                 <div key={label} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
                   <dt className="text-muted">{label}</dt>
-                  <dd className="font-medium text-ink">{value}</dd>
+                  <dd className="font-medium text-charcoal">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -504,8 +492,8 @@ export function ParentClient() {
               <Clock className="h-3.5 w-3.5" aria-hidden />
               Notification preferences
             </Button>
-            <div className="flex items-start gap-2 rounded-lg border border-line bg-slate-50/70 px-3 py-2.5 text-[11px] leading-5 text-muted">
-              <ArrowDownRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
+            <div className="flex items-start gap-2 rounded-sm border border-line bg-white px-3 py-2.5 text-[11px] leading-5 text-muted">
+              <ArrowDownRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-charcoal/50" aria-hidden />
               To add or remove a child from your account, contact the school office so records stay protected.
             </div>
           </CardContent>

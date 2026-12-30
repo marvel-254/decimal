@@ -25,17 +25,17 @@ import { Avatar } from "@/components/ui/Avatar";
 export const metadata: Metadata = { title: "Office" };
 
 const calendarEvents = [
-  { date: "29 Dec", title: "Senior School pathway orientation", meta: "Main hall · 09:00 · Grade 9 parents", tone: "bg-violet-50 text-violet-700" },
-  { date: "31 Dec", title: "Term 1 closing day", meta: "All classes · Reports available from 14:00", tone: "bg-orange-50 text-orange-700" },
-  { date: "06 Jan", title: "Term 2 opening day", meta: "All learners · 07:30", tone: "bg-primary-soft text-primary" },
-  { date: "15 Jan", title: "NEMIS enrolment return due", meta: "Office · Submit to Ministry of Education", tone: "bg-emerald-50 text-emerald-700" },
+  { date: "29 Dec", title: "Senior School pathway orientation", meta: "Main hall · 09:00 · Grade 9 parents" },
+  { date: "31 Dec", title: "Term 1 closing day", meta: "All classes · Reports available from 14:00" },
+  { date: "06 Jan", title: "Term 2 opening day", meta: "All learners · 07:30" },
+  { date: "15 Jan", title: "NEMIS enrolment return due", meta: "Office · Submit to Ministry of Education" },
 ];
 
 const visitors = [
-  { name: "Mary Wanjiku", purpose: "Fee payment & report collection", time: "10:12", badge: "Checked in", tone: "success" as const },
-  { name: "Peter Otieno", purpose: "Meeting with Principal", time: "09:48", badge: "With Principal", tone: "info" as const },
-  { name: "Supplier — Text Book Centre", purpose: "Library delivery", time: "09:15", badge: "Checked out", tone: "neutral" as const },
-  { name: "Halima Hassan", purpose: "Admissions enquiry", time: "08:52", badge: "Checked out", tone: "neutral" as const },
+  { name: "Mary Wanjiku", purpose: "Fee payment & report collection", time: "10:12", badge: "Checked in" },
+  { name: "Peter Otieno", purpose: "Meeting with Principal", time: "09:48", badge: "With Principal" },
+  { name: "Supplier — Text Book Centre", purpose: "Library delivery", time: "09:15", badge: "Checked out" },
+  { name: "Halima Hassan", purpose: "Admissions enquiry", time: "08:52", badge: "Checked out" },
 ];
 
 const documents = [
@@ -62,7 +62,7 @@ export default function OfficePage() {
         meta={
           <>
             <span>Saturday, 27 December 2026</span>
-            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
             <span>Office open · 08:00–16:30</span>
           </>
         }
@@ -72,7 +72,7 @@ export default function OfficePage() {
               <CalendarDays className="h-3.5 w-3.5" aria-hidden />
               School calendar
             </Button>
-            <Button variant="accent" size="sm">
+            <Button variant="secondary" size="sm">
               <Plus className="h-3.5 w-3.5" aria-hidden />
               Check in visitor
             </Button>
@@ -83,7 +83,7 @@ export default function OfficePage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Visitors today" value="4" hint="1 currently on site" icon={<DoorOpen className="h-4 w-4" aria-hidden />} />
         <StatCard label="Events this week" value="4" hint="2 requiring parent communication" icon={<CalendarDays className="h-4 w-4" aria-hidden />} />
-        <StatCard label="Open tasks" value="7" delta="3 due today" trend="down" hint="Office & compliance" icon={<ClipboardList className="h-4 w-4" aria-hidden />} />
+        <StatCard label="Open tasks" value="7" hint="Office & compliance" icon={<ClipboardList className="h-4 w-4" aria-hidden />} />
         <StatCard label="Boarding learners" value="86" hint="Grade 9–12 · 92% occupancy" icon={<Home className="h-4 w-4" aria-hidden />} />
       </div>
 
@@ -98,15 +98,15 @@ export default function OfficePage() {
           <ul className="divide-y divide-line">
             {calendarEvents.map((event) => (
               <li key={event.title} className="flex items-start gap-4 px-5 py-4">
-                <span className={`flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg text-center ${event.tone}`}>
-                  <span className="text-[10px] font-semibold uppercase leading-none">{event.date.split(" ")[1]}</span>
-                  <span className="mt-0.5 text-base font-bold leading-none">{event.date.split(" ")[0]}</span>
+                <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-sm text-center">
+                  <span className="text-[10px] font-semibold uppercase leading-none text-muted">{event.date.split(" ")[1]}</span>
+                  <span className="mt-0.5 text-base font-bold leading-none text-charcoal">{event.date.split(" ")[0]}</span>
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold text-ink">{event.title}</p>
+                  <p className="serif font-semibold text-charcoal">{event.title}</p>
                   <p className="mt-0.5 text-xs text-muted">{event.meta}</p>
                 </div>
-                <button type="button" className="shrink-0 text-xs font-semibold text-primary hover:text-primary-dark">
+                <button type="button" className="shrink-0 text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">
                   Details
                 </button>
               </li>
@@ -122,7 +122,7 @@ export default function OfficePage() {
             title="Front desk"
             description="Today&apos;s visitor log."
             icon={<UserCheck className="h-4 w-4" aria-hidden />}
-            action={<Badge variant="success" dot>1 on site</Badge>}
+            action={<Badge variant="neutral" dot>1 on site</Badge>}
           />
           <ul className="divide-y divide-line">
             {visitors.map((visitor) => (
@@ -132,7 +132,7 @@ export default function OfficePage() {
                   <p className="truncate text-[13px] font-semibold text-ink">{visitor.name}</p>
                   <p className="truncate text-[11px] text-muted">{visitor.purpose} · {visitor.time}</p>
                 </div>
-                <Badge variant={visitor.tone}>{visitor.badge}</Badge>
+                <Badge variant="neutral">{visitor.badge}</Badge>
               </li>
             ))}
           </ul>
@@ -158,14 +158,14 @@ export default function OfficePage() {
           <ul className="divide-y divide-line">
             {documents.map((doc) => (
               <li key={doc.title} className="flex items-center gap-3 px-5 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-slate-50 text-slate-500">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-line bg-white">
                   <FileText className="h-4 w-4" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13px] font-semibold text-ink">{doc.title}</p>
                   <p className="text-[11px] text-muted">{doc.updated} · {doc.meta}</p>
                 </div>
-                <Badge variant={doc.status === "Published" ? "success" : "neutral"}>{doc.status}</Badge>
+                <Badge variant="neutral">{doc.status}</Badge>
               </li>
             ))}
           </ul>
@@ -176,11 +176,11 @@ export default function OfficePage() {
             <CardHeader title="Inventory & facilities" description="Quick view across school resources." icon={<Package className="h-4 w-4" aria-hidden />} />
             <CardContent className="grid gap-3 sm:grid-cols-2">
               {inventory.map((item) => (
-                <div key={item.label} className="rounded-lg border border-line bg-slate-50/60 p-3.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-primary shadow-xs">
-                    <item.icon className="h-4 w-4" aria-hidden />
+                <div key={item.label} className="rounded-sm border border-line bg-surface p-3.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-line bg-white">
+                    <item.icon className="h-4 w-4 text-charcoal" aria-hidden />
                   </span>
-                  <p className="mt-2.5 text-lg font-bold tracking-tight text-ink">{item.value}</p>
+                  <p className="mt-2.5 serif font-bold tracking-tight text-charcoal">{item.value}</p>
                   <p className="text-[13px] font-medium text-charcoal">{item.label}</p>
                   <p className="mt-0.5 text-[11px] text-muted">{item.detail}</p>
                 </div>
@@ -191,7 +191,7 @@ export default function OfficePage() {
                 <Building2 className="h-3.5 w-3.5" aria-hidden />
                 24 rooms · 3 labs · 1 ICT lab · 1 library
               </p>
-              <button type="button" className="text-xs font-semibold text-primary hover:text-primary-dark">
+              <button type="button" className="text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">
                 Manage inventory
               </button>
             </CardFooter>
@@ -207,13 +207,9 @@ export default function OfficePage() {
                 { label: "Child protection policy sign-off", done: true, meta: "68 of 68 staff" },
                 { label: "Term 1 financial report", done: false, meta: "Due 10 Jan 2027" },
               ].map((item) => (
-                <div key={item.label} className="flex items-center gap-3 rounded-lg border border-line px-3 py-2.5">
-                  <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-                      item.done ? "bg-emerald-100 text-emerald-700" : "border border-amber-300 bg-amber-50 text-amber-700"
-                    }`}
-                  >
-                    {item.done ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> : <span className="text-[10px] font-bold">!</span>}
+                <div key={item.label} className="flex items-center gap-3 rounded-sm border border-line px-3 py-2.5">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line bg-white">
+                    {item.done ? <CheckCircle2 className="h-3.5 w-3.5 text-charcoal" aria-hidden /> : <span className="text-[10px] font-bold text-charcoal">!</span>}
                   </span>
                   <span className="flex-1 text-[13px] font-medium text-charcoal">{item.label}</span>
                   <span className="text-[11px] text-muted">{item.meta}</span>

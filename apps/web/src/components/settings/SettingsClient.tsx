@@ -101,12 +101,12 @@ export function SettingsClient() {
         meta={
           <>
             <span>Green Valley Academy</span>
-            <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden />
+            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
             <span>Workspace administrator</span>
           </>
         }
         actions={
-          <Button variant="primary" size="sm" onClick={save} disabled={saving}>
+          <Button variant="secondary" size="sm" onClick={save} disabled={saving}>
             {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Save className="h-3.5 w-3.5" aria-hidden />}
             {saving ? "Saving…" : "Save changes"}
           </Button>
@@ -114,14 +114,14 @@ export function SettingsClient() {
       />
 
       {saved && (
-        <div role="status" className="flex items-center gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+        <div role="status" className="flex items-center gap-2.5 rounded-sm border border-line bg-ink px-4 py-3 text-sm text-white">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-charcoal/30" aria-hidden />
           Settings saved. Changes are recorded in the audit log.
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-        <nav aria-label="Settings sections" className="h-fit rounded-lg border border-line bg-white p-1.5 shadow-xs">
+        <nav aria-label="Settings sections" className="h-fit rounded-sm border border-line bg-white p-1.5">
           <ul className="space-y-0.5">
             {tabs.map((item) => (
               <li key={item.id}>
@@ -130,8 +130,8 @@ export function SettingsClient() {
                   onClick={() => setTab(item.id)}
                   aria-current={tab === item.id ? "page" : undefined}
                   className={cn(
-                    "flex min-h-10 w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] font-medium transition-colors",
-                    tab === item.id ? "bg-primary-soft text-primary" : "text-charcoal hover:bg-slate-50",
+                    "flex min-h-10 w-full items-center gap-2.5 rounded-sm px-3 py-2 text-left text-[13px] font-medium transition-colors",
+                    tab === item.id ? "bg-white text-ink border-ink" : "text-charcoal hover:bg-surface",
                   )}
                 >
                   <item.icon className="h-4 w-4 shrink-0" aria-hidden />
@@ -159,18 +159,18 @@ export function SettingsClient() {
                 </CardContent>
                 <CardFooter>
                   <p className="text-xs text-muted">School code: GVA-2026 · Registered 2025</p>
-                  <Badge variant="success" dot>Approved</Badge>
+                  <Badge variant="neutral" dot>Approved</Badge>
                 </CardFooter>
               </Card>
 
-              <Card className="border-red-200">
-                <CardHeader title="Danger zone" description="Actions here affect the whole school workspace." icon={<Lock className="h-4 w-4 text-red-600" aria-hidden />} />
+              <Card>
+                <CardHeader title="Danger zone" description="Actions here affect the whole school workspace." icon={<Lock className="h-4 w-4" aria-hidden />} />
                 <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-[13px] font-semibold text-ink">Archive academic year 2026</p>
                     <p className="mt-0.5 text-xs text-muted">Locks Term 1–3 records as read-only. Data is retained and exportable.</p>
                   </div>
-                  <Button variant="secondary" size="sm" className="shrink-0 self-start border-red-200 text-red-700 hover:bg-red-50 sm:self-center">
+                  <Button variant="secondary" size="sm" className="shrink-0 self-start sm:self-center">
                     Archive year
                   </Button>
                 </CardContent>
@@ -188,12 +188,12 @@ export function SettingsClient() {
                   <Input label="Teaching periods per day" name="periods" type="number" min={4} max={12} value={academics.periodsPerDay} onChange={(e) => setAcademics({ ...academics, periodsPerDay: e.target.value })} />
                   <Input label="Lesson length (minutes)" name="lessonMinutes" type="number" min={30} max={60} value={academics.lessonMinutes} onChange={(e) => setAcademics({ ...academics, lessonMinutes: e.target.value })} />
                 </div>
-                <div className="space-y-4 rounded-lg border border-line bg-slate-50/60 p-4">
+                <div className="space-y-4 rounded-sm border border-line bg-surface p-4">
                   <Toggle checked={academics.pathwayTracking} onChange={(v) => setAcademics({ ...academics, pathwayTracking: v })} label="Senior School pathway tracking" description="Track STEM, Arts & Sports and Social Sciences enrolments from Grade 10." />
                   <Toggle checked={academics.offlineRegisters} onChange={(v) => setAcademics({ ...academics, offlineRegisters: v })} label="Offline attendance & marks" description="Allow teachers to record registers and marks without a connection." />
                   <Toggle checked={academics.cbeRubric} onChange={(v) => setAcademics({ ...academics, cbeRubric: v })} label="CBE mastery rubric" description="Use EE, ME, AE and BE levels instead of percentage scores for Junior School." />
                 </div>
-                <div className="rounded-lg border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs leading-5 text-blue-900">
+                <div className="rounded-sm border border-line bg-surface px-4 py-3 text-xs leading-5 text-muted">
                   Changing periods per day updates the timetable grid for the next generation run. Existing published timetables stay unchanged.
                 </div>
               </CardContent>
@@ -206,7 +206,7 @@ export function SettingsClient() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[680px]">
                   <caption className="sr-only">Role permission matrix</caption>
-                  <thead className="border-b border-line bg-slate-50/70">
+                  <thead className="border-b border-line bg-white">
                     <tr>
                       <th scope="col" className="table-head">Role</th>
                       <th scope="col" className="table-head">Data scope</th>
@@ -218,7 +218,7 @@ export function SettingsClient() {
                   </thead>
                   <tbody className="divide-y divide-line">
                     {roleMatrix.map((row) => (
-                      <tr key={row.role} className="hover:bg-slate-50/60">
+                      <tr key={row.role} className="hover:bg-surface">
                         <td className="table-cell font-semibold text-ink">{row.role}</td>
                         <td className="table-cell text-[13px] text-charcoal">{row.scope}</td>
                         <td className="table-cell text-xs text-charcoal">{row.students}</td>
@@ -248,13 +248,13 @@ export function SettingsClient() {
                   { key: "sms" as const, icon: Bell, title: "SMS gateway", description: "Guardian alerts and announcements with delivery receipts.", badge: "Connected" },
                 ].map((item) => (
                   <div key={item.key} className="flex items-center gap-4 px-5 py-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-600">
-                      <item.icon className="h-5 w-5" aria-hidden />
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface text-muted">
+                      <item.icon className="h-4 w-4" aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-[13px] font-semibold text-ink">{item.title}</p>
-                        <Badge variant="success" dot>{item.badge}</Badge>
+                        <Badge variant="neutral" dot>{item.badge}</Badge>
                       </div>
                       <p className="mt-0.5 text-xs text-muted">{item.description}</p>
                     </div>
@@ -270,7 +270,7 @@ export function SettingsClient() {
               </CardContent>
               <CardFooter>
                 <p className="text-xs text-muted">Credentials are encrypted at rest and never shown in full.</p>
-                <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700">
+                <span className="inline-flex items-center gap-1.5 text-xs text-charcoal">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
                   Audit logging on
                 </span>

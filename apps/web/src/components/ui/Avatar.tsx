@@ -1,12 +1,10 @@
 import { cn, initials } from "@/lib/utils";
 
 const palettes = [
-  "bg-blue-100 text-blue-800",
-  "bg-emerald-100 text-emerald-800",
-  "bg-orange-100 text-orange-800",
-  "bg-violet-100 text-violet-800",
-  "bg-amber-100 text-amber-900",
-  "bg-sky-100 text-sky-800",
+  "bg-pastel-blue text-pastel-text-blue",
+  "bg-pastel-green text-pastel-text-green",
+  "bg-pastel-red text-pastel-text-red",
+  "bg-pastel-yellow text-pastel-text-yellow",
 ];
 
 export function Avatar({
@@ -21,9 +19,9 @@ export function Avatar({
   tone?: number;
 }) {
   const sizes = {
-    sm: "h-8 w-8 text-[11px]",
-    md: "h-10 w-10 text-xs",
-    lg: "h-12 w-12 text-sm",
+    sm: "h-8 w-8 text-[10px]",
+    md: "h-9 w-9 text-[11px]",
+    lg: "h-10 w-10 text-xs",
   };
   const index =
     tone ??
@@ -33,7 +31,7 @@ export function Avatar({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-semibold ring-2 ring-white",
+        "inline-flex shrink-0 items-center justify-center rounded-sm font-semibold border border-line",
         sizes[size],
         palettes[index],
         className,

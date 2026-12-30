@@ -36,7 +36,7 @@ export function CardHeader({
     <div className={cn("flex items-start justify-between gap-4 border-b border-line px-5 py-4", className)}>
       <div className="flex min-w-0 items-start gap-3">
         {icon && (
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-primary-soft text-primary">
             {icon}
           </span>
         )}
@@ -56,7 +56,7 @@ export function CardContent({ children, className }: { children: ReactNode; clas
 
 export function CardFooter({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex items-center justify-between gap-3 border-t border-line bg-slate-50/60 px-5 py-3", className)}>
+    <div className={cn("flex items-center justify-between gap-3 border-t border-line px-5 py-3", className)}>
       {children}
     </div>
   );
