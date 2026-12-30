@@ -19,11 +19,11 @@ function orgIdFrom(req: NextRequest): string {
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { pathwayId: string } },
+  { params }: { params: Promise<{ pathwayId: string }> },
 ) {
   try {
     const organizationId = orgIdFrom(req);
-    const { pathwayId } = params;
+    const { pathwayId } = await params;
     const areas = await listPathwayLearningAreas(organizationId, pathwayId);
     return NextResponse.json({ pathwayLearningAreas: areas });
   } catch (error) {
@@ -37,11 +37,11 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { pathwayId: string } },
+  { params }: { params: Promise<{ pathwayId: string }> },
 ) {
   try {
     const organizationId = orgIdFrom(req);
-    const { pathwayId } = params;
+    const { pathwayId } = await params;
     const body = await req.json();
     const { id, curriculumLevelId, learningAreaId, isCompulsory } = body;
 

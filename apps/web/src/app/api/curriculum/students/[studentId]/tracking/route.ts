@@ -19,11 +19,11 @@ function orgIdFrom(req: NextRequest): string {
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { studentId: string } },
+  { params }: { params: Promise<{ studentId: string }> },
 ) {
   try {
     const organizationId = orgIdFrom(req);
-    const { studentId } = params;
+    const { studentId } = await params;
     const tracking = await getStudentCurriculumTracking(organizationId, studentId);
     return NextResponse.json({ tracking });
   } catch (error) {
@@ -37,11 +37,11 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { studentId: string } },
+  { params }: { params: Promise<{ studentId: string }> },
 ) {
   try {
     const organizationId = orgIdFrom(req);
-    const { studentId } = params;
+    const { studentId } = await params;
     const body = await req.json();
     const { curriculumMode, pathwayCode } = body;
 
