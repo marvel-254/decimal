@@ -10,7 +10,7 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const DB_TIMEOUT_MS = 3000;
+const DB_TIMEOUT_MS = 8000;
 
 type DatabaseHealth = {
   status: "ok" | "error";
