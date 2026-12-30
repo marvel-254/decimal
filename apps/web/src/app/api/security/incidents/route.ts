@@ -70,15 +70,14 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(req: NextRequest) {
   try {
     const organizationId = orgIdFrom(req);
-    const { id } = await params;
     const body = await req.json();
-    const { resolve } = body as { resolve?: boolean };
+    const { id, resolve } = body as { id?: string; resolve?: boolean };
+    if (!id) {
+      return NextResponse.json({ error: "id is required" }, { status: 400 });
+    }
     if (!resolve) {
       return NextResponse.json({ error: "resolve flag required" }, { status: 400 });
     }
