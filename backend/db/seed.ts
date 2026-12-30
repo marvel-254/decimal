@@ -367,20 +367,45 @@ export async function runSeed(client: import("pg").Client): Promise<void> {
         `SELECT 1 FROM information_schema.tables WHERE table_name = 'invoices'`,
       );
       if (hasInvoices.rowCount && hasInvoices.rowCount > 0) {
-        await client.query(
-          `INSERT INTO invoices
-             (id, organization_id, student_id, student_name, fee_structure_id, grade, term, amount, status, reference)
-           VALUES
-             ($1, $2, $3, 'Brian Otieno', '00000000-0000-4000-8000-000000000921', 'Grade 10', 'Term 1', 18500, 'COMPLETED', 'DEMO-INV-0001'),
-             ($4, $2, $3, 'Brian Otieno', '00000000-0000-4000-8000-000000000922', 'Grade 10', 'Term 1', 32000, 'PENDING', 'DEMO-INV-0002')
-           ON CONFLICT (reference) DO NOTHING`,
-          [
-            "00000000-0000-4000-8000-000000000923",
+        // `reference` has only a partial unique index (WHERE reference IS NOT NULL)
+        // in migration 005, so ON CONFLICT inference cannot use it. Guard manually.
+        const invRefs = await client.query(
+          `SELECT reference FROM invoices WHERE reference IN ($1, $2)`,
+          ['DEMO-INV-0001', 'DEMO-INV-0002'],
+        );
+        const existingRefs = new Set(invRefs.rows.map((r) => r.reference));
+        const rows: Array<string | number> = [];
+        let paramIdx = 1;
+        const valuesSql: string[] = [];
+        for (const [ref, feeId, status, amount, id] of [
+          ['DEMO-INV-0001', "00000000-0000-4000-8000-000000000921", 'COMPLETED', 18500, "00000000-0000-4000-8000-000000000923"],
+          ['DEMO-INV-0002', "00000000-0000-4000-8000-000000000922", 'PENDING', 32000, "00000000-0000-4000-8000-000000000924"],
+        ] as const) {
+          if (existingRefs.has(ref)) continue;
+          valuesSql.push(
+            `($${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++}, $${paramIdx++})`,
+          );
+          rows.push(
+            id,
             DEMO_ORG_ID,
             DEMO_STUDENT_ID,
-            "00000000-0000-4000-8000-000000000924",
-          ],
-        );
+            'Brian Otieno',
+            feeId,
+            'Grade 10',
+            'Term 1',
+            amount,
+            status,
+            ref,
+          );
+        }
+        if (valuesSql.length > 0) {
+          await client.query(
+            `INSERT INTO invoices
+               (id, organization_id, student_id, student_name, fee_structure_id, grade, term, amount, status, reference)
+             VALUES ${valuesSql.join(', ')}`,
+            rows,
+          );
+        }
       }
     }
 
