@@ -16,6 +16,7 @@
     "./db/curriculum": "./db/curriculum.ts",
     "./db/security": "./db/security.ts",
     "./db/payroll": "./db/payroll.ts",
+    "./db/operations": "./db/operations.ts",
     "./lib/mpesa": "./lib/mpesa.ts",
     "./package.json": "./package.json"
   },
