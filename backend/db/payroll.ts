@@ -210,7 +210,7 @@ export async function upsertTscRecord(
     subCounty: r.subCounty ?? null,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
-  });
+  };
 }
 
 /* ---------- TPAD appraisals ---------- */
@@ -300,7 +300,7 @@ export async function upsertTpadAppraisal(
     submittedAt: r.submittedAt ?? null,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
-  });
+  };
 }
 
 /* ---------- Payroll runs ---------- */
@@ -405,10 +405,10 @@ export async function computePayroll(
   const sql = getSql();
   const { organizationId, payPeriod, salaryMonth, createdBy, staff } = input;
 
-  const existing = await sql`
+  const existing = (await sql`
     SELECT id FROM payroll_runs
     WHERE organization_id = ${organizationId}::uuid AND pay_period = ${payPeriod}
-  `;
+  `) as any[];
   if (existing.length > 0) {
     throw new Error(`Payroll run already exists for period ${payPeriod}`);
   }
@@ -592,7 +592,7 @@ export async function upsertStatutoryRemittance(
     notes: r.notes ?? null,
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
-  });
+  };
 }
 
 /* ---------- Salary slips ---------- */
