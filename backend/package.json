@@ -12,6 +12,7 @@
     "./db/timetable": "./db/timetable.ts",
     "./db/finance": "./db/finance.ts",
     "./db/cbe-assessment": "./db/cbe-assessment.ts",
+    "./db/curriculum": "./db/curriculum.ts",
     "./lib/mpesa": "./lib/mpesa.ts",
     "./package.json": "./package.json"
   },
