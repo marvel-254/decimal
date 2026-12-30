@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Loader2, Lock, Mail } from "lucide-react";
+import { AlertCircle, GraduationCap, Loader2, Lock, Mail } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -37,6 +37,7 @@ export function LoginForm({ defaultEmail = "", onSuccess }: LoginFormProps) {
   return (
     <Card className="w-full">
       <CardHeader
+        icon={<GraduationCap className="h-5 w-5" strokeWidth={2.5} aria-hidden />}
         title="Sign in to Decimal"
         description="Enter your school email and password."
       />
@@ -45,7 +46,7 @@ export function LoginForm({ defaultEmail = "", onSuccess }: LoginFormProps) {
           {authError && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-md border border-line bg-pastel-red p-3 text-sm text-pastel-text-red"
+              className="flex items-start gap-2.5 rounded-[20px] bg-pastel-red p-4 text-sm font-bold text-pastel-text-red shadow-clay-pressed-sm"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               {authError}
@@ -87,11 +88,11 @@ export function LoginForm({ defaultEmail = "", onSuccess }: LoginFormProps) {
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
                 disabled={isSubmitting}
-                className="h-4 w-4 rounded-sm accent-[#111111]"
+                className="h-5 w-5 rounded-[6px] accent-[#7C3AED]"
               />
-              <span className="text-xs text-muted">Remember me for 30 days</span>
+              <span className="text-sm text-muted">Remember me for 30 days</span>
             </label>
-            <a href="#" className="text-xs font-medium text-charcoal underline decoration-line underline-offset-2 hover:text-ink">
+            <a href="#" className="text-sm font-bold text-primary hover:text-primary-dark">
               Forgot password?
             </a>
           </div>

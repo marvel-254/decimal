@@ -150,9 +150,9 @@ export function FinanceClient() {
         meta={
           <>
             <span>Term 1, 2026</span>
-            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
+            <span className="h-1 w-1 rounded-[16px] bg-line" aria-hidden />
             <span>Billed KES 6.2M</span>
-            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
+            <span className="h-1 w-1 rounded-[16px] bg-line" aria-hidden />
             <span>Collected KES 5.1M</span>
           </>
         }
@@ -213,7 +213,7 @@ export function FinanceClient() {
           <CardContent className="space-y-4">
             {collectionByGrade.map((row) => (
               <div key={row.grade} className="grid grid-cols-[86px_1fr_86px] items-center gap-3">
-                <span className="text-[13px] font-semibold text-charcoal">{row.grade}</span>
+                <span className="text-[13px] font-bold text-charcoal">{row.grade}</span>
                 <div className="flex items-center gap-3">
                   <Progress
                     value={row.collected}
@@ -221,7 +221,7 @@ export function FinanceClient() {
                     className="flex-1"
                     label={`${row.grade} fee collection`}
                   />
-                  <span className="w-9 text-right text-xs font-semibold tabular-nums text-ink">{row.collected}%</span>
+                  <span className="w-9 text-right text-xs font-bold tabular-nums text-ink">{row.collected}%</span>
                 </div>
                 <span className="text-right text-xs text-muted">{row.billed}</span>
               </div>
@@ -229,7 +229,7 @@ export function FinanceClient() {
           </CardContent>
           <CardFooter>
             <p className="text-xs text-muted">Grade 11 is furthest behind — 77% collected.</p>
-            <button type="button" className="text-xs font-semibold text-primary hover:text-primary-dark">
+            <button type="button" className="text-xs font-bold text-primary hover:text-primary-dark">
               View arrears by grade
             </button>
           </CardFooter>
@@ -285,10 +285,10 @@ export function FinanceClient() {
                 <p role="alert" className="text-xs font-medium text-pastel-text-red">{stkError}</p>
               )}
               {stkSent && (
-                <div role="status" className="flex items-start gap-2.5 rounded-md border border-line bg-pastel-green px-4 py-3 text-sm text-pastel-text-green">
+                <div role="status" className="flex items-start gap-2.5 rounded-[20px] border border-line bg-pastel-green px-4 py-3 text-sm text-pastel-text-green">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                   <div>
-                    <p className="font-semibold text-ink">STK push sent</p>
+                    <p className="font-bold text-ink">STK push sent</p>
                     <p className="mt-0.5 text-xs leading-5 text-charcoal">
                       {formatKES(Number(amount.replace(/[^0-9]/g, "")) || 0)} requested from {phone}. Waiting for the guardian to enter their M-Pesa PIN.
                     </p>
@@ -312,7 +312,7 @@ export function FinanceClient() {
           title="Recent payments"
           description="M-Pesa and bank transactions reconciled against learner accounts."
           action={
-            <div className="flex flex-wrap gap-1 rounded-sm bg-surface p-0.5" role="tablist" aria-label="Filter payments">
+            <div className="flex flex-wrap gap-1 rounded-[16px] bg-surface p-0.5" role="tablist" aria-label="Filter payments">
               {filters.map((item) => (
                 <button
                   key={item}
@@ -321,7 +321,7 @@ export function FinanceClient() {
                   aria-selected={filter === item}
                   onClick={() => setFilter(item)}
                   className={cn(
-                    "rounded-sm px-2.5 py-1 text-xs font-semibold transition-colors",
+                    "rounded-[16px] px-2.5 py-1 text-xs font-bold transition-colors",
                     filter === item ? "bg-white text-ink" : "text-muted hover:text-charcoal",
                   )}
                 >
@@ -347,13 +347,13 @@ export function FinanceClient() {
               {filtered.map((tx) => (
                 <tr key={tx.id} className="hover:bg-surface">
                   <td className="table-cell">
-                    <p className="font-semibold text-ink">{tx.student}</p>
+                    <p className="font-bold text-ink">{tx.student}</p>
                     <p className="text-xs text-muted">{tx.grade}</p>
                   </td>
                   <td className="table-cell font-mono text-xs text-muted">{tx.reference}</td>
                   <td className="table-cell">{tx.method}</td>
                   <td className="table-cell text-xs text-muted">{tx.date}</td>
-                  <td className="table-cell text-right font-semibold tabular-nums">{formatKES(tx.amount)}</td>
+                  <td className="table-cell text-right font-bold tabular-nums">{formatKES(tx.amount)}</td>
                   <td className="table-cell text-right">
                     <Badge
                       variant={tx.status === "Completed" ? "info" : tx.status === "Pending" ? "warning" : "danger"}
@@ -379,7 +379,7 @@ export function FinanceClient() {
             <ArrowUpRight className="h-3.5 w-3.5 text-pastel-text-green" aria-hidden />
             Reconciliation auto-matches 96% of M-Pesa references.
           </p>
-          <button type="button" className="text-xs font-semibold text-primary hover:text-primary-dark">
+          <button type="button" className="text-xs font-bold text-primary hover:text-primary-dark">
             View all transactions
           </button>
         </CardFooter>

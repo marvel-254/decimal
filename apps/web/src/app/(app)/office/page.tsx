@@ -62,7 +62,7 @@ export default function OfficePage() {
         meta={
           <>
             <span>Saturday, 27 December 2026</span>
-            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
+            <span className="h-1 w-1 rounded-[16px] bg-line" aria-hidden />
             <span>Office open · 08:00–16:30</span>
           </>
         }
@@ -98,15 +98,15 @@ export default function OfficePage() {
           <ul className="divide-y divide-line">
             {calendarEvents.map((event) => (
               <li key={event.title} className="flex items-start gap-4 px-5 py-4">
-                <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-sm text-center">
-                  <span className="text-[10px] font-semibold uppercase leading-none text-muted">{event.date.split(" ")[1]}</span>
+                <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[16px] text-center">
+                  <span className="text-[10px] font-bold uppercase leading-none text-muted">{event.date.split(" ")[1]}</span>
                   <span className="mt-0.5 text-base font-bold leading-none text-charcoal">{event.date.split(" ")[0]}</span>
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="serif font-semibold text-charcoal">{event.title}</p>
+                  <p className="serif font-bold text-charcoal">{event.title}</p>
                   <p className="mt-0.5 text-xs text-muted">{event.meta}</p>
                 </div>
-                <button type="button" className="shrink-0 text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">
+                <button type="button" className="shrink-0 text-xs font-bold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">
                   Details
                 </button>
               </li>
@@ -129,7 +129,7 @@ export default function OfficePage() {
               <li key={visitor.name} className="flex items-center gap-3 px-5 py-3">
                 <Avatar name={visitor.name} size="sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-semibold text-ink">{visitor.name}</p>
+                  <p className="truncate text-[13px] font-bold text-ink">{visitor.name}</p>
                   <p className="truncate text-[11px] text-muted">{visitor.purpose} · {visitor.time}</p>
                 </div>
                 <Badge variant="neutral">{visitor.badge}</Badge>
@@ -158,11 +158,11 @@ export default function OfficePage() {
           <ul className="divide-y divide-line">
             {documents.map((doc) => (
               <li key={doc.title} className="flex items-center gap-3 px-5 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-line bg-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[16px] border border-line bg-white">
                   <FileText className="h-4 w-4" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-semibold text-ink">{doc.title}</p>
+                  <p className="truncate text-[13px] font-bold text-ink">{doc.title}</p>
                   <p className="text-[11px] text-muted">{doc.updated} · {doc.meta}</p>
                 </div>
                 <Badge variant="neutral">{doc.status}</Badge>
@@ -176,8 +176,8 @@ export default function OfficePage() {
             <CardHeader title="Inventory & facilities" description="Quick view across school resources." icon={<Package className="h-4 w-4" aria-hidden />} />
             <CardContent className="grid gap-3 sm:grid-cols-2">
               {inventory.map((item) => (
-                <div key={item.label} className="rounded-sm border border-line bg-surface p-3.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border border-line bg-white">
+                <div key={item.label} className="rounded-[16px] border border-line bg-surface p-3.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[16px] border border-line bg-white">
                     <item.icon className="h-4 w-4 text-charcoal" aria-hidden />
                   </span>
                   <p className="mt-2.5 serif font-bold tracking-tight text-charcoal">{item.value}</p>
@@ -191,7 +191,7 @@ export default function OfficePage() {
                 <Building2 className="h-3.5 w-3.5" aria-hidden />
                 24 rooms · 3 labs · 1 ICT lab · 1 library
               </p>
-              <button type="button" className="text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">
+              <button type="button" className="text-xs font-bold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal">
                 Manage inventory
               </button>
             </CardFooter>
@@ -207,7 +207,7 @@ export default function OfficePage() {
                 { label: "Child protection policy sign-off", done: true, meta: "68 of 68 staff" },
                 { label: "Term 1 financial report", done: false, meta: "Due 10 Jan 2027" },
               ].map((item) => (
-                <div key={item.label} className="flex items-center gap-3 rounded-sm border border-line px-3 py-2.5">
+                <div key={item.label} className="flex items-center gap-3 rounded-[16px] border border-line px-3 py-2.5">
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line bg-white">
                     {item.done ? <CheckCircle2 className="h-3.5 w-3.5 text-charcoal" aria-hidden /> : <span className="text-[10px] font-bold text-charcoal">!</span>}
                   </span>

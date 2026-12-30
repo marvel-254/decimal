@@ -50,7 +50,7 @@ export default function ReportsPage() {
         meta={
           <>
             <span>Term 1, 2026</span>
-            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
+            <span className="h-1 w-1 rounded-[16px] bg-line" aria-hidden />
             <span>Updated 5 min ago</span>
           </>
         }
@@ -79,15 +79,15 @@ export default function ReportsPage() {
       <Card className="overflow-hidden">
         <div className="border-b border-line px-5 py-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.06em] text-charcoal">This week&apos;s brief</h2>
+            <h2 className="text-sm font-bold uppercase tracking-[0.06em] text-charcoal">This week&apos;s brief</h2>
             <Badge variant="neutral">Week 7 · Term 1, 2026</Badge>
           </div>
         </div>
         <CardContent className="grid gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-4">
             <p className="serif text-sm leading-6 text-charcoal">
-              Attendance held at <span className="serif font-semibold">94.2%</span> this week, up 1.8
-              points. Fee collection reached <span className="serif font-semibold">82%</span> after
+              Attendance held at <span className="serif font-bold">94.2%</span> this week, up 1.8
+              points. Fee collection reached <span className="serif font-bold">82%</span> after
               the M-Pesa reminder campaign. Three admission applications and the Senior School STEM
               timetable draft need your decision before closing day.
             </p>
@@ -97,19 +97,19 @@ export default function ReportsPage() {
                 { label: "Biggest win", value: "KES 412K", detail: "collected since Monday" },
                 { label: "Needs decision", value: "4 items", detail: "3 admissions · 1 timetable" },
               ].map((item) => (
-                <div key={item.label} className="rounded-sm border border-line bg-surface p-3.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">{item.label}</p>
-                  <p className="mt-1 serif font-semibold tracking-tight text-charcoal">{item.value}</p>
+                <div key={item.label} className="rounded-[16px] border border-line bg-surface p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-muted">{item.label}</p>
+                  <p className="mt-1 serif font-bold tracking-tight text-charcoal">{item.value}</p>
                   <p className="text-xs text-muted">{item.detail}</p>
                 </div>
               ))}
             </div>
           </div>
-          <div className="rounded-sm border border-line bg-surface p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-muted">Recipients</p>
+          <div className="rounded-[16px] border border-line bg-surface p-4">
+            <p className="text-xs font-bold uppercase tracking-[0.06em] text-muted">Recipients</p>
             <ul className="mt-3 space-y-2 text-sm">
               {["Board of Management", "County Director of Education", "Parent association"].map((r) => (
-                <li key={r} className="flex items-center gap-2 rounded-sm border border-line bg-white px-3 py-2">
+                <li key={r} className="flex items-center gap-2 rounded-[16px] border border-line bg-white px-3 py-2">
                   <CheckCircle2 className="h-4 w-4 text-charcoal" aria-hidden />
                   <span className="text-charcoal">{r}</span>
                 </li>
@@ -135,19 +135,19 @@ export default function ReportsPage() {
           {quickReports.map((report) => (
             <article key={report.title} className="card flex flex-col p-5">
               <div className="flex items-start justify-between gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface text-muted">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[16px] bg-surface text-muted">
                   <report.icon className="h-5 w-5" aria-hidden />
                 </span>
                 <Badge variant="neutral">{report.format}</Badge>
               </div>
-              <h3 className="mt-4 serif font-semibold tracking-tight text-charcoal">{report.title}</h3>
+              <h3 className="mt-4 serif font-bold tracking-tight text-charcoal">{report.title}</h3>
               <p className="mt-1.5 flex-1 text-[13px] leading-5 text-muted">{report.description}</p>
               <div className="mt-4 flex items-center gap-2">
                 <Button variant="secondary" size="sm" className="flex-1">
                   <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden />
                   Export
                 </Button>
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-muted">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-[16px] text-muted">
                   <ArrowUpRight className="h-4 w-4" aria-hidden />
                 </span>
               </div>
@@ -187,13 +187,13 @@ export default function ReportsPage() {
                 const rate = Math.round((row.ready / row.learners) * 100);
                 return (
                   <tr key={row.grade} className="hover:bg-surface">
-                    <td className="table-cell font-semibold text-ink">{row.grade}</td>
+                    <td className="table-cell font-bold text-ink">{row.grade}</td>
                     <td className="table-cell tabular-nums text-charcoal">{row.learners}</td>
                     <td className="table-cell tabular-nums text-charcoal">{row.ready}</td>
                     <td className="table-cell">
                       <div className="flex items-center gap-2">
                         <Progress value={rate} />
-                        <span className="text-xs font-semibold tabular-nums text-charcoal">{rate}%</span>
+                        <span className="text-xs font-bold tabular-nums text-charcoal">{rate}%</span>
                       </div>
                     </td>
                     <td className="table-cell">
@@ -204,7 +204,7 @@ export default function ReportsPage() {
                     <td className="table-cell text-right">
                       <button
                         type="button"
-                        className="text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal disabled:cursor-not-allowed disabled:text-muted"
+                        className="text-xs font-bold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal disabled:cursor-not-allowed disabled:text-muted"
                         disabled={row.ready === 0}
                       >
                         {row.status === "Complete" ? "Download PDF" : "View progress"}

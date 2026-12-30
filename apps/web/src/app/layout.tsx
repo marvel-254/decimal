@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f7f6f3",
+  themeColor: "#F4F1FA",
   width: "device-width",
   initialScale: 1,
 };
@@ -34,10 +34,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Nunito:wght@700;800;900&display=swap"
         />
       </head>
       <body className="min-h-screen bg-surface font-sans text-ink">
+        <div className="clay-bg-blobs pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden>
+          <div className="clay-blob -left-[10%] -top-[12%] h-[58vh] w-[58vh] animate-clay-float bg-[#8B5CF6]/20" />
+          <div className="clay-blob -right-[12%] top-[8%] h-[52vh] w-[52vh] animate-clay-float-delayed bg-[#EC4899]/[0.16]" />
+          <div className="clay-blob -bottom-[18%] left-[18%] h-[56vh] w-[56vh] animate-clay-float-slow bg-[#0EA5E9]/[0.16]" />
+          <div className="clay-blob right-[8%] bottom-[4%] h-[40vh] w-[40vh] animate-clay-float animation-delay-2000 bg-[#10B981]/[0.12]" />
+        </div>
         <ScrollReveal />
         {children}
       </body>

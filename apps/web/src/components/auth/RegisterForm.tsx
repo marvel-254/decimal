@@ -109,14 +109,14 @@ export function RegisterForm() {
   if (submitted) {
     return (
       <div className="mx-auto w-full max-w-lg">
-        <div className="card p-8 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-md border border-line bg-pastel-green text-pastel-text-green">
+        <div className="card p-8 text-center sm:p-10">
+          <span className="mx-auto flex h-16 w-16 animate-clay-breathe items-center justify-center rounded-full bg-gradient-to-br from-[#6EE7B7] to-[#059669] text-white shadow-clay-button">
             <CheckCircle2 className="h-7 w-7" aria-hidden />
           </span>
-          <h2 className="mt-5 text-2xl font-bold tracking-tight text-ink">Registration submitted</h2>
-          <p className="mt-2 text-sm leading-6 text-muted">
+          <h2 className="mt-5 font-serif text-2xl font-black tracking-tight text-ink">Registration submitted</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">
             Thank you. We&apos;ve received the registration for{" "}
-            <span className="font-semibold text-charcoal">{form.schoolName}</span>. A platform
+            <span className="font-bold text-ink">{form.schoolName}</span>. A platform
             administrator will review it shortly.
           </p>
 
@@ -126,20 +126,20 @@ export function RegisterForm() {
               { title: "Pending approval", body: "Usually reviewed within 1 working day", done: false, active: true },
               { title: "Guided setup", body: "Academic structure, staff, students, finance", done: false },
             ].map((item) => (
-              <div key={item.title} className="flex items-start gap-3 rounded-md border border-line bg-surface px-3 py-2.5">
+              <div key={item.title} className="flex items-start gap-3 rounded-[20px] bg-white/70 px-4 py-3 shadow-clay-soft">
                 <span
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold ${
+                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
                     item.done
-                      ? "bg-pastel-green text-pastel-text-green"
+                      ? "bg-gradient-to-br from-[#6EE7B7] to-[#059669] text-white"
                       : item.active
-                        ? "bg-pastel-yellow text-pastel-text-yellow"
-                        : "border border-line bg-white text-muted"
+                        ? "bg-gradient-to-br from-[#FCD34D] to-[#F59E0B] text-white"
+                        : "bg-white text-muted shadow-clay-soft"
                   }`}
                 >
                   {item.done ? <Check className="h-3 w-3" aria-hidden /> : item.active ? <Clock className="h-3 w-3" aria-hidden /> : ""}
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-ink">{item.title}</p>
+                  <p className="text-sm font-bold text-ink">{item.title}</p>
                   <p className="text-xs text-muted">{item.body}</p>
                 </div>
               </div>
@@ -158,19 +158,19 @@ export function RegisterForm() {
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-start">
       {errors.general && (
-        <div className="col-span-full flex items-start gap-2.5 rounded-md border border-line bg-pastel-red px-4 py-3 text-sm text-pastel-text-red">
+        <div className="col-span-full flex items-start gap-2.5 rounded-[24px] bg-pastel-red px-5 py-4 text-sm font-bold text-pastel-text-red shadow-clay-soft">
           {errors.general}
         </div>
       )}
       <aside className="lg:sticky lg:top-8">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
+        <Link href="/" className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3.5 py-2 text-sm font-bold text-muted shadow-clay-soft transition-colors hover:text-primary">
           <ArrowLeft className="h-4 w-4" aria-hidden />
           Back to home
         </Link>
-        <h1 className="mt-6 text-3xl font-bold tracking-[-0.025em] text-ink sm:text-4xl">
+        <h1 className="mt-6 font-serif text-3xl font-black tracking-tight text-ink sm:text-4xl">
           Register your school
         </h1>
-        <p className="mt-3 max-w-md text-base leading-7 text-charcoal">
+        <p className="mt-3 max-w-md text-base leading-relaxed text-muted">
           A short, guided application. Detailed setup — academic structure, staff, students and
           finance — happens after your school is approved.
         </p>
@@ -179,40 +179,40 @@ export function RegisterForm() {
           {steps.map((label, index) => (
             <li key={label} className="flex items-center gap-3">
               <span
-                className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold ${
+                className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-all ${
                   index < step
-                    ? "bg-pastel-green text-pastel-text-green"
+                    ? "bg-gradient-to-br from-[#6EE7B7] to-[#059669] text-white shadow-clay-button"
                     : index === step
-                      ? "bg-primary text-white"
-                      : "border border-line bg-white text-muted"
+                      ? "bg-gradient-to-br from-[#A78BFA] to-[#7C3AED] text-white shadow-clay-button"
+                      : "bg-white/80 text-muted shadow-clay-soft"
                 }`}
               >
                 {index < step ? <Check className="h-3.5 w-3.5" aria-hidden /> : index + 1}
               </span>
-              <span className={`text-sm font-semibold ${index === step ? "text-ink" : "text-muted"}`}>{label}</span>
+              <span className={`text-sm font-bold ${index === step ? "text-ink" : "text-muted"}`}>{label}</span>
             </li>
           ))}
         </ol>
 
-        <div className="mt-8 space-y-3 rounded-lg border border-line bg-surface p-4">
+        <div className="clay-panel mt-8 space-y-3 p-5">
           {[
             { icon: ShieldCheck, text: "Data stays isolated to your school organisation" },
             { icon: GraduationCap, text: "Supports CBE, 8-4-4 or dual-curriculum" },
             { icon: Building2, text: "Public, private and international schools" },
           ].map((item) => (
-            <p key={item.text} className="flex items-start gap-2.5 text-sm text-charcoal">
-              <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+            <p key={item.text} className="flex items-start gap-2.5 text-sm font-medium text-muted">
+              <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden />
               {item.text}
             </p>
           ))}
         </div>
       </aside>
 
-      <form onSubmit={submit} className="card p-5 sm:p-6" noValidate>
+      <form onSubmit={submit} className="card p-6 sm:p-8" noValidate>
         {step === 0 && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-lg font-semibold text-ink">School details</h2>
+              <h2 className="font-serif text-xl font-extrabold text-ink">School details</h2>
               <p className="mt-1 text-sm text-muted">Tell us about the school you want to bring onto Decimal.</p>
             </div>
             <Input
@@ -276,7 +276,7 @@ export function RegisterForm() {
         {step === 1 && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-lg font-semibold text-ink">Principal & administration</h2>
+              <h2 className="font-serif text-xl font-extrabold text-ink">Principal & administration</h2>
               <p className="mt-1 text-sm text-muted">
                 This person will be the first school administrator and approve other staff accounts.
               </p>
@@ -331,7 +331,7 @@ export function RegisterForm() {
               value={form.notes}
               onChange={(e) => set("notes", e.target.value)}
             />
-            <div className="rounded-md border border-line bg-surface px-4 py-3 text-xs leading-5 text-muted">
+            <div className="rounded-[20px] bg-[#F7F4FC] px-4 py-3 text-xs leading-5 text-muted shadow-clay-pressed-sm">
               The principal will use this email and password to sign in to the school portal.
             </div>
           </div>
@@ -340,10 +340,10 @@ export function RegisterForm() {
         {step === 2 && (
           <div className="space-y-5">
             <div>
-              <h2 className="text-lg font-semibold text-ink">Review &amp; submit</h2>
+              <h2 className="font-serif text-xl font-extrabold text-ink">Review &amp; submit</h2>
               <p className="mt-1 text-sm text-muted">Check the details below before submitting your registration.</p>
             </div>
-            <dl className="divide-y divide-line overflow-hidden rounded-lg border border-line text-sm">
+            <dl className="divide-y divide-white/70 overflow-hidden rounded-[24px] bg-white/70 text-sm shadow-clay-soft">
               {[
                 ["School", form.schoolName],
                 ["Type", form.schoolType],
@@ -356,13 +356,13 @@ export function RegisterForm() {
                 ["Principal email", form.principalEmail],
                 ...(form.notes ? [["Notes", form.notes]] : []),
               ].map(([label, value]) => (
-                <div key={label} className="grid grid-cols-[130px_1fr] gap-3 px-4 py-2.5">
+                <div key={label} className="grid grid-cols-[130px_1fr] gap-3 px-5 py-3">
                   <dt className="text-muted">{label}</dt>
                   <dd className="font-medium text-ink">{value || "—"}</dd>
                 </div>
               ))}
             </dl>
-            <div className="flex items-start gap-2.5 rounded-md border border-line bg-pastel-blue px-4 py-3 text-xs leading-5 text-pastel-text-blue">
+            <div className="flex items-start gap-2.5 rounded-[20px] bg-pastel-blue px-4 py-3 text-xs font-medium leading-5 text-pastel-text-blue shadow-clay-soft">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               By submitting you confirm you are authorised to register this school. Registration does
               not activate an account until a platform administrator approves it.
@@ -370,7 +370,7 @@ export function RegisterForm() {
           </div>
         )}
 
-        <div className="mt-6 flex items-center justify-between gap-3 border-t border-line pt-5">
+        <div className="mt-7 flex items-center justify-between gap-3 border-t border-white/70 pt-6">
           {step > 0 ? (
             <Button type="button" variant="secondary" onClick={() => setStep((s) => s - 1)} disabled={submitting}>
               <ArrowLeft className="h-4 w-4" aria-hidden />

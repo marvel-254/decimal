@@ -4,14 +4,14 @@ import { cn } from "@/lib/utils";
 type Variant = "neutral" | "info" | "success" | "warning" | "danger" | "accent" | "dark" | "violet";
 
 const variants: Record<Variant, string> = {
-  neutral: "border-line bg-surface text-muted",
-  info: "border-line bg-pastel-blue text-pastel-text-blue",
-  success: "border-line bg-pastel-green text-pastel-text-green",
-  warning: "border-line bg-pastel-yellow text-pastel-text-yellow",
-  danger: "border-line bg-pastel-red text-pastel-text-red",
-  accent: "border-line bg-pastel-blue text-pastel-text-blue",
-  dark: "border-line bg-primary text-white",
-  violet: "border-line bg-pastel-blue text-pastel-text-blue",
+  neutral: "bg-white/80 text-muted",
+  info: "bg-pastel-blue text-pastel-text-blue",
+  success: "bg-pastel-green text-pastel-text-green",
+  warning: "bg-pastel-yellow text-pastel-text-yellow",
+  danger: "bg-pastel-red text-pastel-text-red",
+  accent: "bg-[#FCE7F3] text-[#BE185D]",
+  dark: "bg-gradient-to-br from-[#A78BFA] to-[#7C3AED] text-white",
+  violet: "bg-primary-soft text-primary",
 };
 
 export function Badge({
@@ -28,12 +28,12 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold leading-5 uppercase tracking-[0.05em]",
+        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-serif text-[10px] font-extrabold uppercase leading-4 tracking-[0.08em] shadow-clay-soft",
         variants[variant],
         className,
       )}
     >
-      {dot && <span className="h-1.5 w-1.5 rounded-full bg-current opacity-60" aria-hidden />}
+      {dot && <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden />}
       {children}
     </span>
   );

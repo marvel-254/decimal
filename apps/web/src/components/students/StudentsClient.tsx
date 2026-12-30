@@ -167,7 +167,7 @@ export function StudentsClient() {
         meta={
           <>
             <span>{formatNumber(stats?.totalActive || students.length || 0)} active learners</span>
-            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
+            <span className="h-1 w-1 rounded-[16px] bg-line" aria-hidden />
             <span>Term 1, 2026</span>
           </>
         }
@@ -195,7 +195,7 @@ export function StudentsClient() {
 
       {importResult && (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="col-span-full flex items-start gap-2 rounded-sm border border-line bg-surface px-4 py-3 text-sm">
+          <div className="col-span-full flex items-start gap-2 rounded-[16px] border border-line bg-surface px-4 py-3 text-sm">
             <Check className="mt-0.5 h-4 w-4 shrink-0 text-charcoal" aria-hidden />
             <span className="flex-1 text-charcoal">
               {importResult.imported} learner{importResult.imported === 1 ? "" : "s"} imported
@@ -205,7 +205,7 @@ export function StudentsClient() {
             <button
               type="button"
               onClick={() => setImportResult(null)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-sm text-muted hover:bg-surface hover:text-charcoal"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-[16px] text-muted hover:bg-surface hover:text-charcoal"
               aria-label="Dismiss import result"
             >
               <X className="h-4 w-4" />
@@ -299,12 +299,12 @@ export function StudentsClient() {
         {loading ? (
           <div className="space-y-3 p-4">
             {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-sm bg-surface" />
+              <div key={i} className="h-14 animate-pulse rounded-[16px] bg-surface" />
             ))}
           </div>
         ) : error ? (
           <div className="px-4 py-16 text-center">
-            <p className="serif text-sm font-semibold text-charcoal">{error}</p>
+            <p className="serif text-sm font-bold text-charcoal">{error}</p>
             <Button variant="secondary" size="sm" className="mt-4" onClick={fetchStudents}>
               Retry
             </Button>
@@ -334,7 +334,7 @@ export function StudentsClient() {
                         <div className="flex items-center gap-3">
                           <Avatar name={fullName} size="sm" />
                           <div className="min-w-0">
-                            <p className="truncate text-[13px] font-semibold text-ink">{fullName}</p>
+                            <p className="truncate text-[13px] font-bold text-ink">{fullName}</p>
                             <p className="text-[11px] text-muted">{student.admissionNumber}</p>
                           </div>
                         </div>
@@ -359,14 +359,14 @@ export function StudentsClient() {
                       <td className="table-cell">
                         <div className="flex items-center gap-2">
                           <Progress value={student.attendance} className="w-14" />
-                          <span className="text-xs font-semibold tabular-nums text-charcoal">{student.attendance}%</span>
+                          <span className="text-xs font-bold tabular-nums text-charcoal">{student.attendance}%</span>
                         </div>
                       </td>
                       <td className="table-cell">
                         {student.feeBalance === 0 ? (
                           <Badge variant="neutral">Cleared</Badge>
                         ) : (
-                          <span className="text-[13px] font-semibold tabular-nums text-charcoal">{formatKES(student.feeBalance)}</span>
+                          <span className="text-[13px] font-bold tabular-nums text-charcoal">{formatKES(student.feeBalance)}</span>
                         )}
                       </td>
                       <td className="table-cell">
@@ -378,7 +378,7 @@ export function StudentsClient() {
                         <button
                           type="button"
                           onClick={() => setSelected(student)}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-sm border border-line px-2 py-2 text-xs font-semibold text-charcoal hover:bg-surface hover:text-ink"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-[16px] border border-line px-2 py-2 text-xs font-bold text-charcoal hover:bg-surface hover:text-ink"
                         >
                           View
                           <MoreHorizontal className="h-3.5 w-3.5" aria-hidden />
@@ -390,10 +390,10 @@ export function StudentsClient() {
                 {students.length === 0 && !loading && (
                   <tr>
                     <td colSpan={8} className="px-4 py-16 text-center">
-                      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-sm bg-surface text-muted">
+                      <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-[16px] bg-surface text-muted">
                         <Search className="h-5 w-5" aria-hidden />
                       </span>
-                      <p className="mt-3 text-sm font-semibold text-ink">No learners match these filters</p>
+                      <p className="mt-3 text-sm font-bold text-ink">No learners match these filters</p>
                       <p className="mt-1 text-sm text-muted">
                         Try a different name, admission number or clear the filters.
                       </p>
@@ -411,25 +411,25 @@ export function StudentsClient() {
         {/* Pagination */}
         <div className="flex flex-col gap-2 border-t border-line px-4 py-3 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Showing <span className="font-semibold text-charcoal">{students.length}</span> of{" "}
-            <span className="font-semibold text-charcoal">{formatNumber(totalCount)}</span> learners
+            Showing <span className="font-bold text-charcoal">{students.length}</span> of{" "}
+            <span className="font-bold text-charcoal">{formatNumber(totalCount)}</span> learners
           </p>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="inline-flex h-8 items-center gap-1 rounded-sm border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-surface disabled:cursor-not-allowed disabled:text-charcoal/40"
+              className="inline-flex h-8 items-center gap-1 rounded-[16px] border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-surface disabled:cursor-not-allowed disabled:text-charcoal/40"
             >
               <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
               Previous
             </button>
-            <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-sm bg-ink px-2 font-semibold text-white">{page}</span>
+            <span className="inline-flex h-9 min-w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#A78BFA] to-[#7C3AED] px-2 font-bold text-white shadow-clay-button">{page}</span>
             <button
               type="button"
               disabled={page * 20 >= totalCount}
               onClick={() => setPage((p) => p + 1)}
-              className="inline-flex h-8 items-center gap-1 rounded-sm border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-surface disabled:cursor-not-allowed disabled:text-charcoal/40"
+              className="inline-flex h-8 items-center gap-1 rounded-[16px] border border-line bg-white px-2.5 font-medium text-charcoal hover:bg-surface disabled:cursor-not-allowed disabled:text-charcoal/40"
             >
               Next
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
@@ -441,7 +441,7 @@ export function StudentsClient() {
       {/* Learner detail drawer */}
       {selected && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`${selected.firstName} ${selected.lastName} profile`}>
-          <div className="absolute inset-0 bg-ink/50 backdrop-blur-sm" onClick={() => setSelected(null)} aria-hidden />
+          <div className="absolute inset-0 bg-[#332F3A]/35 backdrop-blur-sm" onClick={() => setSelected(null)} aria-hidden />
           <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white">
             <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
               <div className="flex items-center gap-3">
@@ -458,7 +458,7 @@ export function StudentsClient() {
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-muted hover:bg-surface hover:text-ink"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[16px] text-muted hover:bg-surface hover:text-ink"
                 aria-label="Close profile"
               >
                 <X className="h-5 w-5" />
@@ -473,7 +473,7 @@ export function StudentsClient() {
                 {selected.lan && <Badge variant="neutral">LAN {selected.lan}</Badge>}
               </div>
 
-              <dl className="divide-y divide-line overflow-hidden rounded-sm border border-line text-sm">
+              <dl className="divide-y divide-line overflow-hidden rounded-[16px] border border-line text-sm">
                 {[
                   ["UPI number", selected.upi],
                   ["KNEC LAN", selected.lan ?? "Not yet issued"],
@@ -489,12 +489,12 @@ export function StudentsClient() {
               </dl>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-sm border border-line bg-surface p-3.5">
+                <div className="rounded-[16px] border border-line bg-surface p-3.5">
                   <p className="text-xs text-muted">Attendance</p>
                   <p className="mt-1 text-xl font-bold text-ink">{selected.attendance}%</p>
                   <Progress value={selected.attendance} className="mt-2" />
                 </div>
-                <div className="rounded-sm border border-line bg-surface p-3.5">
+                <div className="rounded-[16px] border border-line bg-surface p-3.5">
                   <p className="text-xs text-muted">Fee balance</p>
                   <p className="mt-1 text-xl font-bold text-ink">
                     {selected.feeBalance === 0 ? "Cleared" : formatKES(selected.feeBalance)}
