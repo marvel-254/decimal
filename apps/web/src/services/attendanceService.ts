@@ -147,3 +147,73 @@ export async function saveAttendanceBatch(
   }
   return { saved };
 }
+
+/* ---------- CSV export ---------- */
+
+export async function getAttendanceCsv(
+  orgId: string,
+  date?: string,
+): Promise<string> {
+  const rows = await query<{
+    studentId: string;
+    admissionNumber: string;
+    studentName: string;
+    grade: string;
+    class_name: string;
+    date: string;
+    status: AttendanceStatus;
+    mark_type: string;
+    attendance_percentage: number;
+    notes: string | null;
+  }>`
+    SELECT s.admission_number AS "admissionNumber",
+           COALESCE(s.first_name || ' ' || s.last_name, '') AS "studentName",
+           s.grade,
+           a.class_name,
+           a.date::text AS date,
+           a.status,
+           a.mark_type,
+           a.attendance_percentage,
+           a.notes
+      FROM attendance_records a
+      LEFT JOIN students s ON s.id = a.student_id
+     WHERE a.organization_id = ${orgId}
+     ${date ? db.unsafe(`AND a.date = ${date}`) : db.unsafe("")}
+     ORDER BY s.last_name ASC, s.first_name ASC
+  `;
+
+  const header = [
+    "Admission No",
+    "Student Name",
+    "Grade",
+    "Class",
+    "Date",
+    "Status",
+    "Mark Type",
+    "Attendance %",
+    "Notes",
+  ].join(",");
+
+  const escapeCsv = (v: unknown): string => {
+    const s = v == null ? "" : String(v);
+    if (s.includes(",") || s.includes('"') || s.includes("\n")) {
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+    return s;
+  };
+
+  const body = rows
+    .map((r) => [
+      escapeCsv(r.admissionNumber),
+      escapeCsv(r.studentName),
+      escapeCsv(r.grade),
+      escapeCsv(r.class_name),
+      escapeCsv(r.date),
+      escapeCsv(r.status),
+      escapeCsv(r.mark_type),
+      escapeCsv(r.attendance_percentage ?? ""),
+      escapeCsv(r.notes),
+    ].join(","));
+
+  return [header, ...body].join("\n") + "\n";
+}

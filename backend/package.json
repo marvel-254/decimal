@@ -13,6 +13,7 @@
     "./db/finance": "./db/finance.ts",
     "./db/cbe-assessment": "./db/cbe-assessment.ts",
     "./db/curriculum": "./db/curriculum.ts",
+    "./db/security": "./db/security.ts",
     "./lib/mpesa": "./lib/mpesa.ts",
     "./package.json": "./package.json"
   },
