@@ -10,6 +10,7 @@
     "./db/migrate": "./db/migrate.ts",
     "./db/seed": "./db/seed.ts",
     "./db/timetable": "./db/timetable.ts",
+    "./db/communication": "./db/communication.ts",
     "./db/finance": "./db/finance.ts",
     "./db/cbe-assessment": "./db/cbe-assessment.ts",
     "./db/curriculum": "./db/curriculum.ts",
