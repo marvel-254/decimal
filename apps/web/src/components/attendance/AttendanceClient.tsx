@@ -267,7 +267,7 @@ export function AttendanceClient() {
   const visibleClasses = classRows;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <PageHeader
         title="Attendance"
         description="Daily registers, lesson attendance, absentee follow-up and guardian notifications."

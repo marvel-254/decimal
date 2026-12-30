@@ -13,8 +13,8 @@ export function TrendChart({
 }) {
   const tones = {
     primary: "bg-primary",
-    success: "bg-emerald-500",
-    accent: "bg-accent",
+    success: "bg-pastel-text-green",
+    accent: "bg-pastel-text-yellow",
   };
   return (
     <div className={cn("w-full", className)}>

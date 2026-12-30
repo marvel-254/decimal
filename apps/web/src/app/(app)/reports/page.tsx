@@ -43,7 +43,7 @@ const reportCards = [
 
 export default function ReportsPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <PageHeader
         title="Reports"
         description="Principal briefs, CBE report cards, fee statements and statutory returns — ready to export."

@@ -23,16 +23,31 @@ export function GoogleSignInButton() {
         onClick={handleSignIn}
         disabled={loading}
         aria-busy={loading}
-        className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-charcoal shadow-xs transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-md border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-charcoal/60 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
       >
         {loading ? (
           <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden />
         ) : (
-          <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden>
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.56c2.08-1.92 3.28-4.74 3.28-8.09Z" />
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.56-2.76c-.98.66-2.24 1.06-3.72 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />
-            <path fill="#FBBC05" d="M5.84 14.11A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.43.34-2.11V7.05H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.95l3.66-2.84Z" />
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.05l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z" />
+          <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden fill="none">
+            <path
+              d="M21.8 12.2c0-.7-.06-1.4-.18-2.05H12v3.9h5.5a4.7 4.7 0 0 1-2.04 3.08v2.56h3.3c1.93-1.78 3.04-4.4 3.04-7.49Z"
+              fill="currentColor"
+            />
+            <path
+              d="M12 22c2.76 0 5.07-.9 6.76-2.45l-3.3-2.56c-.91.61-2.08.98-3.46.98-2.66 0-4.91-1.8-5.72-4.21H2.88v2.64A10.2 10.2 0 0 0 12 22Z"
+              fill="currentColor"
+              opacity="0.72"
+            />
+            <path
+              d="M6.28 13.76a6.1 6.1 0 0 1 0-3.52V7.6H2.88a10.2 10.2 0 0 0 0 8.8l3.4-2.64Z"
+              fill="currentColor"
+              opacity="0.48"
+            />
+            <path
+              d="M12 5.98c1.5 0 2.85.52 3.91 1.53l2.93-2.93C17.06 2.97 14.76 2 12 2a10.2 10.2 0 0 0-9.12 5.6l3.4 2.64C7.09 7.8 9.34 5.98 12 5.98Z"
+              fill="currentColor"
+              opacity="0.86"
+            />
           </svg>
         )}
         {loading ? "Finding your school…" : "Continue with Google"}

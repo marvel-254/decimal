@@ -110,7 +110,7 @@ export function RegisterForm() {
     return (
       <div className="mx-auto w-full max-w-lg">
         <div className="card p-8 text-center">
-          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-md border border-line bg-pastel-green text-pastel-text-green">
             <CheckCircle2 className="h-7 w-7" aria-hidden />
           </span>
           <h2 className="mt-5 text-2xl font-bold tracking-tight text-ink">Registration submitted</h2>
@@ -126,14 +126,14 @@ export function RegisterForm() {
               { title: "Pending approval", body: "Usually reviewed within 1 working day", done: false, active: true },
               { title: "Guided setup", body: "Academic structure, staff, students, finance", done: false },
             ].map((item) => (
-              <div key={item.title} className="flex items-start gap-3 rounded-lg border border-line bg-slate-50/70 px-3 py-2.5">
+              <div key={item.title} className="flex items-start gap-3 rounded-md border border-line bg-surface px-3 py-2.5">
                 <span
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[10px] font-bold ${
                     item.done
-                      ? "bg-emerald-500 text-white"
+                      ? "bg-pastel-green text-pastel-text-green"
                       : item.active
-                        ? "bg-amber-400 text-ink"
-                        : "border border-slate-300 bg-white text-slate-400"
+                        ? "bg-pastel-yellow text-pastel-text-yellow"
+                        : "border border-line bg-white text-muted"
                   }`}
                 >
                   {item.done ? <Check className="h-3 w-3" aria-hidden /> : item.active ? <Clock className="h-3 w-3" aria-hidden /> : ""}
@@ -148,7 +148,7 @@ export function RegisterForm() {
 
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
             <Button href="/" variant="secondary">Back to home</Button>
-            <Button href="/login" variant="primary">Sign in with Google</Button>
+            <Button href="/login" variant="primary">Sign in</Button>
           </div>
         </div>
       </div>
@@ -158,7 +158,7 @@ export function RegisterForm() {
   return (
     <div className="mx-auto grid w-full max-w-5xl gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-start">
       {errors.general && (
-        <div className="col-span-full flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="col-span-full flex items-start gap-2.5 rounded-md border border-line bg-pastel-red px-4 py-3 text-sm text-pastel-text-red">
           {errors.general}
         </div>
       )}
@@ -170,7 +170,7 @@ export function RegisterForm() {
         <h1 className="mt-6 text-3xl font-bold tracking-[-0.025em] text-ink sm:text-4xl">
           Register your school
         </h1>
-        <p className="mt-3 max-w-md text-base leading-7 text-slate-600">
+        <p className="mt-3 max-w-md text-base leading-7 text-charcoal">
           A short, guided application. Detailed setup — academic structure, staff, students and
           finance — happens after your school is approved.
         </p>
@@ -179,12 +179,12 @@ export function RegisterForm() {
           {steps.map((label, index) => (
             <li key={label} className="flex items-center gap-3">
               <span
-                className={`flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold ${
+                className={`flex h-7 w-7 items-center justify-center rounded-md text-xs font-bold ${
                   index < step
-                    ? "bg-emerald-500 text-white"
+                    ? "bg-pastel-green text-pastel-text-green"
                     : index === step
                       ? "bg-primary text-white"
-                      : "border border-slate-300 bg-white text-slate-400"
+                      : "border border-line bg-white text-muted"
                 }`}
               >
                 {index < step ? <Check className="h-3.5 w-3.5" aria-hidden /> : index + 1}
@@ -194,7 +194,7 @@ export function RegisterForm() {
           ))}
         </ol>
 
-        <div className="mt-8 space-y-3 rounded-xl border border-line bg-slate-50 p-4">
+        <div className="mt-8 space-y-3 rounded-lg border border-line bg-surface p-4">
           {[
             { icon: ShieldCheck, text: "Data stays isolated to your school organisation" },
             { icon: GraduationCap, text: "Supports CBE, 8-4-4 or dual-curriculum" },
@@ -331,9 +331,8 @@ export function RegisterForm() {
               value={form.notes}
               onChange={(e) => set("notes", e.target.value)}
             />
-            <div className="rounded-lg border border-line bg-slate-50 px-4 py-3 text-xs leading-5 text-muted">
-              The principal will sign in with Google using this email. No password is created during
-              registration.
+            <div className="rounded-md border border-line bg-surface px-4 py-3 text-xs leading-5 text-muted">
+              The principal will use this email and password to sign in to the school portal.
             </div>
           </div>
         )}
@@ -363,7 +362,7 @@ export function RegisterForm() {
                 </div>
               ))}
             </dl>
-            <div className="flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-900">
+            <div className="flex items-start gap-2.5 rounded-md border border-line bg-pastel-blue px-4 py-3 text-xs leading-5 text-pastel-text-blue">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
               By submitting you confirm you are authorised to register this school. Registration does
               not activate an account until a platform administrator approves it.
@@ -386,7 +385,7 @@ export function RegisterForm() {
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Button>
           ) : (
-            <Button type="submit" variant="accent" disabled={submitting}>
+            <Button type="submit" variant="primary" disabled={submitting}>
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
               {submitting ? "Submitting…" : "Submit registration"}
             </Button>

@@ -98,13 +98,13 @@ export function TeacherClient() {
   const teacher = teachers[0];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {/* Today header */}
       <section id="today" className="scroll-mt-24">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-medium text-muted">Teacher portal · {new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-            <h1 className="mt-1 serif font-bold tracking-tight text-ink sm:text-[28px]">
+            <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
               {teacher ? `Good morning, ${teacher.firstName} ${teacher.lastName}` : "Good morning, Teacher"}
             </h1>
             <p className="mt-1 text-sm text-muted">

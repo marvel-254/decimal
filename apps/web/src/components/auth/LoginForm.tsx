@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { AlertCircle, Loader2, Lock, Mail } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
-import { Loader2 } from "lucide-react";
 
 interface LoginFormProps {
   defaultEmail?: string;
@@ -18,110 +17,96 @@ export function LoginForm({ defaultEmail = "", onSuccess }: LoginFormProps) {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [localError, setLocalError] = useState<string | null>(null);
-  
+
   const { login, error: authError } = useAuth();
-  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setLocalError(null);
 
     try {
       await login(email, password, rememberMe);
       onSuccess?.();
-    } catch (err: any) {
+    } catch {
       // Error is handled by the auth context
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const error = localError || authError;
-
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader title="Sign in to Decimal" description="Enter your school email and password" />
+    <Card className="w-full">
+      <CardHeader
+        title="Sign in to Decimal"
+        description="Enter your school email and password."
+      />
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="flex items-center gap-2 rounded-md border border-line bg-pastel-red p-3 text-sm text-pastel-text-red">
-              <span className="h-4 w-4 rounded-full border border-line bg-pastel-red" aria-hidden />
-              {error}
+          {authError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-md border border-line bg-pastel-red p-3 text-sm text-pastel-text-red"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              {authError}
             </div>
           )}
 
-          <div>
-            <label htmlFor="email" className="text-xs font-medium text-muted">
-              School email
-            </label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="principal@school.ac.ke"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-              disabled={isSubmitting}
-            />
-          </div>
+          <Input
+            label="School email"
+            id="email"
+            name="email"
+            type="email"
+            placeholder="principal@school.ac.ke"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+            disabled={isSubmitting}
+            leftIcon={<Mail className="h-4 w-4" aria-hidden />}
+          />
 
-          <div>
-            <label htmlFor="password" className="text-xs font-medium text-muted">
-              Password
-            </label>
-            <Input
-              id="password"
-              type="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-              disabled={isSubmitting}
-            />
-          </div>
+          <Input
+            label="Password"
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Enter your password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            autoComplete="current-password"
+            disabled={isSubmitting}
+            leftIcon={<Lock className="h-4 w-4" aria-hidden />}
+          />
 
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <label className="flex items-center gap-2">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
                 disabled={isSubmitting}
-                className="h-4 w-4 rounded border border-slate-300"
+                className="h-4 w-4 rounded-sm accent-[#111111]"
               />
               <span className="text-xs text-muted">Remember me for 30 days</span>
             </label>
-            <a href="#" className="text-xs text-primary hover:underline">
+            <a href="#" className="text-xs font-medium text-charcoal underline decoration-line underline-offset-2 hover:text-ink">
               Forgot password?
             </a>
           </div>
 
-          <Button
-            type="submit"
-            className="w-full"
-            disabled={isSubmitting || !email || !password}
-          >
+          <Button type="submit" className="w-full" disabled={isSubmitting || !email || !password}>
             {isSubmitting ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Signing in...
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                Signing in…
               </>
             ) : (
               "Sign in"
             )}
           </Button>
         </form>
-
-        <div className="mt-6 text-center text-sm text-muted">
-          Don&apos;t have an account?{" "}
-          <a href="/register" className="font-semibold text-primary hover:underline">
-            Register your school
-          </a>
-        </div>
       </CardContent>
     </Card>
   );

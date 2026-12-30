@@ -110,12 +110,12 @@ export function NewStudentClient() {
           Back to learners
         </Link>
         <h1 className="mt-6 text-3xl font-bold tracking-[-0.025em] text-ink sm:text-4xl">Add a learner</h1>
-        <p className="mt-3 max-w-md text-base leading-7 text-slate-600">
+        <p className="mt-3 max-w-md text-base leading-7 text-charcoal">
           Enrol a new learner with their CBE pathway, UPI/LAN identifiers and guardian contact. Fields
           flagged with * are required.
         </p>
 
-        <div className="mt-8 space-y-3 rounded-xl border border-line bg-slate-50 p-4">
+        <div className="mt-8 space-y-3 rounded-lg border border-line bg-surface p-4">
           {[
             { icon: ShieldCheck, text: "UPI and LAN comply with NEMIS reporting" },
             { icon: GraduationCap, text: "Dual-curriculum ready (CBE and 8-4-4)" },
@@ -131,7 +131,7 @@ export function NewStudentClient() {
 
       <form onSubmit={submit} className="card p-5 sm:p-6" noValidate>
         {general && (
-          <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <div className="mb-5 flex items-start gap-2.5 rounded-md border border-line bg-pastel-red px-4 py-3 text-sm text-pastel-text-red">
             {general}
           </div>
         )}
@@ -250,7 +250,7 @@ export function NewStudentClient() {
           <Button type="button" variant="secondary" href="/students">
             Cancel
           </Button>
-          <Button type="submit" variant="accent" disabled={submitting}>
+          <Button type="submit" variant="primary" disabled={submitting}>
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <CheckCircle2 className="h-4 w-4" aria-hidden />}
             {submitting ? "Saving…" : "Add learner"}
           </Button>

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Save, Trash2 } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Input";
 import {
@@ -164,17 +165,34 @@ export function EditStudentClient({ studentId, onSaved, onDeleted }: Props) {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 p-6 text-sm text-muted">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-        Loading learner…
+      <div className="mx-auto w-full max-w-3xl">
+        <div className="card flex items-center gap-2 p-6 text-sm text-muted">
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+          Loading learner…
+        </div>
       </div>
     );
   }
 
   return (
-    <form onSubmit={save} noValidate>
+    <div className="mx-auto w-full max-w-3xl space-y-6">
+      <div>
+        <Link
+          href="/students"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          Back to learners
+        </Link>
+        <h1 className="mt-4 text-3xl font-bold tracking-[-0.025em] text-ink sm:text-4xl">Edit learner</h1>
+        <p className="mt-2 text-sm leading-6 text-charcoal sm:text-base">
+          Update learner details, pathway and guardian contact for this record.
+        </p>
+      </div>
+
+      <form onSubmit={save} className="card p-5 sm:p-6" noValidate>
       {general && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div className="mb-4 flex items-start gap-2.5 rounded-md border border-line bg-pastel-red px-4 py-3 text-sm text-pastel-text-red">
           {general}
         </div>
       )}
@@ -270,11 +288,12 @@ export function EditStudentClient({ studentId, onSaved, onDeleted }: Props) {
           <Trash2 className="h-3.5 w-3.5" aria-hidden />
           Delete
         </Button>
-        <Button type="submit" variant="accent" size="sm" disabled={saving}>
+        <Button type="submit" variant="primary" size="sm" disabled={saving}>
           {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Save className="h-3.5 w-3.5" aria-hidden />}
           {saving ? "Saving…" : "Save changes"}
         </Button>
       </div>
-    </form>
+      </form>
+    </div>
   );
 }

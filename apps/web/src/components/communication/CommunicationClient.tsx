@@ -162,7 +162,7 @@ export function CommunicationClient() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <PageHeader
         title="Communication"
         description="Targeted announcements, SMS and in-app messages to guardians, staff and learners."
@@ -390,7 +390,7 @@ export function CommunicationClient() {
       <div aria-live="polite" className="pointer-events-none fixed bottom-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 lg:bottom-6">
         {toast && (
           <div className="pointer-events-auto flex items-start gap-2.5 rounded-sm border border-line bg-ink px-4 py-3 text-sm text-white">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-charcoal/30" aria-hidden />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-white/60" aria-hidden />
             <p className="flex-1 leading-5">{toast}</p>
           </div>
         )}

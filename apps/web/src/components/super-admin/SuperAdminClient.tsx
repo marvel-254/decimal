@@ -70,7 +70,7 @@ export function SuperAdminClient() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {/* Context banner when impersonating a school */}
       {enteredSchool && (
         <div className="flex flex-col gap-3 rounded-sm border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center">
@@ -92,7 +92,7 @@ export function SuperAdminClient() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium text-muted">Platform console · Decimal</p>
-          <h1 className="mt-1 serif font-bold tracking-tight text-ink sm:text-[28px]">
+          <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
             Platform overview
           </h1>
           <p className="mt-1 max-w-xl text-sm text-muted">

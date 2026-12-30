@@ -263,7 +263,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-10">
       <PageHeader
         title="Good morning"
         description="Here is what needs your attention across your school today."

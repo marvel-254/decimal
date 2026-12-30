@@ -111,10 +111,10 @@ const pathwayMultiplier: Record<Pathway, string> = {
 
 // Pastel lesson card tones mapped to the minimalist pastel palette.
 const toneClasses: Record<Lesson["tone"], string> = {
-  blue: "border-pastel-blue-200 bg-pastel-blue-50 text-pastel-blue-900",
-  green: "border-pastel-green-200 bg-pastel-green-50 text-pastel-green-900",
-  orange: "border-pastel-red-200 bg-pastel-red-50 text-pastel-red-900",
-  violet: "border-pastel-violet-200 bg-pastel-violet-50 text-pastel-violet-900",
+  blue: "border-line bg-pastel-blue text-pastel-text-blue",
+  green: "border-line bg-pastel-green text-pastel-text-green",
+  orange: "border-line bg-pastel-yellow text-pastel-text-yellow",
+  violet: "border-line bg-pastel-red text-pastel-text-red",
   slate: "border-line bg-surface text-charcoal",
 };
 
@@ -379,7 +379,7 @@ export function TimetableWorkspace() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {/* Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
@@ -925,9 +925,9 @@ export function TimetableWorkspace() {
           <div className="space-y-4">
             <Card className="overflow-hidden">
               <div className="bg-ink px-5 py-4 text-white">
-                <p className="text-xs font-medium text-charcoal/40">Estimated satisfaction</p>
+                <p className="text-xs font-medium text-white/55">Estimated satisfaction</p>
                 <p className="mt-1 text-3xl font-bold tracking-tight text-white">{satisfaction}%</p>
-                <p className="mt-1 text-xs text-charcoal/40">
+                <p className="mt-1 text-xs text-white/55">
                   {cbeMode ? "CBE mode adjustments applied" : "Standard FET weighting"}
                 </p>
               </div>
@@ -993,12 +993,12 @@ export function TimetableWorkspace() {
       <div aria-live="polite" className="pointer-events-none fixed bottom-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 lg:bottom-6">
         {toast && (
           <div className="pointer-events-auto flex items-start gap-2.5 rounded-sm border border-line bg-ink px-4 py-3 text-sm text-white">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-charcoal/30" aria-hidden />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-white/60" aria-hidden />
             <p className="flex-1 leading-5">{toast}</p>
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="rounded p-0.5 text-charcoal/30 hover:text-white"
+              className="rounded p-0.5 text-white/60 hover:text-white"
               aria-label="Dismiss notification"
             >
               <X className="h-4 w-4" />

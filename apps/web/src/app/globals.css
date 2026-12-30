@@ -31,10 +31,10 @@
   --color-pastel-text-yellow: #956400;
 
   /* Type */
-  --font-family: "Geist Sans", "Switzer", system-ui, -apple-system,
+  --font-family: "Geist", "Switzer", "SF Pro Display", system-ui, -apple-system,
     "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-family-serif: "Instrument Serif", "Newsreader", "Playfair Display",
-    "Times New Roman", Times, serif;
+  --font-family-serif: "Newsreader", "Instrument Serif", "Playfair Display",
+    Georgia, "Times New Roman", Times, serif;
   --font-family-mono: "Geist Mono", "SF Mono", "JetBrains Mono", monospace;
 
   /* Spacing scale */
@@ -64,6 +64,10 @@
     @apply bg-surface text-ink antialiased;
     font-family: var(--font-family);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background-image:
+      radial-gradient(60% 45% at 12% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 62%),
+      radial-gradient(42% 36% at 92% 4%, rgba(251, 243, 219, 0.42) 0%, rgba(251, 243, 219, 0) 70%);
+    background-attachment: fixed;
   }
 
   ::selection {
@@ -107,7 +111,14 @@
   }
 
   .card-hover {
-    @apply transition-colors duration-200 hover:border-charcoal/60 hover:bg-white;
+    @apply transition-all duration-200 hover:border-charcoal/60 hover:bg-white hover:shadow-[0_2px_8px_rgba(0,0,0,0.04)];
+  }
+
+  .section-canvas {
+    background-color: var(--color-paper);
+    background-image:
+      radial-gradient(55% 70% at 100% 0%, rgba(247, 246, 243, 0.9) 0%, rgba(255, 255, 255, 0) 60%),
+      radial-gradient(45% 55% at 0% 100%, rgba(251, 243, 219, 0.28) 0%, rgba(255, 255, 255, 0) 70%);
   }
 
   .table-cell {
@@ -119,12 +130,12 @@
   }
 
   .input-base {
-    @apply h-11 w-full rounded-md border border-line bg-white px-3 text-sm text-ink placeholder:text-charcoal transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400;
+    @apply h-11 w-full rounded-md border border-line bg-white px-3 text-sm text-ink placeholder:text-muted transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted;
   }
 
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-color: #d9d9d6 transparent;
   }
 
   .scrollbar-thin::-webkit-scrollbar {
@@ -133,8 +144,23 @@
   }
 
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #d9d9d6;
     border-radius: 9999px;
+  }
+
+  /* Subtle scroll-entry motion (IntersectionObserver driven) */
+  .reveal-item {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc(var(--reveal-index, 0) * 80ms);
+  }
+
+  .reveal-item.is-visible {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

@@ -55,7 +55,7 @@ const inventory = [
 
 export default function OfficePage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <PageHeader
         title="Office"
         description="Front desk, calendar, documents, visitors, inventory, library, boarding and transport."

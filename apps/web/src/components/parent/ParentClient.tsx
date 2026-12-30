@@ -71,13 +71,13 @@ export function ParentClient() {
   const child = children.find((c) => c.id === childId) ?? children[0];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {/* Overview */}
       <section id="overview" className="scroll-mt-24">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-medium text-muted">Parent portal · Term 1, 2026</p>
-            <h1 className="mt-1 serif font-bold tracking-tight text-ink sm:text-[28px]">
+            <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-ink sm:text-[28px]">
               Karibu, Mary
             </h1>
             <p className="mt-1 text-sm text-muted">
@@ -101,12 +101,12 @@ export function ParentClient() {
           <Card className="overflow-hidden">
             <div className="relative overflow-hidden bg-ink px-5 py-5 text-white">
               <div className="relative flex flex-wrap items-center gap-4">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/10 text-base font-bold ring-2 ring-white/20">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-white/15 bg-white/10 text-base font-bold">
                   {child.name.split(" ").map((p) => p[0]).join("")}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="serif font-bold tracking-tight">{child.name}</p>
-                  <p className="text-xs text-charcoal/70">
+                  <p className="text-xs text-white/65">
                     {child.grade} · {child.admission} · Green Valley Academy
                   </p>
                 </div>
@@ -118,8 +118,8 @@ export function ParentClient() {
                   { label: "Fee balance", value: child.balance === 0 ? "Cleared" : formatKES(child.balance) },
                   { label: "Class teacher", value: "Mr. Kamau" },
                 ].map((item) => (
-                  <div key={item.label} className="rounded-sm border border-white/10 bg-white/[0.06] px-3 py-2.5 backdrop-blur-sm">
-                    <p className="text-[11px] text-charcoal/50">{item.label}</p>
+                  <div key={item.label} className="rounded-sm border border-white/10 bg-white/[0.06] px-3 py-2.5">
+                    <p className="text-[11px] text-white/55">{item.label}</p>
                     <p className="mt-0.5 truncate serif font-bold">{item.value}</p>
                   </div>
                 ))}
@@ -290,7 +290,7 @@ export function ParentClient() {
 
             {paid ? (
               <div role="status" className="flex items-start gap-2.5 rounded-sm border border-line bg-ink px-3.5 py-3 text-sm text-white">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-charcoal/30" aria-hidden />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-white/60" aria-hidden />
                 <div>
                   <p className="serif font-semibold">Payment request sent</p>
                   <p className="mt-0.5 text-xs leading-5 text-white/80">
@@ -412,10 +412,10 @@ export function ParentClient() {
                         key={`${day}-${periodIndex}`}
                         className={cn(
                           "min-h-[46px] rounded-sm border border-line px-2 py-1.5",
-                          lesson?.tone === "blue" && "bg-white text-charcoal",
-                          lesson?.tone === "green" && "bg-white text-charcoal",
-                          lesson?.tone === "orange" && "bg-white text-charcoal",
-                          lesson?.tone === "violet" && "bg-white text-charcoal",
+                          lesson?.tone === "blue" && "bg-pastel-blue text-pastel-text-blue",
+                          lesson?.tone === "green" && "bg-pastel-green text-pastel-text-green",
+                          lesson?.tone === "orange" && "bg-pastel-yellow text-pastel-text-yellow",
+                          lesson?.tone === "violet" && "bg-pastel-red text-pastel-text-red",
                           (!lesson || lesson.tone === "slate") && "bg-surface text-charcoal",
                         )}
                       >

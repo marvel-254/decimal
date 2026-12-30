@@ -110,7 +110,7 @@ export function StaffClient() {
   const totalLessons = teaching.reduce((sum, m) => sum + m.lessonsPerWeek, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <PageHeader
         title="Staff"
         description="Teaching and non-teaching staff, TSC numbers, subject allocations, workload and leave."

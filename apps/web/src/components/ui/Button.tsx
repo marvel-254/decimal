@@ -12,7 +12,7 @@ const variants: Record<Variant, string> = {
     "border border-line bg-white text-charcoal hover:border-charcoal/60 hover:bg-white",
   ghost: "text-charcoal hover:bg-surface",
   danger:
-    "border border-line bg-white text-red-dark hover:bg-pastel-red hover:text-pastel-text-red",
+    "border border-line bg-white text-pastel-text-red hover:bg-pastel-red hover:text-pastel-text-red",
 };
 
 const sizes: Record<Size, string> = {
@@ -41,7 +41,7 @@ type ButtonAsLink = BaseProps &
 export function Button(props: ButtonAsButton | ButtonAsLink) {
   const { variant = "primary", size = "md", className, children } = props;
   const classes = cn(
-    "inline-flex select-none items-center justify-center whitespace-nowrap rounded-md font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-95",
+    "inline-flex select-none items-center justify-center whitespace-nowrap rounded-md font-semibold transition-[color,background-color,border-color,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
     variants[variant],
     sizes[size],
     className,

@@ -94,7 +94,7 @@ export function SettingsClient() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <PageHeader
         title="Settings"
         description="School profile, academic structure, roles, integrations and notification preferences."
@@ -115,7 +115,7 @@ export function SettingsClient() {
 
       {saved && (
         <div role="status" className="flex items-center gap-2.5 rounded-sm border border-line bg-ink px-4 py-3 text-sm text-white">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-charcoal/30" aria-hidden />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-white/60" aria-hidden />
           Settings saved. Changes are recorded in the audit log.
         </div>
       )}

@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Alert } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '../../src/hooks/useAuth';
 import PinPad from '../../components/PinPad';
+import { colors, serifFont } from '../../src/theme';
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
@@ -23,7 +24,10 @@ export default function LoginScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.logo}>◆</Text>
+        <View style={styles.mark}>
+          <Text style={styles.markText}>D</Text>
+        </View>
+        <Text style={styles.eyebrow}>CBE SCHOOL OS</Text>
         <Text style={styles.title}>Decimal</Text>
         <Text style={styles.subtitle}>Enter your PIN to continue</Text>
       </View>
@@ -34,10 +38,22 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0f172a', padding: 20, justifyContent: 'center' },
-  header: { alignItems: 'center', marginBottom: 60 },
-  logo: { fontSize: 48, color: '#6366f1', marginBottom: 8 },
-  title: { fontSize: 32, fontWeight: 'bold', color: '#fff', letterSpacing: 2 },
-  subtitle: { fontSize: 16, color: '#888', marginTop: 8 },
-  hint: { color: '#666', textAlign: 'center', marginTop: 20, fontSize: 12 },
+  container: { flex: 1, backgroundColor: colors.canvas, padding: 24, justifyContent: 'center' },
+  header: { alignItems: 'center', marginBottom: 48 },
+  mark: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.paper,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+  markText: { fontSize: 18, fontWeight: '700', color: colors.ink },
+  eyebrow: { fontSize: 10, letterSpacing: 1.4, fontWeight: '600', color: colors.muted },
+  title: { fontFamily: serifFont, fontSize: 32, fontWeight: '700', color: colors.ink, marginTop: 4 },
+  subtitle: { fontSize: 14, color: colors.muted, marginTop: 8 },
+  hint: { color: colors.muted, textAlign: 'center', marginTop: 28, fontSize: 12 },
 });

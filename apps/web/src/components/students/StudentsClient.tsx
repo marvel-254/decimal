@@ -160,7 +160,7 @@ export function StudentsClient() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <PageHeader
         title="Students"
         description="Learner records, NEMIS identifiers, streams and guardian links."

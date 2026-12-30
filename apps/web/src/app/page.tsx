@@ -72,11 +72,11 @@ export default function LandingPage() {
 
       <main>
         {/* Hero */}
-        <section className="border-b border-line bg-white py-24 sm:py-32 lg:py-40">
+        <section className="section-canvas border-b border-line py-24 sm:py-32 lg:py-40">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <div className="inline-flex items-center gap-2 rounded-md border border-line bg-white px-3 py-1 text-xs font-semibold text-muted">
-              <span className="flex h-5 w-5 items-center justify-center rounded-md bg-primary text-white">
-                <span className="h-2.5 w-2.5 text-[10px] font-bold">S</span>
+              <span className="flex h-5 w-5 items-center justify-center overflow-hidden rounded-sm border border-line bg-white">
+                <Image src="/logo-mark.png" alt="" width={16} height={18} className="h-4 w-auto" />
               </span>
               Built for Kenya's CBE schools
             </div>
@@ -90,7 +90,7 @@ export default function LandingPage() {
             </p>
 
             <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <Button href="/register" variant="dark" size="lg" className="w-full sm:w-auto">
+              <Button href="/register" variant="primary" size="lg" className="w-full sm:w-auto">
                 Register your school
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Button>
@@ -113,7 +113,7 @@ export default function LandingPage() {
         </section>
 
         {/* Platform — bento grid */}
-        <section id="platform" className="border-b border-line bg-white py-24 sm:py-32 lg:py-40">
+        <section id="platform" className="section-canvas border-b border-line py-24 sm:py-32 lg:py-40">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between max-w-2xl">
               <div>
@@ -165,7 +165,7 @@ export default function LandingPage() {
         </section>
 
         {/* Roles */}
-        <section id="roles" className="border-b border-line bg-white py-24 sm:py-32 lg:py-40">
+        <section id="roles" className="section-canvas border-b border-line py-24 sm:py-32 lg:py-40">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between max-w-2xl">
               <div>
@@ -207,9 +207,9 @@ export default function LandingPage() {
         </section>
 
         {/* CTA */}
-        <section className="bg-white py-24 sm:py-32 lg:py-40">
+        <section className="section-canvas py-24 sm:py-32 lg:py-40">
           <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-            <div className="relative overflow-hidden rounded-xl border border-line bg-white px-8 py-12 sm:px-12 sm:py-16">
+            <div className="relative overflow-hidden rounded-lg border border-line bg-white px-8 py-12 sm:px-12 sm:py-16">
               <div className="max-w-xl">
                 <h2 className="font-serif text-3xl font-bold leading-[1.15] tracking-tight text-ink sm:text-4xl">
                   Ready to run your school differently?
@@ -220,7 +220,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center lg:mt-0">
-                <Button href="/register" variant="dark" size="lg" className="w-full sm:w-auto">
+                <Button href="/register" variant="primary" size="lg" className="w-full sm:w-auto">
                   Register your school
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </Button>

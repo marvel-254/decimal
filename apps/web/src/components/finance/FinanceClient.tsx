@@ -143,7 +143,7 @@ export function FinanceClient() {
   }
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-10">
       <PageHeader
         title="Fees & Finance"
         description="Term fee structures, M-Pesa reconciliation, payments and arrears for Green Valley Academy."

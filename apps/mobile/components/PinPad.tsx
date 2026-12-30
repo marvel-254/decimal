@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
 } from 'react-native';
+import { colors, serifFont } from '../src/theme';
 
 interface PinPadProps {
   title?: string;
@@ -56,10 +57,11 @@ export default function PinPad({
 
   const renderKey = (label: string, onPress: () => void) => (
     <TouchableOpacity
-      key={label}
+      key={label || 'empty'}
       style={styles.key}
       onPress={onPress}
       activeOpacity={0.6}
+      disabled={!label}
     >
       <Text style={styles.keyText}>{label}</Text>
     </TouchableOpacity>
@@ -75,7 +77,7 @@ export default function PinPad({
         )}
         {renderKey('⌫', handleDelete)}
         {renderKey('0', () => handleNumberPress('0'))}
-        {renderKey(' ', () => {})}
+        {renderKey('', () => {})}
       </View>
     </View>
   );
@@ -86,27 +88,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
+    fontFamily: serifFont,
     fontSize: 20,
     fontWeight: '600',
-    color: '#f8fafc',
-    marginBottom: 32,
+    color: colors.ink,
+    marginBottom: 28,
   },
   dotsContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 16,
-    marginBottom: 48,
+    marginBottom: 40,
   },
   dot: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: '#475569',
+    width: 14,
+    height: 14,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: colors.muted,
+    backgroundColor: colors.paper,
   },
   dotFilled: {
-    backgroundColor: '#6366f1',
-    borderColor: '#6366f1',
+    backgroundColor: colors.ink,
+    borderColor: colors.ink,
   },
   keypad: {
     flexDirection: 'row',
@@ -118,16 +122,16 @@ const styles = StyleSheet.create({
   key: {
     width: 72,
     height: 72,
-    borderRadius: 36,
-    backgroundColor: '#1e293b',
+    borderRadius: 8,
+    backgroundColor: colors.paper,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: colors.line,
   },
   keyText: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '600',
-    color: '#f8fafc',
+    color: colors.ink,
   },
 });

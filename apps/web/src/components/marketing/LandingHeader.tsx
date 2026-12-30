@@ -29,7 +29,7 @@ export function LandingHeader() {
             <a
               key={link.href}
               href={link.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-charcoal transition-colors hover:bg-slate-100 hover:text-ink"
+              className="rounded-md px-3 py-2 text-sm font-medium text-charcoal transition-colors hover:bg-surface hover:text-ink"
             >
               {link.label}
             </a>
@@ -40,7 +40,7 @@ export function LandingHeader() {
           <Button href="/login" variant="ghost" size="sm">
             Sign in
           </Button>
-          <Button href="/register" variant="dark" size="sm">
+          <Button href="/register" variant="primary" size="sm">
             Register your school
           </Button>
         </div>
@@ -64,7 +64,7 @@ export function LandingHeader() {
                 key={link.href}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-charcoal hover:bg-slate-100"
+                className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-charcoal hover:bg-surface"
               >
                 {link.label}
               </a>
@@ -74,7 +74,7 @@ export function LandingHeader() {
             <Button href="/login" variant="secondary" size="sm">
               Sign in
             </Button>
-            <Button href="/register" variant="dark" size="sm">
+            <Button href="/register" variant="primary" size="sm">
               Register school
             </Button>
           </div>

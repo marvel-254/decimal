@@ -102,7 +102,7 @@ export function AcademicsClient() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       <PageHeader
         title="Academics"
         description="CBE learning areas, strands, assessments and mastery records across Junior and Senior School."
