@@ -26,9 +26,8 @@ export default function OperationsScreen() {
     }
   };
 
-  // eslint-disable-next-line react-hooks/rules-of-hooks
   React.useEffect(() => {
-    load();
+    queueMicrotask(load);
   }, [resource]);
 
   const label = resource === 'vehicles' ? 'Vehicles'
