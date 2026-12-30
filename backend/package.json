@@ -21,6 +21,7 @@
     "./lib/mpesa": "./lib/mpesa.ts",
     "./lib/twilio": "./lib/twilio.ts",
     "./db/sms": "./db/sms.ts",
+    "./db/sync": "./db/sync.ts",
     "./package.json": "./package.json"
   },
   "scripts": {
