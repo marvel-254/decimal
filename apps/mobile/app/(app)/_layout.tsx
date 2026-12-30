@@ -28,6 +28,13 @@ export default function AppLayout() {
           tabBarIcon: ({ color }) => <Ionicons name="people-outline" size={22} color={color} />,
         }}
       />
+      <Tabs.Screen
+        name="operations"
+        options={{
+          title: 'Operations',
+          tabBarIcon: ({ color }) => <Ionicons name="build-outline" size={22} color={color} />,
+        }}
+      />
     </Tabs>
   );
 }
