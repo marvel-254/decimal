@@ -18,6 +18,7 @@
     "./db/payroll": "./db/payroll.ts",
     "./db/operations": "./db/operations.ts",
     "./db/analytics": "./db/analytics.ts",
+    "./db/timetable-enhancements": "./db/timetable-enhancements.ts",
     "./lib/mpesa": "./lib/mpesa.ts",
     "./lib/twilio": "./lib/twilio.ts",
     "./db/sms": "./db/sms.ts",
