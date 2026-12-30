@@ -1,0 +1,57 @@
+name: Vercel Deploy
+
+# Deploy the Next.js web app to the Vercel project `decimal-app`:
+#   - Pull requests get a preview deployment.
+#   - Pushes to main get a production deployment at decimal.omixsystems.store.
+# Requires repo secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Deploy ${{ github.ref == 'refs/heads/main' && 'production' || 'preview' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Deploy to Vercel
+        id: deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes vercel@latest --version
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            npx --yes vercel@latest deploy --yes | tee deploy.log
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            npx --yes vercel@latest deploy --prod --yes | tee deploy.log
+          else
+            npx --yes vercel@latest deploy --yes | tee deploy.log
+          fi
+          url=$(grep -Eo 'https://[^[:space:]]+\.vercel\.app' deploy.log | tail -n 1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report deployment URL
+        run: echo "Deployment URL: ${{ steps.deploy.outputs.url }}"
