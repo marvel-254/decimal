@@ -357,11 +357,8 @@ export async function updateRubric(
 ): Promise<CbeRubric | null> {
   const sql = getSql();
   const sets: string[] = [];
-  const vals: unknown[] = [];
-  let i = 1;
   const add = (col: string, v: unknown) => {
-    sets.push(`${col} = $${i++}`);
-    vals.push(v);
+    sets.push(`${sql.unsafe(col)} = ${v}`);
   };
   if (input.name !== undefined) add("name", input.name);
   if (input.learningAreaId !== undefined)
@@ -380,7 +377,7 @@ export async function updateRubric(
       AND id = ${rubricId}::uuid
     RETURNING id, organization_id, name, learning_area_id, strand, grade,
               description, is_default, created_at, updated_at
-  `, ...vals) as any[];
+  `) as any[];
   if (rows.length === 0) return null;
   return toRubric(rows[0]);
 }
@@ -461,8 +458,7 @@ export async function updateCriterion(
   const vals: unknown[] = [];
   let i = 1;
   const add = (col: string, v: unknown) => {
-    sets.push(`${col} = $${i++}`);
-    vals.push(v);
+    sets.push(`${sql.unsafe(col)} = ${v}`);
   };
   if (input.criterion !== undefined) add("criterion", input.criterion);
   if (input.weight !== undefined) add("weight", input.weight);
@@ -487,7 +483,7 @@ export async function updateCriterion(
     WHERE id = ${criterionId}::uuid
     RETURNING id, rubric_id, criterion, weight, description_ee, description_me,
               description_ae, description_be, sort_order, created_at, updated_at
-  `, ...vals) as any[];
+  `) as any[];
   return rows.length ? toCriterion(rows[0]) : null;
 }
 
@@ -914,8 +910,7 @@ export async function updatePortfolioEntry(
   const vals: unknown[] = [];
   let i = 1;
   const add = (col: string, v: unknown) => {
-    sets.push(`${col} = $${i++}`);
-    vals.push(v);
+    sets.push(`${sql.unsafe(col)} = ${v}`);
   };
   if (input.title !== undefined) add("title", input.title);
   if (input.description !== undefined) add("description", input.description);
@@ -955,7 +950,7 @@ export async function updatePortfolioEntry(
               learning_area_id, strand, grade, term, evidence_type,
               evidence_url, reflection, rubric_level, assessed_by, assessed_at,
               is_published, created_at, updated_at
-  `, ...vals) as any[];
+  `) as any[];
   return rows.length ? toPortfolioEntry(rows[0]) : null;
 }
 
