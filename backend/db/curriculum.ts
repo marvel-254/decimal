@@ -10,6 +10,7 @@
  *
  * All queries are tenant-scoped by organization_id.
  */
+import crypto from "node:crypto";
 import { getSql } from "./client";
 
 export interface CurriculumLevel {
