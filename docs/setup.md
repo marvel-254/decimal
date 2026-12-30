@@ -119,9 +119,13 @@ npm --prefix apps/web run start
 
 ### Vercel Deployment
 
-Deployment is automated via GitHub Actions (`.github/workflows/deploy.yml`): pull requests get a Vercel preview (with a PR comment linking the URL) and pushes to `main` get a production deployment. This replaces the manual CLI steps below.
+The repository is connected to the Vercel project **`decimal-app`** in team `twistedoliver211fs-1271` via Vercel's GitHub integration. Production branch is `main`:
 
-Required repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. The Vercel root directory is `apps/web` (set in the root `vercel.json`).
+- Pushes to `main` automatically deploy to production at **https://decimal.omixsystems.store**.
+- Pull requests automatically receive Vercel preview deployments.
+- Build settings are defined in the root `vercel.json` and mirrored in the project settings (`cd apps/web && next build`, output `apps/web/.next`).
+
+No GitHub Actions Vercel token is required. The legacy `.github/workflows/deploy.yml` workflow was removed because it duplicated the Vercel Git integration and failed on an expired token.
 
 The web app also needs these environment variables set in the Vercel project dashboard (production and preview environments):
 
