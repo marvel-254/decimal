@@ -15,11 +15,11 @@ function orgIdFrom(req: NextRequest): string {
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const organizationId = orgIdFrom(req);
-    const { id } = params;
+    const { id } = await params;
     const body = await req.json();
     const { status, checkIn, checkOut, approvedBy } = body as {
       status?: "PENDING" | "APPROVED" | "CHECKED_IN" | "CHECKED_OUT" | "REJECTED";
