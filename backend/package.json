@@ -19,6 +19,8 @@
     "./db/operations": "./db/operations.ts",
     "./db/analytics": "./db/analytics.ts",
     "./lib/mpesa": "./lib/mpesa.ts",
+    "./lib/twilio": "./lib/twilio.ts",
+    "./db/sms": "./db/sms.ts",
     "./package.json": "./package.json"
   },
   "scripts": {
