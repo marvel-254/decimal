@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 
 const links = [
   { label: "Platform", href: "#platform" },
+  { label: "How it works", href: "#how" },
   { label: "Roles", href: "#roles" },
 ];
 
@@ -15,71 +16,73 @@ export function LandingHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="Decimal home">
-          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-md border border-line bg-white">
-            <Image src="/logo-mark.png" alt="" width={30} height={34} className="h-[30px] w-auto" priority />
-          </span>
-          <span className="text-[17px] font-bold tracking-tight text-ink">Decimal</span>
-        </Link>
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5">
+      <div className="mx-auto max-w-5xl rounded-[28px] border border-white/80 bg-white/70 shadow-clay-card backdrop-blur-xl sm:rounded-[36px]">
+        <div className="flex h-16 items-center justify-between gap-4 px-4 sm:h-20 sm:px-7">
+          <Link href="/" className="flex items-center gap-3" aria-label="Decimal home">
+            <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] p-2 shadow-clay-button">
+              <Image src="/logo-mark.png" alt="" width={30} height={34} className="h-[28px] w-auto brightness-0 invert" priority />
+            </span>
+            <span className="font-serif text-xl font-black tracking-tight text-ink sm:text-2xl">Decimal</span>
+          </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-charcoal transition-colors hover:bg-surface hover:text-ink"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="hidden items-center gap-2 lg:flex">
-          <Button href="/login" variant="ghost" size="sm">
-            Sign in
-          </Button>
-          <Button href="/register" variant="primary" size="sm">
-            Register your school
-          </Button>
-        </div>
-
-        <button
-          type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-line text-charcoal lg:hidden"
-          aria-expanded={open}
-          aria-label={open ? "Close navigation" : "Open navigation"}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-
-      {open && (
-        <div className="border-t border-line bg-white px-4 pb-4 pt-2 lg:hidden">
-          <nav className="flex flex-col" aria-label="Mobile">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
             {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                onClick={() => setOpen(false)}
-                className="flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-charcoal hover:bg-surface"
+                className="rounded-full px-4 py-2 text-sm font-bold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/10 hover:text-primary"
               >
                 {link.label}
               </a>
             ))}
           </nav>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Button href="/login" variant="secondary" size="sm">
+
+          <div className="hidden items-center gap-2.5 lg:flex">
+            <Button href="/login" variant="ghost" size="sm">
               Sign in
             </Button>
             <Button href="/register" variant="primary" size="sm">
-              Register school
+              Register your school
             </Button>
           </div>
+
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink shadow-clay-button transition-transform active:scale-90 lg:hidden"
+            aria-expanded={open}
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
-      )}
+
+        {open && (
+          <div className="border-t border-white/70 px-4 pb-5 pt-3 lg:hidden">
+            <nav className="flex flex-col gap-1" aria-label="Mobile">
+              {links.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-12 items-center rounded-2xl px-4 text-base font-bold text-ink hover:bg-primary/10 hover:text-primary"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <Button href="/login" variant="secondary" size="sm">
+                Sign in
+              </Button>
+              <Button href="/register" variant="primary" size="sm">
+                Register
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
     </header>
   );
 }

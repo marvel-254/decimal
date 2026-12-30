@@ -96,7 +96,7 @@ export function AcademicsClient() {
   if (error) {
     return (
       <div className="space-y-6">
-        <Card><p className="serif text-sm font-semibold text-charcoal">{error}</p></Card>
+        <Card><p className="serif text-sm font-bold text-charcoal">{error}</p></Card>
       </div>
     );
   }
@@ -109,7 +109,7 @@ export function AcademicsClient() {
         meta={
           <>
             <span>2-6-3-3-3 structure</span>
-            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
+            <span className="h-1 w-1 rounded-[16px] bg-line" aria-hidden />
             <span>Term 1, 2026</span>
           </>
         }
@@ -166,14 +166,14 @@ export function AcademicsClient() {
                 {areasForGrade.map((area) => (
                   <tr key={area.name} className="hover:bg-surface">
                     <td className="table-cell">
-                      <p className="font-semibold text-ink">{area.name}</p>
+                      <p className="font-bold text-ink">{area.name}</p>
                       <p className="text-[11px] text-muted">{area.grade}</p>
                     </td>
                     <td className="table-cell text-[13px] text-charcoal">{area.strand}</td>
                     <td className="table-cell">
                       <div className="flex items-center gap-2">
                         <Progress value={area.mastery} className="w-24" label={`${area.name} mastery`} />
-                        <span className="text-xs font-semibold tabular-nums text-charcoal">{area.mastery}%</span>
+                        <span className="text-xs font-bold tabular-nums text-charcoal">{area.mastery}%</span>
                       </div>
                     </td>
                     <td className="table-cell text-right tabular-nums text-charcoal">{area.assessments}</td>
@@ -193,8 +193,8 @@ export function AcademicsClient() {
             <CardHeader title="Mastery rubric" description="How competency levels are recorded" icon={<Award className="h-4 w-4" aria-hidden />} />
             <CardContent className="space-y-2.5">
               {rubric.map((level) => (
-                <div key={level.code} className="flex items-center gap-3 rounded-sm border border-line bg-surface px-3 py-2.5">
-                  <span className="inline-flex h-9 w-11 shrink-0 items-center justify-center rounded-sm border text-xs font-bold text-charcoal">
+                <div key={level.code} className="flex items-center gap-3 rounded-[16px] border border-line bg-surface px-3 py-2.5">
+                  <span className="inline-flex h-9 w-11 shrink-0 items-center justify-center rounded-[16px] border text-xs font-bold text-charcoal">
                     {level.code}
                   </span>
                   <span className="text-[13px] font-medium text-charcoal">{level.label}</span>
@@ -219,8 +219,8 @@ export function AcademicsClient() {
                     <span className="font-medium text-charcoal">{pathway.name}</span>
                     <span className="text-xs tabular-nums text-muted">{pathway.count} learners · {pathway.share}%</span>
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-surface">
-                    <div className="h-full rounded-sm bg-ink" style={{ width: `${pathway.share}%` }} />
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-[16px] bg-surface">
+                    <div className="h-full rounded-[16px] bg-gradient-to-r from-[#A78BFA] to-[#7C3AED]" style={{ width: `${pathway.share}%` }} />
                   </div>
                 </div>
               ))}
@@ -259,7 +259,7 @@ export function AcademicsClient() {
               {assessmentList.map((item: any) => (
                 <tr key={item.title} className="hover:bg-surface">
                   <td className="table-cell">
-                    <p className="text-[13px] font-semibold text-ink">{item.title}</p>
+                    <p className="text-[13px] font-bold text-ink">{item.title}</p>
                     <p className="text-[11px] text-muted">{item.subject} · {item.grade}</p>
                   </td>
                   <td className="table-cell text-[13px] text-charcoal">{item.strand || "—"}</td>
@@ -276,7 +276,7 @@ export function AcademicsClient() {
                     </Badge>
                   </td>
                   <td className="table-cell text-right">
-                    <button type="button" className="inline-flex items-center gap-1 rounded-sm border border-line px-2 py-2 text-xs font-semibold text-charcoal hover:bg-surface">
+                    <button type="button" className="inline-flex items-center gap-1 rounded-[16px] border border-line px-2 py-2 text-xs font-bold text-charcoal hover:bg-surface">
                       <>
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
                         View results

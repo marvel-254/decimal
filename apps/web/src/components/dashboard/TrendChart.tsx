@@ -12,21 +12,21 @@ export function TrendChart({
   className?: string;
 }) {
   const tones = {
-    primary: "bg-primary",
-    success: "bg-pastel-text-green",
-    accent: "bg-pastel-text-yellow",
+    primary: "bg-gradient-to-t from-[#7C3AED] to-[#C4B5FD]",
+    success: "bg-gradient-to-t from-[#059669] to-[#6EE7B7]",
+    accent: "bg-gradient-to-t from-[#DB2777] to-[#F9A8D4]",
   };
   return (
     <div className={cn("w-full", className)}>
       <div className="flex h-36 items-end gap-2" role="img" aria-label={`Trend: ${data.map((d) => `${d.label} ${d.value}${suffix}`).join(", ")}`}>
         {data.map((item, index) => (
           <div key={item.label} className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-            <span className="text-[10px] font-semibold tabular-nums text-muted opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="text-[10px] font-bold tabular-nums text-muted opacity-0 transition-opacity group-hover:opacity-100">
               {item.value}{suffix}
             </span>
             <div
               className={cn(
-                "w-full max-w-[34px] rounded-t-[3px] transition-opacity",
+                "w-full max-w-[34px] rounded-t-[20px] transition-opacity",
                 tones[tone],
                 index === data.length - 1 ? "opacity-100" : "opacity-35 group-hover:opacity-70",
               )}

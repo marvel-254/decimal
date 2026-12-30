@@ -270,7 +270,7 @@ export default function DashboardPage() {
         meta={
           <>
             <span>{new Date().toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
-            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
+            <span className="h-1 w-1 rounded-[16px] bg-line" aria-hidden />
             <span>Term 1, 2026</span>
           </>
         }
@@ -296,7 +296,7 @@ export default function DashboardPage() {
       <section aria-labelledby="attention-heading" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
           <div className="flex items-center gap-2">
-            <h2 id="attention-heading" className="serif text-sm font-semibold uppercase tracking-[0.06em] text-charcoal">
+            <h2 id="attention-heading" className="serif text-sm font-bold uppercase tracking-[0.06em] text-charcoal">
               Needs your attention
             </h2>
             <Badge variant="neutral">{attentionItems.length}</Badge>
@@ -312,12 +312,12 @@ export default function DashboardPage() {
             return (
               <li
                 key={item.id}
-                className={`flex flex-col gap-3 border-l-2 border-charcoal px-5 py-4 sm:flex-row sm:items-center sm:gap-5`}
+                className={`flex flex-col gap-3 rounded-[24px] border-l-4 border-[#7C3AED] bg-white/70 px-5 py-4 shadow-clay-soft sm:flex-row sm:items-center sm:gap-5`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={style.badge}>{style.label}</Badge>
-                    <p className="text-sm font-semibold text-ink">{item.title}</p>
+                    <p className="text-sm font-bold text-ink">{item.title}</p>
                   </div>
                   <p className="mt-1.5 text-sm leading-6 text-charcoal">{item.detail}</p>
                   <p className="mt-1 text-xs text-muted">{item.meta}</p>
@@ -376,7 +376,7 @@ export default function DashboardPage() {
                   <p className="text-xs font-medium text-muted">Student attendance</p>
                   <p className="mt-0.5 text-2xl font-bold tracking-tight text-ink">{stats.students.avgAttendance}%</p>
                 </div>
-                <p className="inline-flex items-center gap-1 text-xs font-semibold text-pastel-text-green">
+                <p className="inline-flex items-center gap-1 text-xs font-bold text-pastel-text-green">
                   <ArrowUpRight className="h-3 w-3" aria-hidden />
                   vs last week
                 </p>
@@ -391,7 +391,7 @@ export default function DashboardPage() {
                     {stats.finance.netRevenue > 0 ? "Active" : "No revenue"}
                   </p>
                 </div>
-                <p className="inline-flex items-center gap-1 text-xs font-semibold text-pastel-text-green">
+                <p className="inline-flex items-center gap-1 text-xs font-bold text-pastel-text-green">
                   <ArrowUpRight className="h-3 w-3" aria-hidden />
                   {stats.finance.totalTransactions} transactions
                 </p>
@@ -402,10 +402,10 @@ export default function DashboardPage() {
           <CardFooter>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-muted">
               <span>
-                <span className="font-semibold text-charcoal">Karibu:</span> {stats.students.total} learners enrolled
+                <span className="font-bold text-charcoal">Karibu:</span> {stats.students.total} learners enrolled
               </span>
               <span>
-                <span className="font-semibold text-charcoal">Collected:</span> {formatKES(stats.finance.netRevenue)} net
+                <span className="font-bold text-charcoal">Collected:</span> {formatKES(stats.finance.netRevenue)} net
               </span>
             </div>
           </CardFooter>
@@ -420,7 +420,7 @@ export default function DashboardPage() {
               action={<Badge variant="info">{stats.timetables.published} published</Badge>}
             />
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between rounded-md border border-line bg-surface p-3">
+              <div className="flex items-center justify-between rounded-[20px] border border-line bg-surface p-3">
                 <div className="flex flex-col gap-1">
                   <p className="text-xs font-medium text-muted">Preference satisfaction</p>
                   <p className="mt-0.5 text-lg font-bold text-ink">98%</p>
@@ -437,10 +437,10 @@ export default function DashboardPage() {
                   { time: "11:00", subject: "Computer Studies", room: "ICT Lab", teacher: "Mr. Kiprotich" },
                 ].map((lesson) => (
                   <li key={lesson.time} className="flex items-center gap-3">
-                    <span className="w-11 shrink-0 text-xs font-semibold tabular-nums text-muted">{lesson.time}</span>
+                    <span className="w-11 shrink-0 text-xs font-bold tabular-nums text-muted">{lesson.time}</span>
                     <span className="h-8 w-[1px] bg-primary/40" aria-hidden />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-semibold text-ink">{lesson.subject}</span>
+                      <span className="block truncate text-[13px] font-bold text-ink">{lesson.subject}</span>
                       <span className="block text-[11px] text-muted">{lesson.teacher} · {lesson.room}</span>
                     </span>
                   </li>
@@ -474,7 +474,7 @@ export default function DashboardPage() {
               {announcements.map((item) => (
                 <li key={item.id} className="px-5 py-3">
                   <div className="flex items-start justify-between gap-3">
-                    <p className="text-[13px] font-semibold leading-5 text-ink">{item.title}</p>
+                    <p className="text-[13px] font-bold leading-5 text-ink">{item.title}</p>
                     <Badge variant={item.status === "Published" ? "info" : item.status === "Scheduled" ? "neutral" : "neutral"}>
                       {item.status}
                     </Badge>
@@ -487,7 +487,7 @@ export default function DashboardPage() {
             </ul>
             <CardFooter>
               <span className="text-xs text-muted">3 of 4 updates this week</span>
-              <Link href="/communication" className="text-xs font-semibold text-primary hover:text-primary-dark">
+              <Link href="/communication" className="text-xs font-bold text-primary hover:text-primary-dark">
                 Open communication
               </Link>
             </CardFooter>
@@ -522,7 +522,7 @@ export default function DashboardPage() {
                   const rate = Math.round((row.present / row.total) * 100);
                   return (
                     <tr key={row.grade}>
-                      <td className="table-cell font-semibold text-ink">{row.grade}</td>
+                      <td className="table-cell font-bold text-ink">{row.grade}</td>
                       <td className="table-cell tabular-nums">{row.present} / {row.total}</td>
                       <td className="table-cell">
                         <div className="flex items-center gap-2">
@@ -562,15 +562,15 @@ export default function DashboardPage() {
           <ul className="divide-y divide-line">
             {transactions.map((tx) => (
               <li key={tx.id} className="flex items-center gap-3 px-5 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-surface text-ink">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[16px] bg-surface text-ink">
                   <FileText className="h-4 w-4" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-semibold text-ink">{tx.student}</p>
+                  <p className="truncate text-[13px] font-bold text-ink">{tx.student}</p>
                   <p className="truncate text-[11px] text-muted">{tx.grade} · {tx.method} · {tx.date}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[13px] font-semibold tabular-nums text-ink">{formatKES(tx.amount)}</p>
+                  <p className="text-[13px] font-bold tabular-nums text-ink">{formatKES(tx.amount)}</p>
                   <Badge
                     variant={tx.status === "Completed" ? "info" : tx.status === "Pending" ? "warning" : "danger"}
                     className="mt-0.5 px-1.5 py-0 text-[10px]"

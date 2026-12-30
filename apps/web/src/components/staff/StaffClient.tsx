@@ -101,7 +101,7 @@ export function StaffClient() {
   if (error) {
     return (
       <div className="space-y-6">
-        <Card><p className="serif text-sm font-semibold text-charcoal">{error}</p></Card>
+        <Card><p className="serif text-sm font-bold text-charcoal">{error}</p></Card>
       </div>
     );
   }
@@ -117,7 +117,7 @@ export function StaffClient() {
         meta={
           <>
             <span>{data.length} staff members</span>
-            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
+            <span className="h-1 w-1 rounded-[16px] bg-line" aria-hidden />
             <span>Term 1, 2026</span>
           </>
         }
@@ -185,7 +185,7 @@ export function StaffClient() {
                         <div className="flex items-center gap-3">
                           <Avatar name={member.name} size="sm" />
                           <div className="min-w-0">
-                            <p className="truncate text-[13px] font-semibold text-ink">{member.name}</p>
+                            <p className="truncate text-[13px] font-bold text-ink">{member.name}</p>
                             <p className="flex items-center gap-1 text-[11px] text-muted">
                               <Mail className="h-3 w-3" aria-hidden />
                               {member.email}
@@ -201,7 +201,7 @@ export function StaffClient() {
                         {member.subjects.length ? (
                           <div className="flex flex-wrap gap-1">
                             {member.subjects.map((subject) => (
-                              <span key={subject} className="rounded-sm border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-charcoal">
+                              <span key={subject} className="rounded-[16px] border border-line bg-surface px-1.5 py-0.5 text-[11px] font-medium text-charcoal">
                                 {subject}
                               </span>
                             ))}
@@ -231,7 +231,7 @@ export function StaffClient() {
                         <button
                           type="button"
                           aria-label={`Actions for ${member.name}`}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-sm text-muted hover:bg-surface hover:text-ink"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-[16px] text-muted hover:bg-surface hover:text-ink"
                         >
                           <MoreHorizontal className="h-4 w-4" aria-hidden />
                         </button>
@@ -268,7 +268,7 @@ export function StaffClient() {
                 <li key={item.name} className="flex items-start gap-3 px-5 py-3.5">
                   <Avatar name={item.name} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-ink">{item.name}</p>
+                    <p className="text-[13px] font-bold text-ink">{item.name}</p>
                     <p className="text-xs text-muted">{item.reason}</p>
                     <p className="mt-1 text-[11px] font-medium text-charcoal">{item.cover}</p>
                   </div>
@@ -277,7 +277,7 @@ export function StaffClient() {
             </ul>
             <CardFooter>
               <span className="text-xs text-muted">Cover auto-checked for conflicts</span>
-              <a href="/timetable" className="text-xs font-semibold text-charcoal hover:text-ink">Open timetable</a>
+              <a href="/timetable" className="text-xs font-bold text-charcoal hover:text-ink">Open timetable</a>
             </CardFooter>
           </Card>
 
@@ -294,7 +294,7 @@ export function StaffClient() {
                 <div key={dept.name}>
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-medium text-charcoal">{dept.name}</span>
-                    <span className="text-xs font-semibold tabular-nums text-muted">{dept.count}</span>
+                    <span className="text-xs font-bold tabular-nums text-muted">{dept.count}</span>
                   </div>
                   <Progress value={dept.share} className="mt-1.5" />
                 </div>

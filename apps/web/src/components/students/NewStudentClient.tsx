@@ -115,7 +115,7 @@ export function NewStudentClient() {
           flagged with * are required.
         </p>
 
-        <div className="mt-8 space-y-3 rounded-lg border border-line bg-surface p-4">
+        <div className="mt-8 space-y-3 rounded-[24px] border border-line bg-surface p-4">
           {[
             { icon: ShieldCheck, text: "UPI and LAN comply with NEMIS reporting" },
             { icon: GraduationCap, text: "Dual-curriculum ready (CBE and 8-4-4)" },
@@ -131,13 +131,13 @@ export function NewStudentClient() {
 
       <form onSubmit={submit} className="card p-5 sm:p-6" noValidate>
         {general && (
-          <div className="mb-5 flex items-start gap-2.5 rounded-md border border-line bg-pastel-red px-4 py-3 text-sm text-pastel-text-red">
+          <div className="mb-5 flex items-start gap-2.5 rounded-[20px] border border-line bg-pastel-red px-4 py-3 text-sm text-pastel-text-red">
             {general}
           </div>
         )}
 
         <div>
-          <h2 className="text-lg font-semibold text-ink">Enrolment details</h2>
+          <h2 className="text-lg font-bold text-ink">Enrolment details</h2>
           <p className="mt-1 text-sm text-muted">Statutory and admission identifiers for the learner.</p>
         </div>
 
@@ -224,7 +224,7 @@ export function NewStudentClient() {
         </div>
 
         <div className="mt-6 border-t border-line pt-5">
-          <h2 className="text-lg font-semibold text-ink">Guardian</h2>
+          <h2 className="text-lg font-bold text-ink">Guardian</h2>
           <p className="mt-1 text-sm text-muted">Primary contact for attendance and fee communications.</p>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">

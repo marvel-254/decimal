@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useAuth } from '../../src/hooks/useAuth';
-import { colors, serifFont } from '../../src/theme';
+import { colors, serifFont, clayShadow } from '../../src/theme';
 
 export default function DashboardScreen() {
   const { user } = useAuth();
@@ -13,9 +13,9 @@ export default function DashboardScreen() {
         <Text style={styles.name}>{user?.name || 'Grace Mwangi'}</Text>
       </View>
       <View style={styles.statsGrid}>
-        <View style={styles.card}>
-          <Text style={styles.cardLabel}>Students</Text>
-          <Text style={styles.cardValue}>1,234</Text>
+        <View style={[styles.card, styles.cardPrimary]}>
+          <Text style={styles.cardLabelOnPrimary}>Students</Text>
+          <Text style={styles.cardValueOnPrimary}>1,234</Text>
         </View>
         <View style={styles.card}>
           <Text style={styles.cardLabel}>Staff</Text>
@@ -37,28 +37,33 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: 20, paddingTop: 56, paddingBottom: 40 },
   header: { marginBottom: 28 },
-  eyebrow: { fontSize: 10, letterSpacing: 1.2, fontWeight: '600', color: colors.muted },
-  greeting: { fontSize: 14, color: colors.muted, marginTop: 10 },
-  name: { fontFamily: serifFont, fontSize: 30, fontWeight: '700', color: colors.ink, marginTop: 2 },
-  statsGrid: { flexDirection: 'row', gap: 12 },
+  eyebrow: { fontSize: 10, letterSpacing: 1.2, fontWeight: '800', color: colors.primary },
+  greeting: { fontFamily: serifFont, fontSize: 14, fontWeight: '600', color: colors.muted, marginTop: 10 },
+  name: { fontFamily: serifFont, fontSize: 30, fontWeight: '900', color: colors.ink, marginTop: 2 },
+  statsGrid: { flexDirection: 'row', gap: 14 },
   card: {
     backgroundColor: colors.paper,
+    padding: 18,
+    borderRadius: 28,
     borderWidth: 1,
-    borderColor: colors.line,
-    padding: 16,
-    borderRadius: 8,
+    borderColor: 'rgba(255,255,255,0.9)',
     flex: 1,
+    ...clayShadow,
   },
-  cardLabel: { fontSize: 12, fontWeight: '500', color: colors.muted },
-  cardValue: { fontFamily: serifFont, fontSize: 26, fontWeight: '700', color: colors.ink, marginTop: 8 },
+  cardPrimary: { backgroundColor: colors.primary, borderColor: colors.primary },
+  cardLabel: { fontFamily: serifFont, fontSize: 12, fontWeight: '700', color: colors.muted },
+  cardLabelOnPrimary: { fontFamily: serifFont, fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.8)' },
+  cardValue: { fontFamily: serifFont, fontSize: 28, fontWeight: '900', color: colors.ink, marginTop: 8 },
+  cardValueOnPrimary: { fontFamily: serifFont, fontSize: 28, fontWeight: '900', color: '#FFFFFF', marginTop: 8 },
   cardWide: {
     backgroundColor: colors.paper,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: 18,
-    borderRadius: 8,
+    padding: 20,
+    borderRadius: 28,
     marginTop: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.9)',
+    ...clayShadow,
   },
-  cardWideTitle: { fontSize: 15, fontWeight: '600', color: colors.ink, marginTop: 8 },
-  cardWideBody: { fontSize: 13, lineHeight: 20, color: colors.charcoal, marginTop: 4 },
+  cardWideTitle: { fontFamily: serifFont, fontSize: 16, fontWeight: '800', color: colors.ink, marginTop: 8 },
+  cardWideBody: { fontFamily: serifFont, fontSize: 13, lineHeight: 20, fontWeight: '500', color: colors.muted, marginTop: 4 },
 });

@@ -73,11 +73,11 @@ export function SuperAdminClient() {
     <div className="space-y-10">
       {/* Context banner when impersonating a school */}
       {enteredSchool && (
-        <div className="flex flex-col gap-3 rounded-sm border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 rounded-[16px] border border-line bg-surface px-4 py-3 sm:flex-row sm:items-center">
           <div className="flex flex-1 items-start gap-2.5 text-sm text-charcoal">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             <div>
-              <p className="serif font-semibold">Support context: {enteredSchool}</p>
+              <p className="serif font-bold">Support context: {enteredSchool}</p>
               <p className="text-xs leading-5 text-muted">
                 You are viewing as platform support. Every action taken in this school is recorded in the audit log.
               </p>
@@ -120,7 +120,7 @@ export function SuperAdminClient() {
             aria-selected={tab === item.id}
             onClick={() => setTab(item.id)}
             className={cn(
-              "-mb-px inline-flex min-h-10 items-center border-b-2 px-3 text-sm font-semibold transition-colors",
+              "-mb-px inline-flex min-h-10 items-center border-b-2 px-3 text-sm font-bold transition-colors",
               tab === item.id ? "border-ink text-ink" : "border-transparent text-muted hover:border-line hover:text-charcoal",
             )}
           >
@@ -143,7 +143,7 @@ export function SuperAdminClient() {
                 {approvals.map((item) => (
                   <li key={item.name} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-semibold text-ink">{item.name}</p>
+                      <p className="text-[13px] font-bold text-ink">{item.name}</p>
                       <p className="mt-0.5 text-xs text-muted">
                         {item.county} · {item.learners} learners · Contact: {item.contact} · Submitted {item.submitted}
                       </p>
@@ -162,7 +162,7 @@ export function SuperAdminClient() {
                 {approvals.length === 0 && (
                   <li className="px-5 py-10 text-center">
                     <CheckCircle2 className="mx-auto h-6 w-6 text-charcoal/40" aria-hidden />
-                    <p className="mt-2 serif font-semibold text-charcoal">No pending school approvals</p>
+                    <p className="mt-2 serif font-bold text-charcoal">No pending school approvals</p>
                     <p className="mt-0.5 text-xs text-muted">New registrations will appear here.</p>
                   </li>
                 )}
@@ -180,7 +180,7 @@ export function SuperAdminClient() {
                         <span className="truncate font-medium text-charcoal">{school.name}</span>
                         <span className="inline-flex items-center gap-2 text-xs tabular-nums text-muted">
                           {school.health}%
-                          <span className={cn("h-2 w-2 rounded-sm", school.health >= 95 ? "bg-charcoal" : "bg-charcoal/40")} aria-hidden />
+                          <span className={cn("h-2 w-2 rounded-[16px]", school.health >= 95 ? "bg-gradient-to-br from-[#6EE7B7] to-[#059669]" : "bg-gradient-to-br from-[#FCD34D] to-[#F59E0B]")} aria-hidden />
                         </span>
                       </div>
                       <Progress value={school.health} className="mt-1.5" label={`${school.name} health`} />
@@ -219,8 +219,8 @@ export function SuperAdminClient() {
                       <span className="font-medium text-charcoal">{row.plan}</span>
                       <span className="text-xs tabular-nums text-muted">{row.count} school{row.count === 1 ? "" : "s"}</span>
                     </div>
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-surface">
-                      <div className="h-full rounded-sm bg-charcoal" style={{ width: `${row.share}%` }} />
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-[16px] bg-surface">
+                      <div className="h-full rounded-[16px] bg-gradient-to-r from-[#A78BFA] to-[#7C3AED]" style={{ width: `${row.share}%` }} />
                     </div>
                   </div>
                 ))}
@@ -234,7 +234,7 @@ export function SuperAdminClient() {
         <Card className="overflow-hidden">
           <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-ink">All schools</h2>
+              <h2 className="text-sm font-bold text-ink">All schools</h2>
               <p className="text-xs text-muted">{schools.length} registered organisations</p>
             </div>
             <div className="relative w-full sm:w-72">
@@ -268,11 +268,11 @@ export function SuperAdminClient() {
                   <tr key={school.id} className="hover:bg-surface">
                     <td className="table-cell">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-charcoal text-[11px] font-bold text-white">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] text-[11px] font-bold text-white shadow-clay-button">
                           {school.name.split(" ").slice(0, 2).map((w) => w[0]).join("")}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate text-[13px] font-semibold text-ink">{school.name}</p>
+                          <p className="truncate text-[13px] font-bold text-ink">{school.name}</p>
                           <p className="text-[11px] text-muted">{school.type} · Admin: {school.admin}</p>
                         </div>
                       </div>
@@ -284,7 +284,7 @@ export function SuperAdminClient() {
                       {school.health > 0 ? (
                         <div className="flex items-center gap-2">
                           <Progress value={school.health} className="w-16" label={`${school.name} health`} />
-                          <span className="text-xs font-semibold tabular-nums text-charcoal">{school.health}%</span>
+                          <span className="text-xs font-bold tabular-nums text-charcoal">{school.health}%</span>
                         </div>
                       ) : (
                         <span className="text-xs text-muted">—</span>
@@ -297,7 +297,7 @@ export function SuperAdminClient() {
                       <button
                         type="button"
                         onClick={() => setEnteredSchool(school.name)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal"
+                        className="inline-flex items-center gap-1 text-xs font-bold text-charcoal underline decoration-charcoal/40 hover:decoration-charcoal"
                       >
                         <LogIn className="h-3.5 w-3.5" aria-hidden />
                         Enter
@@ -338,7 +338,7 @@ export function SuperAdminClient() {
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <Avatar name={user.name} size="sm" />
                   <div className="min-w-0">
-                    <p className="truncate text-[13px] font-semibold text-ink">{user.name}</p>
+                    <p className="truncate text-[13px] font-bold text-ink">{user.name}</p>
                     <p className="truncate text-[11px] text-muted">{user.role} · {user.school}</p>
                   </div>
                 </div>
@@ -362,11 +362,11 @@ export function SuperAdminClient() {
                 { name: "SMS gateway", uptime: "99.91%", latency: "220 ms" },
                 { name: "Offline sync service", uptime: "99.97%", latency: "96 ms" },
               ].map((svc) => (
-                <div key={svc.name} className="flex items-center gap-3 rounded-sm border border-line px-3.5 py-2.5">
-                  <span className="h-2 w-2 shrink-0 rounded-sm bg-charcoal/30" aria-hidden />
+                <div key={svc.name} className="flex items-center gap-3 rounded-[16px] border border-line px-3.5 py-2.5">
+                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#C4B5FD]" aria-hidden />
                   <span className="flex-1 text-[13px] font-medium text-charcoal">{svc.name}</span>
                   <span className="text-xs tabular-nums text-muted">p95 {svc.latency}</span>
-                  <span className="w-14 text-right text-xs font-semibold tabular-nums text-charcoal">{svc.uptime}</span>
+                  <span className="w-14 text-right text-xs font-bold tabular-nums text-charcoal">{svc.uptime}</span>
                 </div>
               ))}
             </CardContent>
@@ -386,7 +386,7 @@ export function SuperAdminClient() {
                   <span className="w-16 shrink-0 text-[11px] font-medium text-muted">{row.when}</span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] leading-5 text-charcoal">
-                      <span className="font-semibold text-ink">{row.who}</span> — {row.what}
+                      <span className="font-bold text-ink">{row.who}</span> — {row.what}
                     </p>
                     <p className="text-[11px] text-muted">{row.school}</p>
                   </div>
@@ -403,7 +403,7 @@ export function SuperAdminClient() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-sm border border-line bg-white px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-line bg-white px-4 py-3">
         <p className="text-xs text-muted">
           Platform operators cannot see learner records unless a school support session is active.
         </p>

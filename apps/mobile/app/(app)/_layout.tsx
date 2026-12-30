@@ -6,9 +6,9 @@ export default function AppLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: colors.ink,
+        tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { backgroundColor: colors.paper, borderTopColor: colors.line },
+        tabBarStyle: { backgroundColor: colors.paper, borderTopColor: colors.line, borderTopLeftRadius: 24, borderTopRightRadius: 24, height: 68, paddingTop: 8 },
         headerStyle: { backgroundColor: colors.paper },
         headerTintColor: colors.ink,
         headerShown: false,

@@ -23,18 +23,18 @@ export function Field({
   return (
     <div className={cn("space-y-1.5", className)}>
       {label && (
-        <label htmlFor={htmlFor} className="block text-sm font-medium text-charcoal">
+        <label htmlFor={htmlFor} className="block pl-1 font-serif text-sm font-extrabold text-ink">
           {label}
           {required && <span className="ml-0.5 text-pastel-text-red" aria-hidden>*</span>}
         </label>
       )}
       {children}
       {error ? (
-        <p role="alert" className="text-xs font-medium text-pastel-text-red">
+        <p role="alert" className="pl-1 text-xs font-bold text-pastel-text-red">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-muted">{hint}</p>
+        <p className="pl-1 text-xs text-muted">{hint}</p>
       ) : null}
     </div>
   );
@@ -56,7 +56,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <Field label={label} htmlFor={inputId} error={error} hint={hint} required={props.required}>
       <div className="relative">
         {leftIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted">
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted">
             {leftIcon}
           </span>
         )}
@@ -65,8 +65,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           id={inputId}
           className={cn(
             "input-base",
-            leftIcon && "pl-9",
-            error && "border-pastel-text-red focus:border-pastel-text-red focus:ring-pastel-text-red/15",
+            leftIcon && "pl-11",
+            error && "shadow-[inset_5px_5px_12px_rgba(190,18,60,0.18),inset_-5px_-5px_12px_#ffffff,0_0_0_4px_rgba(225,29,72,0.18)]",
             className,
           )}
           aria-invalid={error ? true : undefined}
@@ -91,7 +91,7 @@ export function Select({ label, error, hint, options, className, id, ...props }:
       <select
         id={selectId}
         className={cn(
-          "input-base appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23787774%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9",
+          "input-base appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2216%22%20height%3D%2216%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23635F69%22%20stroke-width%3D%222.5%22%3E%3Cpath%20d%3D%22m6%209%206%206%206-6%22%2F%3E%3C%2Fsvg%3E')] bg-[length:16px] bg-[right_1rem_center] bg-no-repeat pr-11",
           className,
         )}
         {...props}
@@ -124,7 +124,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         id={textareaId}
         className={cn(
           "input-base h-auto min-h-[104px] resize-y py-2.5",
-          error && "border-pastel-text-red",
+          error && "shadow-[inset_5px_5px_12px_rgba(190,18,60,0.18),inset_-5px_-5px_12px_#ffffff]",
           className,
         )}
         {...props}

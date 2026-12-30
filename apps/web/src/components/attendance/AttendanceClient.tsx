@@ -274,7 +274,7 @@ export function AttendanceClient() {
         meta={
           <>
             <span>{new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
-            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
+            <span className="h-1 w-1 rounded-[16px] bg-line" aria-hidden />
             <span>{markType === "MORNING" ? "Morning register window" : markType}</span>
           </>
         }
@@ -293,12 +293,12 @@ export function AttendanceClient() {
       />
 
       {error && (
-        <div className="flex items-start gap-2.5 rounded-sm border border-line bg-surface px-4 py-3 text-sm text-charcoal">
+        <div className="flex items-start gap-2.5 rounded-[16px] border border-line bg-surface px-4 py-3 text-sm text-charcoal">
           <span>{error}</span>
           <button
             type="button"
             onClick={() => setError(null)}
-            className="ml-auto shrink-0 rounded-sm px-1 text-xs font-semibold text-charcoal hover:bg-surface"
+            className="ml-auto shrink-0 rounded-[16px] px-1 text-xs font-bold text-charcoal hover:bg-surface"
             aria-label="Dismiss error"
           >
             <CloseIcon />
@@ -381,7 +381,7 @@ export function AttendanceClient() {
                       const rate = row.total > 0 ? Math.round((row.present / row.total) * 100) : 0;
                       return (
                         <tr key={row.class_name} className="hover:bg-surface">
-                          <td className="table-cell font-semibold text-ink">{row.class_name}</td>
+                          <td className="table-cell font-bold text-ink">{row.class_name}</td>
                           <td className="table-cell tabular-nums">{row.present} / {row.total}</td>
                           <td className="table-cell">
                             <div className="flex items-center gap-2">
@@ -400,7 +400,7 @@ export function AttendanceClient() {
                     {visibleClasses.length === 0 && (
                       <tr>
                         <td colSpan={4} className="px-4 py-12 text-center">
-                          <p className="text-sm font-semibold text-ink">No classes marked yet</p>
+                          <p className="text-sm font-bold text-ink">No classes marked yet</p>
                           <p className="mt-1 text-sm text-muted">Mark attendance for the selected date.</p>
                         </td>
                       </tr>
@@ -425,24 +425,24 @@ export function AttendanceClient() {
               />
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-4 gap-2 text-center">
-                  <div className="rounded-sm border border-line bg-surface px-2 py-2">
+                  <div className="rounded-[16px] border border-line bg-surface px-2 py-2">
                     <p className="text-lg font-bold text-ink">{presentCount}</p>
                     <p className="text-[11px] font-medium text-muted">Present</p>
                   </div>
-                  <div className="rounded-sm border border-line bg-surface px-2 py-2">
+                  <div className="rounded-[16px] border border-line bg-surface px-2 py-2">
                     <p className="text-lg font-bold text-ink">{lateRows.length}</p>
                     <p className="text-[11px] font-medium text-muted">Late</p>
                   </div>
-                  <div className="rounded-sm border border-line bg-surface px-2 py-2">
+                  <div className="rounded-[16px] border border-line bg-surface px-2 py-2">
                     <p className="text-lg font-bold text-ink">{absentRows.length}</p>
                     <p className="text-[11px] font-medium text-muted">Absent</p>
                   </div>
-                  <div className="rounded-sm border border-line bg-surface px-2 py-2">
+                  <div className="rounded-[16px] border border-line bg-surface px-2 py-2">
                     <p className="text-lg font-bold text-ink">{excusedCount}</p>
                     <p className="text-[11px] font-medium text-muted">Excused</p>
                   </div>
                 </div>
-                <ul className="divide-y divide-line rounded-sm border border-line">
+                <ul className="divide-y divide-line rounded-[16px] border border-line">
                   {register.map((row) => {
                     const status: RegisterState = STATUS_TO_STATE[row.status] ?? "present";
                     const next = NEXT_STATE[status];
@@ -450,7 +450,7 @@ export function AttendanceClient() {
                       <li key={`${row.studentId}-${row.mark_type}`} className="flex items-center gap-3 px-3 py-2.5">
                         <Avatar name={row.name} size="sm" />
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-[13px] font-semibold text-ink">{row.name}</p>
+                          <p className="truncate text-[13px] font-bold text-ink">{row.name}</p>
                           <p className="text-[11px] text-muted">{row.admissionNumber} · {row.className}</p>
                         </div>
                         <button
@@ -458,7 +458,7 @@ export function AttendanceClient() {
                           onClick={() => setMark(row, next)}
                           aria-label={`${row.name}: ${STATE_LABEL[status]}. Tap to change status`}
                           className={cn(
-                            "inline-flex h-8 min-w-[84px] items-center justify-center rounded-sm border border-line px-2.5 py-2 text-xs font-semibold text-charcoal transition-colors hover:bg-surface",
+                            "inline-flex h-8 min-w-[84px] items-center justify-center rounded-[16px] border border-line px-2.5 py-2 text-xs font-bold text-charcoal transition-colors hover:bg-surface",
                             STATE_CLASSES[status],
                           )}
                         >
@@ -484,7 +484,7 @@ export function AttendanceClient() {
             />
             {followUp.length === 0 ? (
               <div className="px-5 py-10 text-center">
-                <p className="text-sm font-semibold text-ink">No absences to follow up</p>
+                <p className="text-sm font-bold text-ink">No absences to follow up</p>
                 <p className="mt-1 text-sm text-muted">Check back after the register is complete.</p>
               </div>
             ) : (
@@ -496,14 +496,14 @@ export function AttendanceClient() {
                       <div className="flex min-w-0 flex-1 items-center gap-3">
                         <Avatar name={item.name} />
                         <div className="min-w-0">
-                          <p className="text-[13px] font-semibold text-ink">{item.name}</p>
+                          <p className="text-[13px] font-bold text-ink">{item.name}</p>
                           <p className="text-xs text-muted">{item.grade} · {item.admissionNumber} · {item.reason}</p>
                         </div>
                       </div>
                       <div className="flex shrink-0 gap-2">
                         <a
                           href={`tel:${item.phone.replace(/\s/g, "")}`}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-line bg-white px-3 py-2 text-xs font-semibold text-charcoal hover:bg-surface"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-[16px] border border-line bg-white px-3 py-2 text-xs font-bold text-charcoal hover:bg-surface"
                         >
                           <Phone className="h-3.5 w-3.5" aria-hidden />
                           Call

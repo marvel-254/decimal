@@ -107,7 +107,7 @@ export function AdmissionsClient() {
   if (error) {
     return (
       <div className="space-y-6">
-        <Card><p className="serif text-sm font-semibold text-charcoal">{error}</p></Card>
+        <Card><p className="serif text-sm font-bold text-charcoal">{error}</p></Card>
       </div>
     );
   }
@@ -120,7 +120,7 @@ export function AdmissionsClient() {
         meta={
           <>
             <span>2027 intake open</span>
-            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
+            <span className="h-1 w-1 rounded-[16px] bg-line" aria-hidden />
             <span>48-hour review target</span>
           </>
         }
@@ -152,7 +152,7 @@ export function AdmissionsClient() {
           <ol className="grid gap-3 sm:grid-cols-5">
             {pipeline.map((stage, index) => (
               <li key={stage.label} className="relative">
-                <div className="rounded-sm border border-line bg-surface p-3">
+                <div className="rounded-[16px] border border-line bg-surface p-3">
                   <p className="mt-2.5 text-xl font-bold tabular-nums text-ink">{stage.count}</p>
                   <p className="text-[11px] font-medium text-muted">{stage.label}</p>
                 </div>
@@ -170,7 +170,7 @@ export function AdmissionsClient() {
           title="Applications"
           description="Sample applications for the 2027 intake."
           action={
-            <div className="flex flex-wrap gap-1 rounded-sm border border-line p-0.5" role="tablist" aria-label="Filter applications">
+            <div className="flex flex-wrap gap-1 rounded-[16px] border border-line p-0.5" role="tablist" aria-label="Filter applications">
               {(["All", "Awaiting review", "Documents pending", "Approved"] as const).map((item) => (
                 <button
                   key={item}
@@ -179,7 +179,7 @@ export function AdmissionsClient() {
                   aria-selected={filter === item}
                   onClick={() => setFilter(item)}
                   className={cn(
-                    "rounded-sm px-2.5 py-1 text-xs font-semibold transition-colors",
+                    "rounded-[16px] px-2.5 py-1 text-xs font-bold transition-colors",
                     filter === item ? "border-ink bg-white text-ink" : "border-transparent text-muted hover:text-charcoal hover:bg-surface",
                   )}
                 >
@@ -208,7 +208,7 @@ export function AdmissionsClient() {
                   <td className="table-cell">
                     <div className="flex items-center gap-3">
                       <Avatar name={app.name} size="sm" />
-                      <span className="text-[13px] font-semibold text-ink">{app.name}</span>
+                      <span className="text-[13px] font-bold text-ink">{app.name}</span>
                     </div>
                   </td>
                   <td className="table-cell text-[13px] text-charcoal">{app.applyingFor}</td>
@@ -223,7 +223,7 @@ export function AdmissionsClient() {
                     <button
                       type="button"
                       onClick={() => setSelected(app)}
-                      className="inline-flex items-center gap-1 rounded-sm border border-line px-2 py-2 text-xs font-semibold text-charcoal hover:bg-surface"
+                      className="inline-flex items-center gap-1 rounded-[16px] border border-line px-2 py-2 text-xs font-bold text-charcoal hover:bg-surface"
                     >
                       Review
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden />
@@ -250,7 +250,7 @@ export function AdmissionsClient() {
       {/* Review drawer */}
       {selected && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={`Application from ${selected.name}`}>
-          <div className="absolute inset-0 bg-ink/50 backdrop-blur-sm" onClick={() => setSelected(null)} aria-hidden />
+          <div className="absolute inset-0 bg-[#332F3A]/35 backdrop-blur-sm" onClick={() => setSelected(null)} aria-hidden />
           <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white">
             <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
               <div className="flex items-center gap-3">
@@ -263,7 +263,7 @@ export function AdmissionsClient() {
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-muted hover:bg-surface hover:text-ink"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-[16px] text-muted hover:bg-surface hover:text-ink"
                 aria-label="Close application"
               >
                 <X className="h-5 w-5" />
@@ -277,7 +277,7 @@ export function AdmissionsClient() {
                 <Badge variant="neutral">Submitted {selected.submitted}</Badge>
               </div>
 
-              <dl className="divide-y divide-line overflow-hidden rounded-sm border border-line text-sm">
+              <dl className="divide-y divide-line overflow-hidden rounded-[16px] border border-line text-sm">
                 {[
                   ["Applying for", selected.applyingFor],
                   ["Previous school", selected.from],
@@ -292,10 +292,10 @@ export function AdmissionsClient() {
               </dl>
 
               <div>
-                <h3 className="serif text-sm font-semibold text-charcoal">Documents</h3>
+                <h3 className="serif text-sm font-bold text-charcoal">Documents</h3>
                 <ul className="mt-2 space-y-2">
                   {(selected.documents ?? []).map((doc) => (
-                    <li key={doc} className="flex items-center gap-2.5 rounded-sm border border-line px-3 py-2.5 text-sm">
+                    <li key={doc} className="flex items-center gap-2.5 rounded-[16px] border border-line px-3 py-2.5 text-sm">
                       <FileText className="h-4 w-4 text-muted" aria-hidden />
                       <span className="flex-1 text-charcoal">{doc}</span>
                       {selected.status === "Documents pending" ? (
@@ -308,8 +308,8 @@ export function AdmissionsClient() {
                 </ul>
               </div>
 
-              <div className="rounded-sm border border-line bg-surface p-3.5 text-xs leading-5 text-muted">
-                <span className="font-semibold text-charcoal">Review checklist:</span> confirm birth certificate,
+              <div className="rounded-[16px] border border-line bg-surface p-3.5 text-xs leading-5 text-muted">
+                <span className="font-bold text-charcoal">Review checklist:</span> confirm birth certificate,
                 previous report card and NEMIS transfer status before approving.
               </div>
             </div>
@@ -339,8 +339,8 @@ export function AdmissionsClient() {
 
       <div aria-live="polite" className="pointer-events-none fixed bottom-20 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 lg:bottom-6">
         {toast && (
-          <div className="pointer-events-auto flex items-start gap-2.5 rounded-sm border border-line bg-ink px-4 py-3 text-sm text-white">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-white/60" aria-hidden />
+          <div className="pointer-events-auto flex items-start gap-2.5 rounded-[20px] border border-white/85 bg-white/90 px-4 py-3 text-sm font-bold text-ink shadow-clay-card backdrop-blur-xl">
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#059669]" strokeWidth={2.5} aria-hidden />
             <p className="flex-1 leading-5">{toast}</p>
           </div>
         )}

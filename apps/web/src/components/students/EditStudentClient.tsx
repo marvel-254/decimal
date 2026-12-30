@@ -192,7 +192,7 @@ export function EditStudentClient({ studentId, onSaved, onDeleted }: Props) {
 
       <form onSubmit={save} className="card p-5 sm:p-6" noValidate>
       {general && (
-        <div className="mb-4 flex items-start gap-2.5 rounded-md border border-line bg-pastel-red px-4 py-3 text-sm text-pastel-text-red">
+        <div className="mb-4 flex items-start gap-2.5 rounded-[20px] border border-line bg-pastel-red px-4 py-3 text-sm text-pastel-text-red">
           {general}
         </div>
       )}

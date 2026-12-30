@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput } from 'react-native';
 import { useState } from 'react';
-import { colors, serifFont } from '../../src/theme';
+import { colors, serifFont, clayShadow } from '../../src/theme';
 
 export default function StudentsScreen() {
   const [search, setSearch] = useState('');
@@ -35,36 +35,40 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: 20, paddingTop: 56, paddingBottom: 40 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 20 },
-  eyebrow: { fontSize: 10, letterSpacing: 1.2, fontWeight: '600', color: colors.muted },
-  title: { fontFamily: serifFont, fontSize: 28, fontWeight: '700', color: colors.ink, marginTop: 4 },
+  eyebrow: { fontSize: 10, letterSpacing: 1.2, fontWeight: '800', color: colors.primary },
+  title: { fontFamily: serifFont, fontSize: 30, fontWeight: '900', color: colors.ink, marginTop: 4 },
   addButton: {
-    backgroundColor: colors.ink,
-    paddingHorizontal: 14,
-    height: 40,
+    backgroundColor: colors.primary,
+    paddingHorizontal: 18,
+    height: 46,
     justifyContent: 'center',
-    borderRadius: 6,
+    borderRadius: 23,
+    ...clayShadow,
   },
-  addButtonText: { color: '#FFFFFF', fontWeight: '600', fontSize: 13 },
+  addButtonText: { fontFamily: serifFont, color: '#FFFFFF', fontWeight: '800', fontSize: 13 },
   search: {
-    backgroundColor: colors.paper,
-    borderWidth: 1,
-    borderColor: colors.line,
+    backgroundColor: colors.surface,
     color: colors.ink,
-    paddingHorizontal: 12,
-    height: 44,
-    borderRadius: 6,
+    paddingHorizontal: 18,
+    height: 52,
+    borderRadius: 22,
     marginBottom: 20,
     fontSize: 14,
+    fontFamily: serifFont,
+    fontWeight: '600',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.9)',
   },
   empty: {
     alignItems: 'center',
-    marginTop: 60,
-    padding: 24,
+    marginTop: 48,
+    padding: 28,
     backgroundColor: colors.paper,
     borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 8,
+    borderColor: 'rgba(255,255,255,0.9)',
+    borderRadius: 32,
+    ...clayShadow,
   },
-  emptyText: { fontFamily: serifFont, color: colors.ink, fontSize: 18, fontWeight: '600' },
-  emptySub: { color: colors.muted, marginTop: 6, fontSize: 13 },
+  emptyText: { fontFamily: serifFont, color: colors.ink, fontSize: 19, fontWeight: '800' },
+  emptySub: { fontFamily: serifFont, color: colors.muted, marginTop: 6, fontSize: 13, fontWeight: '500' },
 });

@@ -101,7 +101,7 @@ export function SettingsClient() {
         meta={
           <>
             <span>Green Valley Academy</span>
-            <span className="h-1 w-1 rounded-sm bg-line" aria-hidden />
+            <span className="h-1 w-1 rounded-[16px] bg-line" aria-hidden />
             <span>Workspace administrator</span>
           </>
         }
@@ -114,14 +114,14 @@ export function SettingsClient() {
       />
 
       {saved && (
-        <div role="status" className="flex items-center gap-2.5 rounded-sm border border-line bg-ink px-4 py-3 text-sm text-white">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-white/60" aria-hidden />
+        <div role="status" className="flex items-center gap-2.5 rounded-[20px] border border-white/85 bg-white/85 px-4 py-3 text-sm font-bold text-ink shadow-clay-card backdrop-blur-xl">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#059669]" strokeWidth={2.5} aria-hidden />
           Settings saved. Changes are recorded in the audit log.
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-        <nav aria-label="Settings sections" className="h-fit rounded-sm border border-line bg-white p-1.5">
+        <nav aria-label="Settings sections" className="h-fit rounded-[16px] border border-line bg-white p-1.5">
           <ul className="space-y-0.5">
             {tabs.map((item) => (
               <li key={item.id}>
@@ -130,7 +130,7 @@ export function SettingsClient() {
                   onClick={() => setTab(item.id)}
                   aria-current={tab === item.id ? "page" : undefined}
                   className={cn(
-                    "flex min-h-10 w-full items-center gap-2.5 rounded-sm px-3 py-2 text-left text-[13px] font-medium transition-colors",
+                    "flex min-h-10 w-full items-center gap-2.5 rounded-[16px] px-3 py-2 text-left text-[13px] font-medium transition-colors",
                     tab === item.id ? "bg-white text-ink border-ink" : "text-charcoal hover:bg-surface",
                   )}
                 >
@@ -167,7 +167,7 @@ export function SettingsClient() {
                 <CardHeader title="Danger zone" description="Actions here affect the whole school workspace." icon={<Lock className="h-4 w-4" aria-hidden />} />
                 <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-[13px] font-semibold text-ink">Archive academic year 2026</p>
+                    <p className="text-[13px] font-bold text-ink">Archive academic year 2026</p>
                     <p className="mt-0.5 text-xs text-muted">Locks Term 1–3 records as read-only. Data is retained and exportable.</p>
                   </div>
                   <Button variant="secondary" size="sm" className="shrink-0 self-start sm:self-center">
@@ -188,12 +188,12 @@ export function SettingsClient() {
                   <Input label="Teaching periods per day" name="periods" type="number" min={4} max={12} value={academics.periodsPerDay} onChange={(e) => setAcademics({ ...academics, periodsPerDay: e.target.value })} />
                   <Input label="Lesson length (minutes)" name="lessonMinutes" type="number" min={30} max={60} value={academics.lessonMinutes} onChange={(e) => setAcademics({ ...academics, lessonMinutes: e.target.value })} />
                 </div>
-                <div className="space-y-4 rounded-sm border border-line bg-surface p-4">
+                <div className="space-y-4 rounded-[16px] border border-line bg-surface p-4">
                   <Toggle checked={academics.pathwayTracking} onChange={(v) => setAcademics({ ...academics, pathwayTracking: v })} label="Senior School pathway tracking" description="Track STEM, Arts & Sports and Social Sciences enrolments from Grade 10." />
                   <Toggle checked={academics.offlineRegisters} onChange={(v) => setAcademics({ ...academics, offlineRegisters: v })} label="Offline attendance & marks" description="Allow teachers to record registers and marks without a connection." />
                   <Toggle checked={academics.cbeRubric} onChange={(v) => setAcademics({ ...academics, cbeRubric: v })} label="CBE mastery rubric" description="Use EE, ME, AE and BE levels instead of percentage scores for Junior School." />
                 </div>
-                <div className="rounded-sm border border-line bg-surface px-4 py-3 text-xs leading-5 text-muted">
+                <div className="rounded-[16px] border border-line bg-surface px-4 py-3 text-xs leading-5 text-muted">
                   Changing periods per day updates the timetable grid for the next generation run. Existing published timetables stay unchanged.
                 </div>
               </CardContent>
@@ -219,7 +219,7 @@ export function SettingsClient() {
                   <tbody className="divide-y divide-line">
                     {roleMatrix.map((row) => (
                       <tr key={row.role} className="hover:bg-surface">
-                        <td className="table-cell font-semibold text-ink">{row.role}</td>
+                        <td className="table-cell font-bold text-ink">{row.role}</td>
                         <td className="table-cell text-[13px] text-charcoal">{row.scope}</td>
                         <td className="table-cell text-xs text-charcoal">{row.students}</td>
                         <td className="table-cell text-xs text-charcoal">{row.finance}</td>
@@ -248,12 +248,12 @@ export function SettingsClient() {
                   { key: "sms" as const, icon: Bell, title: "SMS gateway", description: "Guardian alerts and announcements with delivery receipts.", badge: "Connected" },
                 ].map((item) => (
                   <div key={item.key} className="flex items-center gap-4 px-5 py-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-surface text-muted">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[16px] bg-surface text-muted">
                       <item.icon className="h-4 w-4" aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-[13px] font-semibold text-ink">{item.title}</p>
+                        <p className="text-[13px] font-bold text-ink">{item.title}</p>
                         <Badge variant="neutral" dot>{item.badge}</Badge>
                       </div>
                       <p className="mt-0.5 text-xs text-muted">{item.description}</p>

@@ -23,7 +23,7 @@ export function GoogleSignInButton() {
         onClick={handleSignIn}
         disabled={loading}
         aria-busy={loading}
-        className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-md border border-line bg-white px-4 text-sm font-semibold text-ink transition-colors hover:border-charcoal/60 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex h-14 w-full items-center justify-center gap-3 rounded-[20px] bg-white px-5 text-sm font-bold text-ink shadow-clay-button transition-all duration-200 hover:-translate-y-1 hover:shadow-clay-button-hover focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:ring-offset-2 active:scale-[0.92] active:shadow-clay-pressed disabled:cursor-wait disabled:opacity-70"
       >
         {loading ? (
           <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden />

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Alert } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '../../src/hooks/useAuth';
 import PinPad from '../../components/PinPad';
-import { colors, serifFont } from '../../src/theme';
+import { colors, serifFont, clayShadow } from '../../src/theme';
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
@@ -41,19 +41,18 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.canvas, padding: 24, justifyContent: 'center' },
   header: { alignItems: 'center', marginBottom: 48 },
   mark: {
-    width: 44,
-    height: 44,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.paper,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
+    ...clayShadow,
   },
-  markText: { fontSize: 18, fontWeight: '700', color: colors.ink },
-  eyebrow: { fontSize: 10, letterSpacing: 1.4, fontWeight: '600', color: colors.muted },
-  title: { fontFamily: serifFont, fontSize: 32, fontWeight: '700', color: colors.ink, marginTop: 4 },
-  subtitle: { fontSize: 14, color: colors.muted, marginTop: 8 },
-  hint: { color: colors.muted, textAlign: 'center', marginTop: 28, fontSize: 12 },
+  markText: { fontFamily: serifFont, fontSize: 24, fontWeight: '900', color: '#FFFFFF' },
+  eyebrow: { fontSize: 10, letterSpacing: 1.4, fontWeight: '800', color: colors.primary },
+  title: { fontFamily: serifFont, fontSize: 34, fontWeight: '900', color: colors.ink, marginTop: 4 },
+  subtitle: { fontFamily: serifFont, fontSize: 14, fontWeight: '600', color: colors.muted, marginTop: 8 },
+  hint: { fontFamily: serifFont, color: colors.muted, textAlign: 'center', marginTop: 28, fontSize: 12, fontWeight: '600' },
 });

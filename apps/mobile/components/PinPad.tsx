@@ -5,7 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
 } from 'react-native';
-import { colors, serifFont } from '../src/theme';
+import { colors, serifFont, clayShadow } from '../src/theme';
 
 interface PinPadProps {
   title?: string;
@@ -58,9 +58,9 @@ export default function PinPad({
   const renderKey = (label: string, onPress: () => void) => (
     <TouchableOpacity
       key={label || 'empty'}
-      style={styles.key}
+      style={[styles.key, !label && styles.keyPlaceholder]}
       onPress={onPress}
-      activeOpacity={0.6}
+      activeOpacity={0.7}
       disabled={!label}
     >
       <Text style={styles.keyText}>{label}</Text>
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: serifFont,
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: '800',
     color: colors.ink,
     marginBottom: 28,
   },
@@ -101,37 +101,43 @@ const styles = StyleSheet.create({
     marginBottom: 40,
   },
   dot: {
-    width: 14,
-    height: 14,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: colors.muted,
-    backgroundColor: colors.paper,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 0,
+    backgroundColor: colors.surface,
   },
   dotFilled: {
-    backgroundColor: colors.ink,
-    borderColor: colors.ink,
+    backgroundColor: colors.primary,
   },
   keypad: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
-    width: 280,
+    width: 292,
     gap: 20,
   },
   key: {
-    width: 72,
-    height: 72,
-    borderRadius: 8,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     backgroundColor: colors.paper,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'rgba(255,255,255,0.9)',
+    ...clayShadow,
+  },
+  keyPlaceholder: {
+    backgroundColor: 'transparent',
+    borderColor: 'transparent',
+    elevation: 0,
+    shadowOpacity: 0,
   },
   keyText: {
-    fontSize: 22,
-    fontWeight: '600',
+    fontFamily: serifFont,
+    fontSize: 24,
+    fontWeight: '800',
     color: colors.ink,
   },
 });
