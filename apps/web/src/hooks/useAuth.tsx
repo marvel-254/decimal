@@ -69,24 +69,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError(null);
     setLoading(true);
 
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email, password, rememberMe }),
-      credentials: "include",
-    });
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password, rememberMe }),
+        credentials: "include",
+      });
 
-    if (!response.ok) {
-      const error = await response.json();
-      setError(error.error || "Login failed");
-      throw new Error(error.error || "Login failed");
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        setError(error.error || "Login failed");
+        throw new Error(error.error || "Login failed");
+      }
+
+      const data = await response.json();
+      setUser(data.user);
+      const homeByRole: Record<string, string> = {
+        super_admin: "/super-admin",
+        principal: "/dashboard",
+        teacher: "/teacher",
+        parent: "/parent",
+        finance: "/finance",
+        admissions_officer: "/admissions",
+        secretary: "/dashboard",
+        timetable_manager: "/timetable",
+      };
+      router.push(homeByRole[data.user.role] || "/dashboard");
+    } finally {
+      setLoading(false);
     }
-
-    const data = await response.json();
-    setUser(data.user);
-    router.push(data.user.organizationId === "00000000-0000-4000-8000-000000000001" ? "/dashboard" : `/${data.user.organizationId}`);
   };
 
   const logout = async () => {
@@ -102,24 +116,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError(null);
     setLoading(true);
 
-    const response = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-      credentials: "include",
-    });
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
 
-    if (!response.ok) {
-      const error = await response.json();
-      setError(error.error || "Registration failed");
-      throw new Error(error.error || "Registration failed");
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        setError(error.error || "Registration failed");
+        throw new Error(error.error || "Registration failed");
+      }
+
+      const result = await response.json();
+      setUser(result.user);
+      router.push("/dashboard");
+    } finally {
+      setLoading(false);
     }
-
-    const result = await response.json();
-    setUser(result.user);
-    router.push("/dashboard");
   };
 
   return (

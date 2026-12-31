@@ -15,7 +15,63 @@ import {
   Wallet,
 } from "lucide-react";
 import { LandingHeader } from "@/components/marketing/LandingHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Button } from "@/components/ui/Button";
+import { createMetadata } from "@/lib/seo";
+import { SITE_URL, SOCIAL_LINKS } from "@/lib/site";
+
+export const metadata = createMetadata({
+  description:
+    "Decimal is a Kenyan CBE school management platform for admissions, academics, attendance, finance, M-Pesa fees, communication and constraint-based timetabling.",
+  path: "/",
+  keywords: [
+    "school management system Kenya",
+    "CBE school software",
+    "CBC school management",
+    "NEMIS",
+    "M-Pesa fees",
+    "school timetable software",
+    "Decimal",
+  ],
+});
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Decimal",
+      url: SITE_URL,
+      logo: `${SITE_URL}/logo-mark.png`,
+      description:
+        "School management software for Kenyan competency-based education, built by OmixSystems.",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Kericho",
+        addressCountry: "KE",
+      },
+      sameAs: SOCIAL_LINKS.map((social) => social.href),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "Decimal",
+      inLanguage: "en-KE",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Decimal",
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web",
+      url: SITE_URL,
+      description:
+        "Kenyan CBE school management platform covering admissions, academics, attendance, finance, communication and timetabling.",
+    },
+  ],
+};
 
 const capabilities = [
   {
@@ -117,10 +173,10 @@ const steps = [
 ];
 
 const stats = [
-  { value: "47", label: "counties covered", orb: "from-[#A78BFA] to-[#7C3AED]" },
-  { value: "CBE", label: "2-6-3-3-3 ready", orb: "from-[#38BDF8] to-[#0284C7]" },
-  { value: "100%", label: "offline-capable", orb: "from-[#34D399] to-[#059669]" },
-  { value: "1", label: "calm school day", orb: "from-[#F472B6] to-[#DB2777]" },
+  { value: "CBE", label: "2-6-3-3-3 ready", orb: "from-[#A78BFA] to-[#7C3AED]" },
+  { value: "M-Pesa", label: "fee reconciliation", orb: "from-[#38BDF8] to-[#0284C7]" },
+  { value: "Roles", label: "focused portals", orb: "from-[#34D399] to-[#059669]" },
+  { value: "Kericho", label: "built in Kenya", orb: "from-[#F472B6] to-[#DB2777]" },
 ];
 
 export default function LandingPage() {
@@ -292,6 +348,13 @@ export default function LandingPage() {
                 </article>
               ))}
             </div>
+
+            <div className="mt-12 flex justify-center">
+              <Button href="/how-it-works" variant="secondary">
+                See the full walkthrough
+                <ArrowRight className="h-4 w-4" strokeWidth={2.5} aria-hidden />
+              </Button>
+            </div>
           </div>
         </section>
 
@@ -455,7 +518,7 @@ export default function LandingPage() {
                 </h2>
                 <p className="mt-4 text-base font-medium leading-relaxed text-white/85 sm:text-lg">
                   Register your school in a few guided steps. Detailed setup can wait until your
-                  account is approved.
+                  team is ready.
                 </p>
               </div>
               <div className="relative mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -477,69 +540,11 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="relative mt-6 px-3 pb-4 sm:px-6 sm:pb-6">
-        <div className="mx-auto max-w-5xl rounded-[36px] border border-white/80 bg-white/60 px-5 py-10 shadow-clay-card backdrop-blur-xl sm:rounded-[44px] sm:px-10">
-          <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-            <div>
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#C4B5FD] to-[#7C3AED] p-2 shadow-clay-button">
-                  <Image src="/logo-mark.png" alt="" width={28} height={32} className="h-[26px] w-auto brightness-0 invert" />
-                </span>
-                <span className="font-serif text-xl font-black tracking-tight text-ink">Decimal</span>
-              </div>
-              <p className="mt-4 max-w-xs text-sm font-medium leading-relaxed text-muted">
-                The school management platform for Kenyan competency-based education. Operations,
-                academics and timetabling in one calm place.
-              </p>
-              <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs font-bold text-muted shadow-clay-soft">
-                <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-[#F9A8D4] to-[#DB2777]" aria-hidden />
-                Nairobi, Kenya
-              </p>
-            </div>
-            <div>
-              <p className="font-serif text-xs font-extrabold uppercase tracking-wider text-ink">Platform</p>
-              <ul className="mt-4 space-y-2.5 text-sm font-medium text-muted">
-                {["School operations", "CBE academics", "Fees & M-Pesa", "Timetables", "Offline sync"].map((item) => (
-                  <li key={item}>
-                    <a href="#platform" className="transition-colors hover:text-primary">
-                      {item}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="font-serif text-xs font-extrabold uppercase tracking-wider text-ink">For schools</p>
-              <ul className="mt-4 space-y-2.5 text-sm font-medium text-muted">
-                <li><Link href="/register" className="transition-colors hover:text-primary">Register a school</Link></li>
-                <li><Link href="/login" className="transition-colors hover:text-primary">Sign in</Link></li>
-                <li><Link href="/dashboard" className="transition-colors hover:text-primary">Principal portal</Link></li>
-                <li><Link href="/teacher" className="transition-colors hover:text-primary">Teacher portal</Link></li>
-                <li><Link href="/parent" className="transition-colors hover:text-primary">Parent portal</Link></li>
-              </ul>
-            </div>
-            <div>
-              <p className="font-serif text-xs font-extrabold uppercase tracking-wider text-ink">Company</p>
-              <ul className="mt-4 space-y-2.5 text-sm font-medium text-muted">
-                {["About", "Privacy", "Terms", "Contact"].map((item) => (
-                  <li key={item}>
-                    <a href="#" className="transition-colors hover:text-primary">
-                      {item}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div className="mt-10 flex flex-col gap-3 border-t border-white/80 pt-6 text-xs font-medium text-muted sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 Decimal. Built for Kenyan schools.</p>
-            <p className="inline-flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-gradient-to-br from-[#6EE7B7] to-[#059669]" aria-hidden />
-              CBE · 2-6-3-3-3 · NEMIS-ready
-            </p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
     </div>
   );
 }

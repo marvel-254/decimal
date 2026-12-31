@@ -3,8 +3,16 @@ import Link from "next/link";
 import { AuthProvider } from "@/hooks/useAuth";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { AuthHeader } from "@/components/layout/AuthHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { createMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = createMetadata({
+  title: "Sign in",
+  description:
+    "Sign in to your Decimal school portal for principals, teachers, finance teams, admissions officers, parents and administrators.",
+  path: "/login",
+  keywords: ["Decimal sign in", "school portal login Kenya", "Decimal login"],
+});
 
 export default function LoginPage() {
   return (
@@ -25,11 +33,7 @@ export default function LoginPage() {
           </p>
         </main>
 
-        <footer className="px-4 pb-4 sm:px-6"><div className="mx-auto max-w-5xl rounded-[28px] bg-white/60 py-4 text-center text-xs font-medium text-muted shadow-clay-soft backdrop-blur-xl">
-          <div className="mx-auto max-w-5xl px-4 py-6 text-center text-xs text-muted sm:px-6 lg:px-8">
-            © 2026 Decimal · Kenyan data protection aligned
-          </div>
-        </div></footer>
+        <SiteFooter />
       </div>
     </AuthProvider>
   );

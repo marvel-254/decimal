@@ -270,7 +270,7 @@ function SidebarContent({
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-bold text-ink">{organizationName || "Green Valley Academy"}</span>
-              <span className="block text-[11px] font-medium text-muted">Term 1, 2026 · Nairobi</span>
+              <span className="block text-[11px] font-medium text-muted">Term 1, 2026 · Kericho</span>
             </span>
             <ChevronDown className="h-4 w-4 shrink-0 text-muted" aria-hidden />
         </button>

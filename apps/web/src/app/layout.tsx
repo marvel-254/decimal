@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
     default: "Decimal — Run your school with clarity",
     template: "%s · Decimal",
@@ -18,6 +21,43 @@ export const metadata: Metadata = {
     "M-Pesa",
     "Decimal",
   ],
+  authors: [{ name: "OmixSystems", url: "https://omixsystems.store" }],
+  creator: "OmixSystems",
+  publisher: "OmixSystems",
+  formatDetection: { telephone: false },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icon.png", type: "image/png", sizes: "113x128" },
+      { url: "/logo-mark.png", type: "image/png" },
+    ],
+    shortcut: "/icon.png",
+    apple: "/logo-mark.png",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_KE",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: "Decimal — Run your school with clarity",
+    description:
+      "Kenyan CBE school management platform for admissions, academics, attendance, finance, M-Pesa fees, communication and constraint-based timetabling.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Decimal — Run your school with clarity",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Decimal — Run your school with clarity",
+    description:
+      "Kenyan CBE school management platform for admissions, academics, attendance, finance, M-Pesa fees, communication and constraint-based timetabling.",
+    images: ["/og-image.png"],
+  },
 };
 
 export const viewport: Viewport = {

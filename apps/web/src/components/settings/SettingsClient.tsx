@@ -49,7 +49,7 @@ export function SettingsClient() {
   const [profile, setProfile] = useState({
     name: "Green Valley Academy",
     type: "Private",
-    county: "Nairobi",
+    county: "Kericho",
     subCounty: "Kikuyu",
     level: "Junior & Senior School",
     phone: "+254 720 000 100",
@@ -151,7 +151,7 @@ export function SettingsClient() {
                   <Input label="School name" name="name" value={profile.name} onChange={(e) => setProfile({ ...profile, name: e.target.value })} className="sm:col-span-2" />
                   <Select label="School type" name="type" options={["Public", "Private", "International", "Other"].map((v) => ({ label: v, value: v }))} value={profile.type} onChange={(e) => setProfile({ ...profile, type: e.target.value })} />
                   <Select label="Education level" name="level" options={["Junior School", "Senior School", "Junior & Senior School"].map((v) => ({ label: v, value: v }))} value={profile.level} onChange={(e) => setProfile({ ...profile, level: e.target.value })} />
-                  <Select label="County" name="county" options={["Nairobi", "Kiambu", "Machakos", "Kajiado", "Nakuru", "Mombasa", "Kisumu"].map((v) => ({ label: v, value: v }))} value={profile.county} onChange={(e) => setProfile({ ...profile, county: e.target.value })} />
+                  <Select label="County" name="county" options={["Kericho", "Nairobi", "Kiambu", "Machakos", "Kajiado", "Nakuru", "Mombasa", "Kisumu"].map((v) => ({ label: v, value: v }))} value={profile.county} onChange={(e) => setProfile({ ...profile, county: e.target.value })} />
                   <Input label="Sub-county" name="subCounty" value={profile.subCounty} onChange={(e) => setProfile({ ...profile, subCounty: e.target.value })} />
                   <Input label="School phone" name="phone" type="tel" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} />
                   <Input label="School email" name="email" type="email" value={profile.email} onChange={(e) => setProfile({ ...profile, email: e.target.value })} />

@@ -2,18 +2,23 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 
 const links = [
-  { label: "Platform", href: "#platform" },
-  { label: "How it works", href: "#how" },
-  { label: "Roles", href: "#roles" },
+  { label: "Platform", href: "/#platform" },
+  { label: "How it works", href: "/how-it-works" },
+  { label: "Docs", href: "/docs" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function LandingHeader() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-50 px-3 pt-3 sm:px-6 sm:pt-5">
@@ -26,16 +31,23 @@ export function LandingHeader() {
             <span className="font-serif text-xl font-black tracking-tight text-ink sm:text-2xl">Decimal</span>
           </Link>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
-            {links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="rounded-full px-4 py-2 text-sm font-bold text-ink transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/10 hover:text-primary"
-              >
-                {link.label}
-              </a>
-            ))}
+          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main">
+            {links.map((link) => {
+              const active = link.href === pathname;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "rounded-full px-3.5 py-2 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/10 hover:text-primary",
+                    active ? "bg-primary/10 text-primary" : "text-ink",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
 
           <div className="hidden items-center gap-2.5 lg:flex">
@@ -61,16 +73,23 @@ export function LandingHeader() {
         {open && (
           <div className="border-t border-white/70 px-4 pb-5 pt-3 lg:hidden">
             <nav className="flex flex-col gap-1" aria-label="Mobile">
-              {links.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center rounded-2xl px-4 text-base font-bold text-ink hover:bg-primary/10 hover:text-primary"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {links.map((link) => {
+                const active = link.href === pathname;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-12 items-center rounded-2xl px-4 text-base font-bold hover:bg-primary/10 hover:text-primary",
+                      active ? "bg-primary/10 text-primary" : "text-ink",
+                    )}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
             </nav>
             <div className="mt-4 grid grid-cols-2 gap-3">
               <Button href="/login" variant="secondary" size="sm">

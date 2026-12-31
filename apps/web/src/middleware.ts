@@ -9,12 +9,28 @@ export const runtime = "nodejs";
 
 // Routes that don't require authentication
 const publicRoutes = [
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/how-it-works",
+  "/docs",
   "/login",
   "/register",
   "/api/auth/login",
   "/api/auth/register",
-  "/", // Landing page
 ];
+
+function isPublicRoute(pathname: string): boolean {
+  if (pathname === "/") return true; // Landing page
+  // Static assets served from /public (logos, fonts, manifest, etc.).
+  if (/\.(?:png|jpe?g|gif|svg|ico|webp|css|js|map|woff2?|ttf|otf|txt|xml|json|webmanifest)$/i.test(pathname)) {
+    return true;
+  }
+  return publicRoutes.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`),
+  );
+}
 
 // Role-based route access
 const roleRoutes: Record<string, string[]> = {
@@ -33,7 +49,7 @@ export async function middleware(req: NextRequest) {
   const isApiRoute = pathname.startsWith("/api");
 
   // Allow public routes
-  if (publicRoutes.some(route => pathname.startsWith(route))) {
+  if (isPublicRoute(pathname)) {
     return NextResponse.next();
   }
 
@@ -81,7 +97,7 @@ export async function middleware(req: NextRequest) {
     response.headers.set("x-organization-id", sessionPayload.organizationId);
     
     return response;
-  } catch (error) {
+  } catch {
     // Invalid session
     if (isApiRoute) {
       return NextResponse.json({ error: "Invalid session" }, { status: 401 });

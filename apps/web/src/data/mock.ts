@@ -75,7 +75,7 @@ export interface Announcement {
 export const school = {
   name: "Green Valley Academy",
   slug: "green-valley",
-  county: "Nairobi",
+  county: "Kericho",
   subCounty: "Kikuyu",
   level: "Junior & Senior School",
   term: "Term 1, 2026",

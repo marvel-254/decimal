@@ -22,7 +22,7 @@ const steps = ["School", "Administration", "Review"];
 const initialForm = {
   schoolName: "",
   schoolType: "Private",
-  county: "Nairobi",
+  county: "Kericho",
   educationLevel: "Junior & Senior School",
   schoolPhone: "",
   schoolEmail: "",
@@ -45,10 +45,18 @@ export function RegisterForm() {
     setErrors((prev) => ({ ...prev, [key]: "" }));
   }
 
+  function slugify(value: string) {
+    return value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+  }
+
   function validateStep(current: number) {
     const next: Record<string, string> = {};
     if (current === 0) {
       if (!form.schoolName.trim()) next.schoolName = "Enter the school name.";
+      else if (!slugify(form.schoolName)) next.schoolName = "School name must include letters or numbers.";
       if (!form.schoolPhone.trim()) next.schoolPhone = "Enter a school phone number.";
       if (!form.schoolEmail.trim()) next.schoolEmail = "Enter a school email address.";
       else if (!/^\S+@\S+\.\S+$/.test(form.schoolEmail)) next.schoolEmail = "Enter a valid email address.";
@@ -72,33 +80,36 @@ export function RegisterForm() {
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
     setErrors({});
 
-    const slug = form.schoolName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
+    const slug = slugify(form.schoolName.trim());
 
     fetch("/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        schoolName: form.schoolName,
+        schoolName: form.schoolName.trim(),
         schoolSlug: slug,
-        principalName: form.principalName,
-        email: form.principalEmail,
-        password: form.principalPassword || "password",
+        principalName: form.principalName.trim(),
+        email: form.principalEmail.trim(),
+        password: form.principalPassword,
         county: form.county,
-        phone: form.principalPhone,
+        phone: form.principalPhone.trim(),
+        schoolType: form.schoolType,
+        educationLevel: form.educationLevel,
+        schoolPhone: form.schoolPhone.trim(),
+        schoolEmail: form.schoolEmail.trim(),
+        notes: form.notes.trim(),
       }),
     })
       .then(async (res) => {
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "Registration failed");
         setSubmitted(true);
         setSubmitting(false);
-        window.location.href = "/dashboard";
+        window.location.assign("/dashboard");
       })
       .catch((err) => {
         setErrors({ general: err.message || "Registration failed" });
@@ -236,7 +247,7 @@ export function RegisterForm() {
               <Select
                 label="County"
                 name="county"
-                options={["Nairobi", "Kiambu", "Machakos", "Kajiado", "Nakuru", "Mombasa", "Kisumu", "Uasin Gishu"].map((v) => ({ label: v, value: v }))}
+                options={["Kericho", "Nairobi", "Kiambu", "Machakos", "Kajiado", "Nakuru", "Mombasa", "Kisumu", "Uasin Gishu"].map((v) => ({ label: v, value: v }))}
                 value={form.county}
                 onChange={(e) => set("county", e.target.value)}
               />

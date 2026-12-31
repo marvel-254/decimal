@@ -25,7 +25,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/utils";
 
 const schools = [
-  { id: "sch1", name: "Green Valley Academy", county: "Nairobi", type: "Private", learners: 1176, staff: 68, plan: "School Pro", status: "Active", health: 98, lastSync: "Just now", admin: "Grace Mwangi" },
+  { id: "sch1", name: "Green Valley Academy", county: "Kericho", type: "Private", learners: 1176, staff: 68, plan: "School Pro", status: "Active", health: 98, lastSync: "Just now", admin: "Grace Mwangi" },
   { id: "sch2", name: "Riverside Junior School", county: "Kiambu", type: "Private", learners: 642, staff: 41, plan: "School Pro", status: "Active", health: 94, lastSync: "4 min ago", admin: "Peter Njuguna" },
   { id: "sch3", name: "Nyamira Girls Senior School", county: "Nyamira", type: "Public", learners: 1340, staff: 74, plan: "Public School", status: "Active", health: 91, lastSync: "12 min ago", admin: "Alice Nyaboke" },
   { id: "sch4", name: "Lakeview Junior Academy", county: "Kisumu", type: "Private", learners: 388, staff: 26, plan: "Starter", status: "Pending approval", health: 0, lastSync: "—", admin: "John Odhiambo" },
