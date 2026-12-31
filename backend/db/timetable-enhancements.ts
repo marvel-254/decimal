@@ -70,7 +70,7 @@ export async function listSchemesOfWork(
   const sql = getSql();
   const rows = (await sql`
     SELECT id, organization_id, teacher_id, learning_area_id, grade, strand,
-           term, year, week_number, title, topic, objectives, references,
+           term, year, week_number, title, topic, objectives, "references",
            created_at, updated_at
     FROM schemes_of_work
     WHERE organization_id = ${organizationId}::uuid
@@ -121,7 +121,7 @@ export async function upsertSchemeOfWork(
   const rows = (await sql`
     INSERT INTO schemes_of_work (
       id, organization_id, teacher_id, learning_area_id, grade, strand, term,
-      year, week_number, title, topic, objectives, references
+      year, week_number, title, topic, objectives, "references"
     ) VALUES (
       ${id}::uuid,
       ${organizationId}::uuid,
@@ -142,11 +142,11 @@ export async function upsertSchemeOfWork(
       SET title = EXCLUDED.title,
           topic = EXCLUDED.topic,
           objectives = EXCLUDED.objectives,
-          references = EXCLUDED.references,
+          "references" = EXCLUDED."references",
           strand = EXCLUDED.strand,
           updated_at = now()
     RETURNING id, organization_id, teacher_id, learning_area_id, grade, strand,
-              term, year, week_number, title, topic, objectives, references,
+              term, year, week_number, title, topic, objectives, "references",
               created_at, updated_at
   `) as any[];
   if (rows.length === 0) throw new Error("Upsert scheme of work returned no rows");

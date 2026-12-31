@@ -49,10 +49,10 @@ CREATE TABLE IF NOT EXISTS boarding_assignments (
   assigned_at timestamptz NOT NULL DEFAULT now(),
   vacated_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT boarding_assignments_student_active_unique
-    UNIQUE (student_id) WHERE status = 'Active'
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE UNIQUE INDEX IF NOT EXISTS boarding_assignments_student_active_unique
+  ON boarding_assignments (student_id) WHERE status = 'Active';
 CREATE INDEX IF NOT EXISTS boarding_assignments_org_idx ON boarding_assignments (organization_id);
 CREATE INDEX IF NOT EXISTS boarding_assignments_student_idx ON boarding_assignments (student_id);
 CREATE INDEX IF NOT EXISTS boarding_assignments_room_idx ON boarding_assignments (room_id);
@@ -101,10 +101,10 @@ CREATE TABLE IF NOT EXISTS transport_students (
   status transport_status NOT NULL DEFAULT 'Active',
   assigned_at timestamptz NOT NULL DEFAULT now(),
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT transport_students_student_active_unique
-    UNIQUE (student_id) WHERE status = 'Active'
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE UNIQUE INDEX IF NOT EXISTS transport_students_student_active_unique
+  ON transport_students (student_id) WHERE status = 'Active';
 CREATE INDEX IF NOT EXISTS transport_students_org_idx ON transport_students (organization_id);
 CREATE INDEX IF NOT EXISTS transport_students_student_idx ON transport_students (student_id);
 CREATE INDEX IF NOT EXISTS transport_students_route_idx ON transport_students (route_id);
@@ -139,10 +139,10 @@ CREATE TABLE IF NOT EXISTS library_loans (
   due_at timestamptz,
   returned_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT library_loans_student_active_unique
-    UNIQUE (book_id, student_id) WHERE status = 'On Loan'
+  updated_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE UNIQUE INDEX IF NOT EXISTS library_loans_student_active_unique
+  ON library_loans (book_id, student_id) WHERE status = 'On Loan';
 CREATE INDEX IF NOT EXISTS library_loans_org_idx ON library_loans (organization_id);
 CREATE INDEX IF NOT EXISTS library_loans_book_idx ON library_loans (book_id);
 CREATE INDEX IF NOT EXISTS library_loans_student_idx ON library_loans (student_id);

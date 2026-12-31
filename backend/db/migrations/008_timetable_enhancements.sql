@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS schemes_of_work (
   title text NOT NULL,
   topic text,
   objectives text,
-  references text,
+  "references" text,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT schemes_of_work_unique
