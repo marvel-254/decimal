@@ -116,3 +116,13 @@ This document outlines the core features of the Decimal project, a Kenyan Compet
 - SMS integration (Twilio)
 - Calendar and scheduling features
 - Reporting exports (PDF, Excel)
+
+## Status vs the Development Plan
+
+The modules above reflect what the schema/UI currently cover. The following are **documented in
+`plan.md` but NOT yet built** — do not treat them as present: academic calendar/terms, timetable
+conflict validation + substitutions + publishing, exam lifecycle (registration/invigilation/
+validated entry/publish/weak-points), fee arrears/installments/waivers/receipts, staff leave + duty
+roster, multi-channel notifications with delivery status, audit log + data requests, and the system
+admin dashboard. Planned DB migrations: `012` (identity/RBAC/attendance/welfare/non-staff/alerts/AI)
+and `013` (calendar + exams), per `plan.md`.

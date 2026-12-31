@@ -11,6 +11,11 @@
 
 ### 1. Product Overview
 
+> This PRD is the original product requirements document (2026-12-29). A later **expansion plan and
+> detailed daily-operations plan** — covering teacher/non-staff role scoping, student welfare,
+> school-wide alerts, optional CCTV/network integration, exams, fees/arrears, leave/duty, notifications,
+> audit, and an admin dashboard — lives in **`plan.md`** and extends beyond this document's scope.
+
 #### 1.1 Problem Statement
 Kenyan schools currently use legacy 8-4-4 system management tools that lack:
 - Competency-Based Education (CBE) tracking capabilities
@@ -127,8 +132,10 @@ Decimal is a modern CBE school management system designed to replace legacy syst
 ### 4. Functional Requirements
 
 #### 4.1 Authentication & Authorization
-- FR-001: Google OAuth 2.0 integration
-- FR-002: JWT-based session management
+- FR-001: Google OAuth 2.0 integration — **NOTE: currently a placeholder UI button only; email/password
+  is the implemented method** (see `auth and security.md`).
+- FR-002: Session management — **implemented as an HMAC-SHA256 signed cookie (`decimal_session`), not JWT.**
+  The JWT phrasing here is legacy; treat the signed-cookie approach as the source of truth.
 - FR-003: Role-based access control (Admin, Teacher, Parent, Student)
 - FR-004: Session validation on each request
 - FR-005: Rate limiting on auth endpoints
@@ -221,10 +228,11 @@ Decimal is a modern CBE school management system designed to replace legacy syst
 - Parent communication requires SMS gateway setup
 
 #### 6.3 Technical Dependencies
-- Node.js v18+ runtime
+- Node.js v20+ runtime
 - Neon Postgres database
 - Vercel for frontend hosting
-- npm packages: express, zod, jwt, bcrypt, cors
+- npm packages: Next.js 15 (web), Expo (mobile), `@neondatabase/serverless`, `pg` (backend/migrations),
+  `bcryptjs`, and the FET solver/XML helpers in `backend/lib`
 
 ### 7. Out of Scope (Initial Release)
 - Mobile application (React Native) - Phase 2
@@ -268,5 +276,6 @@ Decimal is a modern CBE school management system designed to replace legacy syst
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.0 | 2026-12-29 | Project Team | Initial draft |
-| 1.1 | TBD | - | Review amendments |
+| 1.1 | 2026-12-31 | Project Team | Clarified FR-001/FR-002 (OAuth placeholder; HMAC-signed cookie, not JWT); corrected dependency packages to match the Next.js/Expo/Neon stack; noted that the expansion and daily-operations plans live in `plan.md` |
+| 1.2 | TBD | - | Review amendments |
 | 2.0 | TBD | - | Post-MVP features |

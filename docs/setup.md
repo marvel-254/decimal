@@ -92,7 +92,7 @@ npm run dev:mobile      # start the Expo mobile app
 ### Backend Configuration
 - `backend/package.json` — Backend scripts and dependencies
 - `backend/.env.local` — Backend env (DATABASE_URL, DATABASE_URL_UNPOOLED)
-- `backend/db/migrations/` — SQL migrations (001, 002, 003)
+- `backend/db/migrations/` — SQL migrations (`001`–`011`; see `database.md` for the full list and the duplicate-prefix ordering note)
 - `backend/db/seed.ts` — Demo seed data
 
 ## Available Scripts

@@ -131,3 +131,25 @@ AGENT_LOG_LEVEL=info
 
 ## MCP Integration
 Model Context Protocol usage for inter-agent communication is documented in `mcp.md`. Skills orchestration and memory management go through the agent tooling.
+
+## Repository Documents (index)
+
+All docs live in `docs/`. Purpose of each:
+
+| Document | What it covers | Relates to `plan.md` |
+| --- | --- | --- |
+| `plan.md` | Master roadmap: expansion plan (teachers/non-staff/welfare/alerts/CCTV/exams) + detailed daily-operations plan (calendar, timetable/substitutions, exams, fees/arrears, leave/duty, notifications, audit, admin) with phases and open questions | The plan itself |
+| `PRD.md` | Product requirements, goals, user stories (US-001…), functional/non-functional requirements, acceptance criteria | Source of requirements; note it predates the expansion plan |
+| `features.md` | Per-module feature summary + technical features + implemented vs not-implemented status | Status snapshot; should be updated as plan phases land |
+| `database.md` | Neon Postgres connection strategy, schema/migration table, core tables, tenancy/RLS status, seed/verify | Migration plan (`012`/`013` referenced in plan) |
+| `api.md` | HTTP API reference: auth, base URL, endpoint tables, errors, webhooks | Should be extended as new plan endpoints land |
+| `auth and security.md` | Auth flow, password hashing, sessions, rate limiting, RBAC roles/routes, tenancy, security headers, deps security | Ground truth for the RBAC/`staff_assignments` work in plan |
+| `setup.md` | Prerequisites, install, env vars, DB/migrate/seed, dev servers, deploy (Vercel/Neon), CI | Operational runbook |
+| `testing.md` | Current test status (none configured), intended frameworks, CI, manual QA | Ties to plan phase 8 hardening/tests |
+| `debugging.md` | Debugging methodologies, scenarios, tools, workflow | Operational |
+| `integrations.md` | Implemented integrations (Neon, email/password, FET bridge/solver, M-Pesa Daraja) vs planned/not-implemented (Twilio/SendGrid/S3/Stripe) | Maps to plan integration phases |
+| `handoff.md` | Time-stamped verification/handoff tracker (E2E + deploy checklist) — a snapshot, not a spec | Operational history |
+| `mcp.md` | Model Context Protocol usage for agent tooling (illustrative) | Agent tooling |
+| `agents.md` | Agent configuration, skills, handoff protocol, agent types/workflows, security | Agent tooling (this index) |
+
+> Note: `database.md` and `setup.md` previously listed only migrations `001–005`/`001–003`. The repo now has `001`–`011` (with duplicate numeric prefixes — see `database.md`).

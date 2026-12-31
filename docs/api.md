@@ -24,7 +24,7 @@ http://localhost:3000/api
 | POST | `/api/auth/login` | Login with email/password, sets session cookie | Public |
 | POST | `/api/auth/register` | Create org + principal account, sets session cookie | Public |
 | GET | `/api/auth/me` | Returns the current user from the session cookie | Required |
-| DELETE | `/api/auth/login` | Logout by clearing the session cookie | Required |
+| POST | `/api/auth/logout` | Logout by clearing the session cookie (`decimal_session`) | Required |
 
 ## Database Bootstrap (admin-only)
 | Method | Endpoint | Description | Auth |
@@ -138,6 +138,25 @@ Both `date` and `mark_type` are optional on GET; omit them to read all records.
 ```
 
 > Exact shape varies per endpoint; inspect the route handler for the precise response.
+
+## Planned Endpoints (from `docs/plan.md` — NOT yet built)
+
+The following are documented in the expansion/daily-operations plan and are **not yet implemented**.
+This table is a forward-looking index; do not assume they exist today.
+
+| Area | Planned endpoints (examples) |
+| --- | --- |
+| Calendar/terms | `/api/settings/terms`, `/api/calendar` |
+| Teacher portal (scoped) | `/api/teacher/timetable`, `/api/teacher/attendance`, `/api/teacher/classes` |
+| Exams | `/api/exams/sessions`, `/api/exams/sessions/:id/results`, `/api/exams/weak-points` |
+| Fees/arrears | `/api/finance/balances`, `/api/finance/arrears`, `/api/finance/receipts/:id` |
+| Leave/duty | `/api/leave`, `/api/duty/roster` |
+| Notifications | `/api/notifications` |
+| Audit/data requests | `/api/audit`, `/api/data-requests` |
+| Admin | `/api/admin/...` |
+
+These will need: migration `012`/`013` (`backend/db/migrations`), `apps/web/src/lib/rbac.ts`
+(scope/permission enforcement), and service layers following the existing `*Service.ts` pattern.
 
 ## Webhooks
 - **M-Pesa Daraja STK callback**: `POST /api/finance/callback` (see `Finance` section). It is idempotent by `CheckoutRequestID`/transaction id and updates the matching invoice + payment transaction. In production, add Daraja security-credential validation / IP allowlisting.
